@@ -1,0 +1,324 @@
+import type { Express } from "express";
+import express from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema } from "@shared/schema";
+import multer from "multer";
+import path from "path";
+
+// Configure multer for image uploads
+const upload = multer({
+  dest: "uploads/",
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"));
+    }
+  },
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Item routes
+  app.get('/api/items', async (req, res) => {
+    try {
+      const { category, location, status } = req.query;
+      const items = await storage.getItems({
+        category: category as string,
+        location: location as string,
+        status: (status as string) || "available",
+      });
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching items:", error);
+      res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  app.get('/api/items/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getItem(id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching item:", error);
+      res.status(500).json({ message: "Failed to fetch item" });
+    }
+  });
+
+  app.post('/api/items', isAuthenticated, upload.array('images', 5), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const files = req.files as Express.Multer.File[];
+      
+      // Process uploaded images
+      const imageUrls = files?.map(file => `/uploads/${file.filename}`) || [];
+      
+      const itemData = {
+        ...req.body,
+        sellerId: userId,
+        images: imageUrls,
+        price: req.body.isFree === 'true' ? null : req.body.price,
+        isFree: req.body.isFree === 'true'
+      };
+
+      const validatedData = insertItemSchema.parse(itemData);
+      const item = await storage.createItem(validatedData);
+      res.json(item);
+    } catch (error) {
+      console.error("Error creating item:", error);
+      res.status(500).json({ message: "Failed to create item" });
+    }
+  });
+
+  app.patch('/api/items/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const id = parseInt(req.params.id);
+      
+      // Check if user owns the item
+      const item = await storage.getItem(id);
+      if (!item || item.sellerId !== userId) {
+        return res.status(403).json({ message: "Not authorized to update this item" });
+      }
+
+      const updatedItem = await storage.updateItem(id, req.body);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating item:", error);
+      res.status(500).json({ message: "Failed to update item" });
+    }
+  });
+
+  app.delete('/api/items/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const id = parseInt(req.params.id);
+      
+      // Check if user owns the item
+      const item = await storage.getItem(id);
+      if (!item || item.sellerId !== userId) {
+        return res.status(403).json({ message: "Not authorized to delete this item" });
+      }
+
+      const deleted = await storage.deleteItem(id);
+      if (deleted) {
+        res.json({ message: "Item deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Item not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting item:", error);
+      res.status(500).json({ message: "Failed to delete item" });
+    }
+  });
+
+  // User's items
+  app.get('/api/my-items', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const items = await storage.getItems({ sellerId: userId });
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching user items:", error);
+      res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  // Conversation routes
+  app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversations = await storage.getConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+      res.status(500).json({ message: "Failed to fetch conversations" });
+    }
+  });
+
+  app.post('/api/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { itemId, sellerId } = req.body;
+
+      const conversation = await storage.createConversation({
+        itemId,
+        buyerId: userId,
+        sellerId,
+      });
+
+      res.json(conversation);
+    } catch (error) {
+      console.error("Error creating conversation:", error);
+      res.status(500).json({ message: "Failed to create conversation" });
+    }
+  });
+
+  // Message routes
+  app.get('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const messages = await storage.getMessages(conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ message: "Failed to fetch messages" });
+    }
+  });
+
+  app.post('/api/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const messageData = {
+        ...req.body,
+        senderId: userId,
+      };
+
+      const validatedData = insertMessageSchema.parse(messageData);
+      const message = await storage.createMessage(validatedData);
+      res.json(message);
+    } catch (error) {
+      console.error("Error creating message:", error);
+      res.status(500).json({ message: "Failed to create message" });
+    }
+  });
+
+  // Community routes
+  app.get('/api/community', async (req, res) => {
+    try {
+      const posts = await storage.getCommunityPosts();
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching community posts:", error);
+      res.status(500).json({ message: "Failed to fetch community posts" });
+    }
+  });
+
+  app.post('/api/community', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const postData = {
+        ...req.body,
+        authorId: userId,
+      };
+
+      const validatedData = insertCommunityPostSchema.parse(postData);
+      const post = await storage.createCommunityPost(validatedData);
+      res.json(post);
+    } catch (error) {
+      console.error("Error creating community post:", error);
+      res.status(500).json({ message: "Failed to create community post" });
+    }
+  });
+
+  // Saved items routes
+  app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const items = await storage.getSavedItems(userId);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching saved items:", error);
+      res.status(500).json({ message: "Failed to fetch saved items" });
+    }
+  });
+
+  app.post('/api/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.itemId);
+      await storage.saveItem(userId, itemId);
+      res.json({ message: "Item saved successfully" });
+    } catch (error) {
+      console.error("Error saving item:", error);
+      res.status(500).json({ message: "Failed to save item" });
+    }
+  });
+
+  app.delete('/api/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.itemId);
+      await storage.unsaveItem(userId, itemId);
+      res.json({ message: "Item unsaved successfully" });
+    } catch (error) {
+      console.error("Error unsaving item:", error);
+      res.status(500).json({ message: "Failed to unsave item" });
+    }
+  });
+
+  // Serve uploaded files
+  app.use('/uploads', express.static('uploads'));
+
+  const httpServer = createServer(app);
+
+  // WebSocket server for real-time messaging
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  const clients = new Map<string, WebSocket>();
+
+  wss.on('connection', (ws, req) => {
+    let userId: string | null = null;
+
+    ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === 'auth') {
+          userId = message.userId;
+          clients.set(userId, ws);
+        } else if (message.type === 'message' && userId) {
+          // Broadcast message to conversation participants
+          const { conversationId, content, recipientId } = message;
+          
+          if (recipientId) {
+            const recipientWs = clients.get(recipientId);
+            if (recipientWs && recipientWs.readyState === 1) {
+              recipientWs.send(JSON.stringify({
+                type: 'message',
+                conversationId,
+                senderId: userId,
+                content,
+                timestamp: new Date().toISOString(),
+              }));
+            }
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+
+    ws.on('close', () => {
+      if (userId) {
+        clients.delete(userId);
+      }
+    });
+  });
+
+  return httpServer;
+}

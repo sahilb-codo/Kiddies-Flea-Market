@@ -1,0 +1,115 @@
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import BottomNavigation from "@/components/BottomNavigation";
+import { Users, MessageCircle } from "lucide-react";
+import type { Conversation } from "@shared/schema";
+
+export default function Messages() {
+  const [, setLocation] = useLocation();
+
+  const { data: conversations = [], isLoading } = useQuery<Conversation[]>({
+    queryKey: ["/api/conversations"],
+  });
+
+  const formatTime = (date: string | Date) => {
+    const now = new Date();
+    const messageDate = new Date(date);
+    const diffInHours = Math.floor((now.getTime() - messageDate.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return "Just now";
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `${diffInDays}d ago`;
+  };
+
+  return (
+    <div className="min-h-screen bg-bg-cream pb-24">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-text-dark">Messages</h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full bg-light-gray/50"
+            onClick={() => setLocation("/community")}
+          >
+            <Users className="w-5 h-5 text-text-secondary" />
+          </Button>
+        </div>
+      </header>
+
+      <div className="px-4 py-4">
+        {isLoading ? (
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl shadow-sm p-4 animate-pulse">
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 bg-gray-200 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-gray-200 rounded w-1/3" />
+                    <div className="h-3 bg-gray-200 rounded w-2/3" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : conversations.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
+              <MessageCircle className="w-8 h-8 text-text-secondary" />
+            </div>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">No messages yet</h3>
+            <p className="text-text-secondary mb-6">
+              Start a conversation by contacting a seller on an item you're interested in.
+            </p>
+            <Button
+              className="bg-primary-teal hover:bg-primary-teal/90 text-white"
+              onClick={() => setLocation("/")}
+            >
+              Browse Items
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {conversations.map((conversation) => (
+              <div
+                key={conversation.id}
+                className="bg-white rounded-2xl shadow-sm p-4 cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() => {
+                  // Navigate to conversation detail (not implemented in this version)
+                  console.log("Open conversation", conversation.id);
+                }}
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 bg-primary-teal rounded-full flex items-center justify-center">
+                    <span className="text-white font-semibold">
+                      {conversation.sellerId.substring(0, 2).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="font-medium text-text-dark">
+                        {conversation.sellerId === conversation.buyerId ? "You" : "Seller"}
+                      </h3>
+                      <span className="text-xs text-text-secondary">
+                        {formatTime(conversation.lastMessageAt || conversation.createdAt!)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-text-secondary">
+                      Conversation about item #{conversation.itemId}
+                    </p>
+                  </div>
+                  <div className="w-2 h-2 bg-accent-coral rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <BottomNavigation currentPage="messages" />
+    </div>
+  );
+}

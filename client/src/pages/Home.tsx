@@ -1,0 +1,131 @@
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import Header from "@/components/Header";
+import BottomNavigation from "@/components/BottomNavigation";
+import ItemCard from "@/components/ItemCard";
+import { Button } from "@/components/ui/button";
+import { MapPin, Plus } from "lucide-react";
+import type { Item } from "@shared/schema";
+
+const categories = [
+  { id: "all", label: "All Items" },
+  { id: "clothing", label: "Clothing" },
+  { id: "toys", label: "Toys" },
+  { id: "books", label: "Books" },
+  { id: "baby-gear", label: "Baby Gear" },
+  { id: "sports", label: "Sports" },
+];
+
+export default function Home() {
+  const [, setLocation] = useLocation();
+  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  const { data: items = [], isLoading } = useQuery<Item[]>({
+    queryKey: ["/api/items", selectedCategory],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== "all") {
+        params.set("category", selectedCategory);
+      }
+      params.set("location", "Thalwil");
+      
+      const response = await fetch(`/api/items?${params}`);
+      if (!response.ok) throw new Error("Failed to fetch items");
+      return response.json();
+    },
+  });
+
+  return (
+    <div className="min-h-screen bg-bg-cream pb-24">
+      <Header />
+      
+      {/* Location Bar */}
+      <div className="px-4 py-3 bg-white/60 border-b border-light-gray/30">
+        <div className="flex items-center space-x-2">
+          <MapPin className="w-4 h-4 text-primary-teal" />
+          <span className="text-sm text-text-secondary">Showing items in</span>
+          <span className="text-sm font-medium text-text-dark">Thalwil</span>
+          <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto">
+            Change
+          </Button>
+        </div>
+      </div>
+
+      {/* Category Tabs */}
+      <div className="px-4 py-3 bg-white/30">
+        <div className="flex space-x-3 overflow-x-auto scrollbar-hide">
+          {categories.map((category) => (
+            <Button
+              key={category.id}
+              variant={selectedCategory === category.id ? "default" : "secondary"}
+              size="sm"
+              className={`whitespace-nowrap rounded-full ${
+                selectedCategory === category.id
+                  ? "bg-primary-teal text-white hover:bg-primary-teal/90"
+                  : "bg-white/80 text-text-dark hover:bg-white"
+              }`}
+              onClick={() => setSelectedCategory(category.id)}
+            >
+              {category.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Items Feed */}
+      <div className="px-4 py-4">
+        {isLoading ? (
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl shadow-sm animate-pulse">
+                <div className="w-full h-48 bg-gray-200 rounded-t-2xl" />
+                <div className="p-4 space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-3/4" />
+                  <div className="h-3 bg-gray-200 rounded w-1/2" />
+                  <div className="h-3 bg-gray-200 rounded w-1/4" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
+              <Plus className="w-8 h-8 text-text-secondary" />
+            </div>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">No items found</h3>
+            <p className="text-text-secondary mb-6">
+              Be the first to post an item in this category!
+            </p>
+            <Button
+              className="bg-primary-teal hover:bg-primary-teal/90 text-white"
+              onClick={() => setLocation("/post")}
+            >
+              Post First Item
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {items.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                onClick={() => setLocation(`/item/${item.id}`)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Floating Action Button */}
+      <Button
+        className="fixed bottom-24 right-6 w-14 h-14 bg-accent-coral hover:bg-accent-coral/90 rounded-full floating-button"
+        onClick={() => setLocation("/post")}
+      >
+        <Plus className="w-6 h-6 text-white" />
+      </Button>
+
+      <BottomNavigation currentPage="home" />
+    </div>
+  );
+}

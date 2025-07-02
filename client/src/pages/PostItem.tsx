@@ -1,0 +1,273 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import ImageUpload from "@/components/ImageUpload";
+import { X } from "lucide-react";
+
+const categories = [
+  { value: "clothing", label: "Clothing" },
+  { value: "toys", label: "Toys" },
+  { value: "books", label: "Books" },
+  { value: "baby-gear", label: "Baby Gear" },
+  { value: "sports", label: "Sports" },
+  { value: "other", label: "Other" },
+];
+
+const postItemSchema = z.object({
+  title: z.string().min(1, "Title is required").max(100, "Title too long"),
+  description: z.string().max(500, "Description too long").optional(),
+  category: z.string().min(1, "Category is required"),
+  price: z.string().optional(),
+  isFree: z.boolean().default(false),
+  size: z.string().optional(),
+  ageRange: z.string().optional(),
+  location: z.string().default("Thalwil"),
+});
+
+type PostItemForm = z.infer<typeof postItemSchema>;
+
+export default function PostItem() {
+  const [, setLocation] = useLocation();
+  const [images, setImages] = useState<File[]>([]);
+  const [isFree, setIsFree] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<PostItemForm>({
+    resolver: zodResolver(postItemSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      price: "",
+      isFree: false,
+      size: "",
+      ageRange: "",
+      location: "Thalwil",
+    },
+  });
+
+  const postItemMutation = useMutation({
+    mutationFn: async (data: PostItemForm & { images: File[] }) => {
+      const formData = new FormData();
+      
+      Object.entries(data).forEach(([key, value]) => {
+        if (key !== "images" && value !== undefined) {
+          formData.append(key, value.toString());
+        }
+      });
+
+      data.images.forEach((image) => {
+        formData.append("images", image);
+      });
+
+      const response = await fetch("/api/items", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Failed to create item");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Item posted successfully!",
+        description: "Your item is now live and visible to other users.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      setLocation("/");
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to post item",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: PostItemForm) => {
+    postItemMutation.mutate({ ...data, images, isFree });
+  };
+
+  return (
+    <div className="min-h-screen bg-bg-cream pb-24">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            className="text-primary-teal font-medium"
+            onClick={() => setLocation("/")}
+          >
+            Cancel
+          </Button>
+          <h1 className="text-lg font-semibold text-text-dark">Post Item</h1>
+          <Button
+            variant="ghost"
+            className="text-primary-teal font-medium"
+            onClick={form.handleSubmit(onSubmit)}
+            disabled={postItemMutation.isPending}
+          >
+            {postItemMutation.isPending ? "Posting..." : "Post"}
+          </Button>
+        </div>
+      </header>
+
+      <form onSubmit={form.handleSubmit(onSubmit)} className="px-4 py-6 space-y-6">
+        {/* Photo Upload */}
+        <div>
+          <Label className="text-sm font-medium text-text-dark mb-3 block">Photos</Label>
+          <ImageUpload
+            images={images}
+            onImagesChange={setImages}
+            maxImages={5}
+          />
+        </div>
+
+        {/* Title */}
+        <div>
+          <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
+            Title
+          </Label>
+          <Input
+            id="title"
+            placeholder="What are you selling?"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50"
+            {...form.register("title")}
+          />
+          {form.formState.errors.title && (
+            <p className="text-sm text-red-500 mt-1">{form.formState.errors.title.message}</p>
+          )}
+        </div>
+
+        {/* Description */}
+        <div>
+          <Label htmlFor="description" className="text-sm font-medium text-text-dark mb-2 block">
+            Description
+          </Label>
+          <Textarea
+            id="description"
+            placeholder="Describe the item's condition, age, etc."
+            className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50 h-24"
+            {...form.register("description")}
+          />
+          {form.formState.errors.description && (
+            <p className="text-sm text-red-500 mt-1">{form.formState.errors.description.message}</p>
+          )}
+        </div>
+
+        {/* Category and Size */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label className="text-sm font-medium text-text-dark mb-2 block">Category</Label>
+            <Select onValueChange={(value) => form.setValue("category", value)}>
+              <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {form.formState.errors.category && (
+              <p className="text-sm text-red-500 mt-1">{form.formState.errors.category.message}</p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
+              Size/Age
+            </Label>
+            <Input
+              id="size"
+              placeholder="e.g., 3T, 4-6 years"
+              className="w-full p-4 bg-white border border-light-gray rounded-xl"
+              {...form.register("size")}
+            />
+          </div>
+        </div>
+
+        {/* Price */}
+        <div>
+          <Label className="text-sm font-medium text-text-dark mb-2 block">Price</Label>
+          <div className="flex space-x-3">
+            <Input
+              placeholder="CHF"
+              type="number"
+              step="0.01"
+              disabled={isFree}
+              className="flex-1 p-4 bg-white border border-light-gray rounded-xl disabled:bg-gray-100"
+              {...form.register("price")}
+            />
+            <Button
+              type="button"
+              className={`px-6 py-4 rounded-xl font-medium ${
+                isFree
+                  ? "bg-accent-coral text-white"
+                  : "bg-white text-text-dark border border-light-gray hover:bg-light-gray/50"
+              }`}
+              onClick={() => {
+                setIsFree(!isFree);
+                form.setValue("isFree", !isFree);
+                if (!isFree) {
+                  form.setValue("price", "");
+                }
+              }}
+            >
+              Free
+            </Button>
+          </div>
+        </div>
+
+        {/* Location */}
+        <div>
+          <Label htmlFor="location" className="text-sm font-medium text-text-dark mb-2 block">
+            Location
+          </Label>
+          <Input
+            id="location"
+            defaultValue="Thalwil"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl"
+            {...form.register("location")}
+          />
+        </div>
+
+        {/* Age Range */}
+        <div>
+          <Label htmlFor="ageRange" className="text-sm font-medium text-text-dark mb-2 block">
+            Age Range (optional)
+          </Label>
+          <Input
+            id="ageRange"
+            placeholder="e.g., 2-5 years"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl"
+            {...form.register("ageRange")}
+          />
+        </div>
+
+        {/* Submit Button */}
+        <Button
+          type="submit"
+          className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg mt-8"
+          disabled={postItemMutation.isPending}
+        >
+          {postItemMutation.isPending ? "Posting Item..." : "Post Item"}
+        </Button>
+      </form>
+    </div>
+  );
+}

@@ -1,0 +1,212 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import BottomNavigation from "@/components/BottomNavigation";
+import { Plus, Megaphone, ThumbsUp, MessageCircle, Send } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import type { CommunityPost } from "@shared/schema";
+
+export default function Community() {
+  const [newPostContent, setNewPostContent] = useState("");
+  const [showNewPostForm, setShowNewPostForm] = useState(false);
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: posts = [], isLoading } = useQuery<CommunityPost[]>({
+    queryKey: ["/api/community"],
+  });
+
+  const createPostMutation = useMutation({
+    mutationFn: async (content: string) => {
+      const response = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content,
+          type: "post",
+        }),
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to create post");
+      return response.json();
+    },
+    onSuccess: () => {
+      setNewPostContent("");
+      setShowNewPostForm(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/community"] });
+      toast({
+        title: "Post created",
+        description: "Your post has been shared with the community",
+      });
+    },
+  });
+
+  const formatTime = (date: string | Date) => {
+    const now = new Date();
+    const postDate = new Date(date);
+    const diffInHours = Math.floor((now.getTime() - postDate.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return "Just now";
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `${diffInDays}d ago`;
+  };
+
+  const handleSubmitPost = () => {
+    if (newPostContent.trim()) {
+      createPostMutation.mutate(newPostContent.trim());
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-bg-cream pb-24">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-text-dark">Thalwil Community</h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full bg-light-gray/50"
+            onClick={() => setShowNewPostForm(!showNewPostForm)}
+          >
+            <Plus className="w-5 h-5 text-text-secondary" />
+          </Button>
+        </div>
+      </header>
+
+      <div className="px-4 py-4">
+        {/* New Post Form */}
+        {showNewPostForm && (
+          <div className="bg-white rounded-2xl shadow-sm p-4 mb-4">
+            <div className="flex items-center space-x-3 mb-3">
+              <div className="w-10 h-10 bg-primary-teal rounded-full flex items-center justify-center">
+                <span className="text-white font-semibold text-sm">
+                  {user?.firstName?.charAt(0) || user?.id?.substring(0, 2).toUpperCase()}
+                </span>
+              </div>
+              <div>
+                <h3 className="font-medium text-text-dark">
+                  {user?.firstName || "You"}
+                </h3>
+              </div>
+            </div>
+            <Textarea
+              placeholder="Share something with the Thalwil community..."
+              value={newPostContent}
+              onChange={(e) => setNewPostContent(e.target.value)}
+              className="w-full p-3 border border-light-gray rounded-xl mb-3 min-h-[80px]"
+            />
+            <div className="flex justify-end space-x-2">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setShowNewPostForm(false);
+                  setNewPostContent("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="bg-primary-teal hover:bg-primary-teal/90 text-white"
+                onClick={handleSubmitPost}
+                disabled={!newPostContent.trim() || createPostMutation.isPending}
+              >
+                <Send className="w-4 h-4 mr-2" />
+                {createPostMutation.isPending ? "Posting..." : "Post"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Posts Feed */}
+        {isLoading ? (
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl shadow-sm p-4 animate-pulse">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="w-10 h-10 bg-gray-200 rounded-full" />
+                  <div className="space-y-1">
+                    <div className="h-4 bg-gray-200 rounded w-24" />
+                    <div className="h-3 bg-gray-200 rounded w-16" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-full" />
+                  <div className="h-4 bg-gray-200 rounded w-3/4" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
+              <Megaphone className="w-8 h-8 text-text-secondary" />
+            </div>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">No community posts yet</h3>
+            <p className="text-text-secondary mb-6">
+              Be the first to share something with the Thalwil community!
+            </p>
+            <Button
+              className="bg-primary-teal hover:bg-primary-teal/90 text-white"
+              onClick={() => setShowNewPostForm(true)}
+            >
+              Create First Post
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {posts.map((post) => (
+              <div key={post.id} className="bg-white rounded-2xl shadow-sm p-4">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                    post.type === "announcement" ? "bg-accent-coral" : "bg-primary-teal"
+                  }`}>
+                    {post.type === "announcement" ? (
+                      <Megaphone className="w-5 h-5 text-white" />
+                    ) : (
+                      <span className="text-white font-semibold text-sm">
+                        {post.authorId.substring(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-text-dark">
+                      {post.type === "announcement" ? "Community Announcement" : "Community Member"}
+                    </h3>
+                    <span className="text-xs text-text-secondary">
+                      {post.type === "announcement" ? "Posted by Admin • " : ""}
+                      {formatTime(post.createdAt!)}
+                    </span>
+                  </div>
+                </div>
+
+                {post.title && (
+                  <h4 className="font-semibold text-text-dark mb-2">{post.title}</h4>
+                )}
+                
+                <p className="text-text-dark mb-3">{post.content}</p>
+
+                <div className="flex items-center space-x-4">
+                  <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto">
+                    <ThumbsUp className="w-4 h-4 mr-1" />
+                    <span className="text-sm">{post.likesCount || 0} likes</span>
+                  </Button>
+                  <Button variant="ghost" size="sm" className="text-text-secondary p-0 h-auto">
+                    <MessageCircle className="w-4 h-4 mr-1" />
+                    <span className="text-sm">{post.commentsCount || 0} comments</span>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <BottomNavigation currentPage="community" />
+    </div>
+  );
+}

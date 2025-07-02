@@ -1,0 +1,131 @@
+# NestCycle - Kids Items Marketplace
+
+## Overview
+
+NestCycle is a local marketplace application for children's items in Thalwil, Switzerland. It's designed as a modern replacement for WhatsApp groups where parents buy, sell, and give away kids' items. The application prioritizes simplicity and ease of use, with a focus on ultra-fast item listing capabilities.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack React Query for server state management
+- **UI Framework**: Radix UI components with shadcn/ui styling system
+- **Styling**: Tailwind CSS with custom brand colors and Danish-inspired design
+- **Form Management**: React Hook Form with Zod validation
+- **Build Tool**: Vite for development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ES modules
+- **Authentication**: Replit Auth with OpenID Connect
+- **Session Management**: Express sessions with PostgreSQL storage
+- **File Uploads**: Multer for handling image uploads
+- **Real-time Communication**: WebSocket server for live messaging
+
+### Database Architecture
+- **Database**: PostgreSQL (configured for Neon Database)
+- **ORM**: Drizzle ORM with type-safe queries
+- **Schema Management**: Drizzle Kit for migrations and schema management
+- **Connection**: Connection pooling with @neondatabase/serverless
+
+## Key Components
+
+### Authentication System
+- Uses Replit Auth for secure user authentication
+- Session-based authentication with PostgreSQL session storage
+- User profile management with minimal required information
+- Phone number-based registration for simplicity
+
+### Item Management
+- Ultra-simple item listing with image upload
+- AI-assisted categorization and tagging (planned)
+- Support for free items and paid items
+- Location-based filtering (defaulting to Thalwil)
+- Categories: clothing, toys, books, baby gear, sports, other
+
+### Messaging System
+- Real-time messaging between buyers and sellers
+- WebSocket-based communication for instant messaging
+- Conversation management tied to specific items
+- Message history and persistence
+
+### Community Features
+- Community posts for general discussions
+- Local announcements and information sharing
+- User interaction beyond item transactions
+
+### File Handling
+- Image upload for item listings
+- Multiple image support per item
+- File size limits and type validation
+- Local storage in uploads directory
+
+## Data Flow
+
+1. **User Registration**: Users register via Replit Auth with minimal profile information
+2. **Item Listing**: Users upload images and basic item details through a streamlined form
+3. **Item Discovery**: Items are displayed in a feed format with image-focused cards
+4. **Communication**: Users initiate conversations about items, handled via WebSocket connections
+5. **Transaction**: Users coordinate pickup/delivery through the messaging system
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL database connection
+- **drizzle-orm**: Type-safe ORM and query builder
+- **@tanstack/react-query**: Server state management
+- **@radix-ui/***: Comprehensive UI component library
+- **react-hook-form**: Form state management
+- **zod**: Schema validation
+- **multer**: File upload handling
+- **ws**: WebSocket implementation
+
+### Development Dependencies
+- **vite**: Build tool and development server
+- **tsx**: TypeScript execution for development
+- **esbuild**: Production build bundler
+- **tailwindcss**: Utility-first CSS framework
+
+### Authentication
+- **openid-client**: OpenID Connect client for Replit Auth
+- **passport**: Authentication middleware
+- **express-session**: Session management
+- **connect-pg-simple**: PostgreSQL session store
+
+## Deployment Strategy
+
+### Development
+- Uses Vite development server with hot module replacement
+- TypeScript compilation with strict type checking
+- Database schema development with Drizzle Kit push commands
+
+### Production Build
+- Frontend: Vite builds to `dist/public`
+- Backend: ESBuild bundles server code to `dist/index.js`
+- Static file serving through Express in production
+- Environment-based configuration for database connections
+
+### Database Deployment
+- Uses environment variable `DATABASE_URL` for connection string
+- Schema migrations managed through Drizzle Kit
+- Session storage and user data in PostgreSQL
+
+### Key Design Decisions
+
+1. **Monorepo Structure**: Client, server, and shared code in single repository for easier development
+2. **TypeScript Throughout**: Full type safety from database to frontend
+3. **Mobile-First Design**: Optimized for mobile usage with responsive design
+4. **Replit Auth Integration**: Leverages platform authentication for seamless user experience
+5. **Real-time Messaging**: WebSocket implementation for instant communication
+6. **Image-Centric Interface**: Focus on visual presentation of items
+7. **Local-First Approach**: Geo-location defaults and community focus
+
+## Changelog
+
+Changelog:
+- July 02, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

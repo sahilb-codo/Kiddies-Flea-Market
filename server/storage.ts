@@ -1,0 +1,223 @@
+import {
+  users,
+  items,
+  conversations,
+  messages,
+  communityPosts,
+  savedItems,
+  type User,
+  type UpsertUser,
+  type Item,
+  type InsertItem,
+  type Conversation,
+  type Message,
+  type InsertMessage,
+  type CommunityPost,
+  type InsertCommunityPost,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, or, sql } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations - mandatory for Replit Auth
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+
+  // Item operations
+  getItems(filters?: {
+    category?: string;
+    location?: string;
+    sellerId?: string;
+    status?: string;
+  }): Promise<Item[]>;
+  getItem(id: number): Promise<Item | undefined>;
+  createItem(item: InsertItem): Promise<Item>;
+  updateItem(id: number, updates: Partial<InsertItem>): Promise<Item | undefined>;
+  deleteItem(id: number): Promise<boolean>;
+
+  // Conversation operations
+  getConversations(userId: string): Promise<Conversation[]>;
+  getConversation(id: number): Promise<Conversation | undefined>;
+  createConversation(conversation: {
+    itemId: number;
+    buyerId: string;
+    sellerId: string;
+  }): Promise<Conversation>;
+
+  // Message operations
+  getMessages(conversationId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+
+  // Community operations
+  getCommunityPosts(): Promise<CommunityPost[]>;
+  createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
+
+  // Saved items operations
+  getSavedItems(userId: string): Promise<Item[]>;
+  saveItem(userId: string, itemId: number): Promise<void>;
+  unsaveItem(userId: string, itemId: number): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations - mandatory for Replit Auth
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Item operations
+  async getItems(filters?: {
+    category?: string;
+    location?: string;
+    sellerId?: string;
+    status?: string;
+  }): Promise<Item[]> {
+    let query = db.select().from(items);
+    
+    const conditions = [];
+    if (filters?.category) {
+      conditions.push(eq(items.category, filters.category));
+    }
+    if (filters?.location) {
+      conditions.push(eq(items.location, filters.location));
+    }
+    if (filters?.sellerId) {
+      conditions.push(eq(items.sellerId, filters.sellerId));
+    }
+    if (filters?.status) {
+      conditions.push(eq(items.status, filters.status));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+
+    return await query.orderBy(desc(items.createdAt));
+  }
+
+  async getItem(id: number): Promise<Item | undefined> {
+    const [item] = await db.select().from(items).where(eq(items.id, id));
+    return item;
+  }
+
+  async createItem(item: InsertItem): Promise<Item> {
+    const [newItem] = await db.insert(items).values(item).returning();
+    return newItem;
+  }
+
+  async updateItem(id: number, updates: Partial<InsertItem>): Promise<Item | undefined> {
+    const [updatedItem] = await db
+      .update(items)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(items.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async deleteItem(id: number): Promise<boolean> {
+    const result = await db.delete(items).where(eq(items.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  // Conversation operations
+  async getConversations(userId: string): Promise<Conversation[]> {
+    return await db
+      .select()
+      .from(conversations)
+      .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
+      .orderBy(desc(conversations.lastMessageAt));
+  }
+
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    const [conversation] = await db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, id));
+    return conversation;
+  }
+
+  async createConversation(conversation: {
+    itemId: number;
+    buyerId: string;
+    sellerId: string;
+  }): Promise<Conversation> {
+    const [newConversation] = await db
+      .insert(conversations)
+      .values(conversation)
+      .returning();
+    return newConversation;
+  }
+
+  // Message operations
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return await db
+      .select()
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(messages.createdAt);
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [newMessage] = await db.insert(messages).values(message).returning();
+    
+    // Update conversation's lastMessageAt
+    await db
+      .update(conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(conversations.id, message.conversationId));
+
+    return newMessage;
+  }
+
+  // Community operations
+  async getCommunityPosts(): Promise<CommunityPost[]> {
+    return await db
+      .select()
+      .from(communityPosts)
+      .orderBy(desc(communityPosts.createdAt));
+  }
+
+  async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
+    const [newPost] = await db.insert(communityPosts).values(post).returning();
+    return newPost;
+  }
+
+  // Saved items operations
+  async getSavedItems(userId: string): Promise<Item[]> {
+    const result = await db
+      .select()
+      .from(savedItems)
+      .innerJoin(items, eq(savedItems.itemId, items.id))
+      .where(eq(savedItems.userId, userId))
+      .orderBy(desc(savedItems.createdAt));
+    
+    return result.map(row => row.items);
+  }
+
+  async saveItem(userId: string, itemId: number): Promise<void> {
+    await db.insert(savedItems).values({ userId, itemId }).onConflictDoNothing();
+  }
+
+  async unsaveItem(userId: string, itemId: number): Promise<void> {
+    await db
+      .delete(savedItems)
+      .where(and(eq(savedItems.userId, userId), eq(savedItems.itemId, itemId)));
+  }
+}
+
+export const storage = new DatabaseStorage();
