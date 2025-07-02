@@ -1,0 +1,166 @@
+Detailed App Development Prompt: Kids’ Items Marketplace App
+Project Overview
+Create a mobile application for a local kids’ items marketplace in Thalwil, Switzerland, designed to replace and improve upon an existing WhatsApp group where parents currently buy, sell, and give away children’s items. The app should be extremely simple to use while leveraging AI to enhance the user experience.
+
+Core Concept
+The app serves as a hyper-local marketplace specifically for children’s items, where simplicity is the highest priority. Users should be able to list items as quickly and easily as posting a photo on WhatsApp, with AI handling much of the categorization work. The app should prioritize local transactions, with items in the immediate area (Thalwil) appearing first in users’ feeds.
+
+Target Audience
+	•	Parents in Thalwil, Switzerland (initially)
+	•	Current WhatsApp group members (approximately 1,000 users)
+	•	Non-technical users who value simplicity and efficiency
+
+Brand Identity
+	•	Name: Consider options like “NestCycle,” “LittleLoop,” or “ThalKids” (to be finalized)
+	•	Logo: Minimalist rocking horse design in teal and coral/orange (already provided)
+	•	Design Style: Minimalistic, stylish, Danish-inspired sleek and clean design
+	•	Color Palette:
+	◦	Primary Teal/Sage Green: #7BA5A3
+	◦	Accent Coral/Orange: #E57F65
+	◦	Background Off-White: #F8F7F4
+	◦	Text Dark Gray: #2D2D2D
+	◦	Secondary Gray: #8A8A8A
+	◦	Light Gray: #EEEBE6
+	•	Typography:
+	◦	Primary Font (Headings and UI Elements): SF Pro Display
+	◦	Secondary Font (Body Text): SF Pro Text
+	◦	Clear hierarchy with consistent sizing
+
+Key Features
+1. User Registration & Authentication
+	•	Simple phone number-based registration/login
+	•	Minimal profile requirements to reduce friction
+
+2. Item Listing (Critical Priority)
+	•	Ultra-simple photo upload: Must be as fast or faster than sending a WhatsApp message
+	•	Quick input fields for:
+	◦	Price (with option to mark as “Free for pickup”)
+	◦	Brief description
+	◦	Size (for clothing items)
+	◦	Location (defaulting to Thalwil)
+	•	AI-assisted categorization and tagging based on image and description
+
+3. Browse & Discovery
+	•	Feed: Clean, image-focused scrollable list of items
+	•	Items must display:
+	◦	Clear image
+	◦	Title/brief description
+	◦	Price (or “Free” label)
+	◦	Location (e.g., “Thalwil”)
+	◦	Size (for clothing items)
+	•	Search & Filtering: Simple filters for categories, sizes, price ranges
+	•	Location Priority: Items in Thalwil should appear first in the feed
+
+4. Item Details
+	•	Large image display
+	•	Complete item description
+	•	Price (or “Free for pickup” label)
+	•	Location clearly displayed
+	•	Seller information
+	•	“Contact Seller” button
+	•	Option to comment publicly on items
+
+5. Communication
+	•	Direct Messaging: Private chat between buyers and sellers
+	•	Community Chat: General forum for community announcements and events (e.g., local kids’ flea markets)
+
+6. Item Status Management
+	•	Ability to mark items as “Reserved” or “Sold”
+	•	Option to remove listings
+
+7. Notifications
+	•	New messages
+	•	Comments on listings
+	•	Community announcements
+
+Technical Requirements
+Platform
+	•	Native mobile app for both iOS and Android
+	•	Initially built using Adalo no-code platform (recommended based on research)
+
+AI Integration
+	•	Initial Phase: Manual category selection with predefined options
+	•	Future Enhancement: Integration with image recognition services (e.g., Google Cloud Vision, Amazon Rekognition) via Zapier or custom actions
+
+Data Management
+	•	User profiles
+	•	Item listings with images
+	•	Chat messages
+	•	Comments
+
+Performance
+	•	Fast loading times, especially for images
+	•	Responsive design for all device sizes
+
+User Experience Guidelines
+Simplicity First
+	•	Minimize steps required for all actions
+	•	Prioritize the most common user flows:
+	1.	Posting an item
+	2.	Browsing items
+	3.	Contacting a seller
+
+Visual Design
+	•	Clean, uncluttered interfaces
+	•	Ample white space
+	•	Image-focused presentation
+	•	Consistent use of brand colors and typography
+	•	Intuitive navigation with clear visual hierarchy
+
+Specific Screen Requirements
+Sign Up / Login Screen
+	•	Minimalist design with logo
+	•	Simple form for email/phone and password
+	•	Clear call-to-action buttons
+
+Home / Item Feed
+	•	Clean grid or list layout
+	•	Prominent search bar
+	•	Each item card shows image, title, price, location, and size (if applicable)
+	•	Bottom navigation for core functions
+
+Item Details Screen
+	•	Large image at top
+	•	Clear information hierarchy
+	•	Prominent “Contact Seller” button
+	•	Location information clearly visible
+	•	Option to comment
+
+Post New Item Screen
+	•	Prominent photo upload area
+	•	Simple form fields
+	•	Category selection (dropdown or chips)
+	•	Clear “Post Item” button
+
+Chat Screen
+	•	Clean message bubbles
+	•	Clear sender identification
+	•	Simple input field and send button
+
+Community Chat Screen
+	•	Titled “Thalwil Kids Events & Announcements”
+	•	Visually distinct from private chats
+	•	Support for event announcements and community discussions
+
+Monetization Strategy
+	•	Initially free to compete with WhatsApp group
+	•	Potential for subscription model in the future
+
+Success Metrics
+	•	User adoption rate (transition from WhatsApp group)
+	•	Number of active listings
+	•	Time to post an item (should be minimal)
+	•	Message response rates
+	•	User retention
+
+Development Approach
+	1.	Phase 1: Core functionality (registration, listing, browsing, messaging)
+	2.	Phase 2: Enhanced features (AI categorization, improved filters)
+	3.	Phase 3: Community features and potential monetization
+
+Additional Notes
+	•	Prioritize ease of use over feature richness
+	•	Focus on creating a seamless, frictionless experience
+	•	Ensure the app feels significantly more convenient than the current WhatsApp group
+	•	Maintain the community feel of the original group
+	•	Consider how to facilitate the transition from WhatsApp to the new app
