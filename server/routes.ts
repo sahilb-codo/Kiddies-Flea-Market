@@ -131,20 +131,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const files = req.files as Express.Multer.File[];
       let imageUrls = [];
 
-      // Handle existing images
-      if (req.body.existingImages) {
-        try {
-          const existingImages = JSON.parse(req.body.existingImages);
-          imageUrls = Array.isArray(existingImages) ? existingImages : [];
-        } catch (e) {
-          imageUrls = [];
+      // Check if this is a simple status update (JSON request)
+      const isStatusUpdate = req.headers['content-type']?.includes('application/json');
+      
+      if (isStatusUpdate) {
+        // Preserve existing images for status updates
+        imageUrls = item.images || [];
+      } else {
+        // Handle existing images for full updates
+        if (req.body.existingImages) {
+          try {
+            const existingImages = JSON.parse(req.body.existingImages);
+            imageUrls = Array.isArray(existingImages) ? existingImages : [];
+          } catch (e) {
+            imageUrls = [];
+          }
         }
-      }
 
-      // Add new uploaded images
-      if (files && files.length > 0) {
-        const newImageUrls = files.map(file => `/uploads/${file.filename}`);
-        imageUrls = [...imageUrls, ...newImageUrls];
+        // Add new uploaded images
+        if (files && files.length > 0) {
+          const newImageUrls = files.map(file => `/uploads/${file.filename}`);
+          imageUrls = [...imageUrls, ...newImageUrls];
+        }
       }
 
       const updateData = {
