@@ -133,7 +133,10 @@ export default function EditItem() {
         body: formData,
       });
 
-      if (!response.ok) throw new Error("Failed to update item");
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update item");
+      }
       return response.json();
     },
     onSuccess: () => {
