@@ -133,6 +133,10 @@ Changelog:
   - Improved listings preview layout (removed description overflow)
   - Enhanced file upload error handling with specific 5MB limit messages
   - Added proper error message display in frontend
+  - Fixed image upload UI: plus signs now automatically reduce when images are added
+  - Shortened Size field placeholder to "e.g., 92, 3T" to prevent text cutoff
+  - Made Edit Item form identical to Post Item form (removed inconsistent fields like condition, age range dropdowns)
+  - Currently debugging Edit Item data loading issue
 
 ## User Preferences
 
