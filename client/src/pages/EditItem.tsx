@@ -48,10 +48,12 @@ export default function EditItem() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: item, isLoading } = useQuery({
+  const { data: item, isLoading, error } = useQuery({
     queryKey: ["/api/items", params?.id],
     enabled: !!params?.id,
   });
+
+  console.log("EditItem debug:", { params, item, isLoading, error });
 
   const form = useForm<EditItemForm>({
     resolver: zodResolver(editItemSchema),
