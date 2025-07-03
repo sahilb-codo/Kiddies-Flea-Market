@@ -69,6 +69,7 @@ export default function EditItem() {
 
   useEffect(() => {
     if (item) {
+      console.log("Loading item data:", item); // Debug log
       const itemData = item as Item; // Type assertion to handle the API response
       
       form.reset({
