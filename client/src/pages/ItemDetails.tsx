@@ -164,13 +164,26 @@ export default function ItemDetails() {
         {/* Seller Info */}
         <div className="bg-light-gray/30 p-4 rounded-xl mb-6">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-primary-teal rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold">
-                {item.sellerId.substring(0, 2).toUpperCase()}
-              </span>
+            <div className="w-12 h-12 bg-primary-teal rounded-full flex items-center justify-center overflow-hidden">
+              {(item as any).seller?.profileImageUrl ? (
+                <img
+                  src={(item as any).seller.profileImageUrl}
+                  alt={`${(item as any).seller.firstName || 'Seller'}'s profile`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-white font-semibold">
+                  {(item as any).seller?.firstName?.charAt(0) || item.sellerId.substring(0, 2).toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-text-dark">Seller</h3>
+              <h3 className="font-medium text-text-dark">
+                {(item as any).seller?.firstName && (item as any).seller?.lastName 
+                  ? `${(item as any).seller.firstName} ${(item as any).seller.lastName}`
+                  : 'Seller'
+                }
+              </h3>
               <p className="text-sm text-text-secondary">Active member</p>
             </div>
             <div className="flex items-center space-x-1">

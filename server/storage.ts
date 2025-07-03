@@ -117,15 +117,41 @@ export class DatabaseStorage implements IStorage {
     }
 
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      query = query.where(and(...conditions)) as any;
     }
 
     return await query.orderBy(desc(items.createdAt));
   }
 
-  async getItem(id: number): Promise<Item | undefined> {
-    const [item] = await db.select().from(items).where(eq(items.id, id));
-    return item;
+  async getItem(id: number): Promise<any | undefined> {
+    const [result] = await db
+      .select({
+        id: items.id,
+        title: items.title,
+        description: items.description,
+        price: items.price,
+        isFree: items.isFree,
+        category: items.category,
+        size: items.size,
+        ageRange: items.ageRange,
+        condition: items.condition,
+        location: items.location,
+        images: items.images,
+        sellerId: items.sellerId,
+        status: items.status,
+        createdAt: items.createdAt,
+        updatedAt: items.updatedAt,
+        seller: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        }
+      })
+      .from(items)
+      .leftJoin(users, eq(items.sellerId, users.id))
+      .where(eq(items.id, id));
+    return result;
   }
 
   async createItem(item: InsertItem): Promise<Item> {
