@@ -125,6 +125,14 @@ NestCycle is a local marketplace application for children's items in Thalwil, Sw
 
 Changelog:
 - July 02, 2025. Initial setup
+- July 03, 2025. Enhanced item management system:
+  - Added comprehensive item editing functionality
+  - Created "My Listings" page with full CRUD operations
+  - Implemented flexible status management (Available ↔ Reserved ↔ Sold)
+  - Fixed image preservation during status updates
+  - Improved listings preview layout (removed description overflow)
+  - Enhanced file upload error handling with specific 5MB limit messages
+  - Added proper error message display in frontend
 
 ## User Preferences
 
