@@ -49,7 +49,7 @@ export default function EditItem() {
   const queryClient = useQueryClient();
 
   const { data: item, isLoading, error } = useQuery({
-    queryKey: ["/api/items", params?.id],
+    queryKey: [`/api/items/${params?.id}`],
     enabled: !!params?.id,
   });
 
@@ -125,7 +125,7 @@ export default function EditItem() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
-      setLocation("/my-listings");
+      setLocation("/listings");
     },
     onError: (error) => {
       toast({
@@ -156,7 +156,7 @@ export default function EditItem() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
-      setLocation("/my-listings");
+      setLocation("/listings");
     },
     onError: (error) => {
       toast({
@@ -190,7 +190,7 @@ export default function EditItem() {
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
-            onClick={() => setLocation("/my-listings")}
+            onClick={() => setLocation("/listings")}
           >
             <ArrowLeft className="w-5 h-5 mr-1" />
             Back
