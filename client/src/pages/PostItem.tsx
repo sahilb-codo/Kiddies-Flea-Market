@@ -14,12 +14,14 @@ import ImageUpload from "@/components/ImageUpload";
 import { X } from "lucide-react";
 
 const categories = [
-  { value: "clothing", label: "Clothing" },
-  { value: "toys", label: "Toys" },
-  { value: "books", label: "Books" },
+  { value: "clothing-shoes", label: "Clothing & Shoes" },
+  { value: "toys-games", label: "Toys & Games" },
   { value: "baby-gear", label: "Baby Gear" },
-  { value: "sports", label: "Sports" },
-  { value: "other", label: "Other" },
+  { value: "furniture", label: "Furniture" },
+  { value: "books-learning", label: "Books & Learning" },
+  { value: "outdoor-sports", label: "Outdoor & Sports" },
+  { value: "party-seasonal", label: "Party & Seasonal" },
+  { value: "feeding-nursing", label: "Feeding & Nursing" },
 ];
 
 const postItemSchema = z.object({
