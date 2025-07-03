@@ -12,7 +12,8 @@ import path from "path";
 const upload = multer({
   dest: "uploads/",
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+    files: 5, // Maximum 5 files
   },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith("image/")) {
@@ -113,7 +114,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(item);
     } catch (error) {
       console.error("Error creating item:", error);
-      res.status(500).json({ message: "Failed to create item" });
+      if (error instanceof multer.MulterError) {
+        if (error.code === 'LIMIT_FILE_SIZE') {
+          res.status(400).json({ message: "File too large. Maximum size is 10MB per image." });
+        } else if (error.code === 'LIMIT_FILE_COUNT') {
+          res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
+        } else {
+          res.status(400).json({ message: "File upload error: " + error.message });
+        }
+      } else {
+        res.status(500).json({ message: "Failed to create item" });
+      }
     }
   });
 
@@ -169,7 +180,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedItem);
     } catch (error) {
       console.error("Error updating item:", error);
-      res.status(500).json({ message: "Failed to update item" });
+      if (error instanceof multer.MulterError) {
+        if (error.code === 'LIMIT_FILE_SIZE') {
+          res.status(400).json({ message: "File too large. Maximum size is 10MB per image." });
+        } else if (error.code === 'LIMIT_FILE_COUNT') {
+          res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
+        } else {
+          res.status(400).json({ message: "File upload error: " + error.message });
+        }
+      } else {
+        res.status(500).json({ message: "Failed to update item" });
+      }
     }
   });
 
