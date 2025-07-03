@@ -135,30 +135,20 @@ export default function ItemDetails() {
 
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
-        <div className="flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-2 rounded-full bg-light-gray/50"
-            onClick={() => setLocation("/")}
-          >
-            <ArrowLeft className="w-5 h-5 text-text-dark" />
-          </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Item Details</h1>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-2 rounded-full bg-light-gray/50"
-          >
-            <Share2 className="w-5 h-5 text-text-dark" />
-          </Button>
-        </div>
-      </header>
+      {/* Back button overlay */}
+      <div className="absolute top-4 left-4 z-10">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="p-2 rounded-full bg-white/80 backdrop-blur-sm shadow-sm"
+          onClick={() => setLocation("/")}
+        >
+          <ArrowLeft className="w-5 h-5 text-text-dark" />
+        </Button>
+      </div>
 
       {/* Image Section */}
-      <div className="relative bg-white">
+      <div className="relative">
         {item.images && item.images.length > 0 ? (
           <img
             src={item.images[0]}
@@ -212,44 +202,6 @@ export default function ItemDetails() {
               <span className="text-text-secondary">{item.size}</span>
             </div>
           )}
-        </div>
-
-        {/* Category and Status */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-2">
-            <span className="text-sm text-text-secondary">Category:</span>
-            <span className="text-sm font-medium text-text-dark">{item.category}</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-sm text-text-secondary">Status:</span>
-            <span className={`text-sm font-medium px-2 py-1 rounded-full ${
-              item.status === "available" ? "bg-green-100 text-green-800" :
-              item.status === "reserved" ? "bg-yellow-100 text-yellow-800" :
-              "bg-red-100 text-red-800"
-            }`}>
-              {item.status}
-            </span>
-          </div>
-        </div>
-
-        {/* Seller info */}
-        <div className="bg-light-gray/30 p-4 rounded-xl mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-primary-teal rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">
-                S
-              </span>
-            </div>
-            <div>
-              <p className="font-medium text-text-dark">
-                Seller
-              </p>
-              <div className="flex items-center space-x-1">
-                <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                <span className="text-sm text-text-secondary">Trusted member</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
