@@ -18,21 +18,35 @@ export default function ItemDetails() {
     enabled: !!id,
   });
 
-  const saveItemMutation = useMutation({
+  const { data: savedItems = [] } = useQuery<Item[]>({
+    queryKey: ["/api/saved-items"],
+  });
+
+  const isItemSaved = savedItems.some(savedItem => savedItem.id === item?.id);
+
+  const toggleSaveMutation = useMutation({
     mutationFn: async (itemId: number) => {
+      const method = isItemSaved ? "DELETE" : "POST";
       const response = await fetch(`/api/saved-items/${itemId}`, {
-        method: "POST",
+        method,
         credentials: "include",
       });
-      if (!response.ok) throw new Error("Failed to save item");
+      if (!response.ok) throw new Error(`Failed to ${isItemSaved ? 'unsave' : 'save'} item`);
       return response.json();
     },
     onSuccess: () => {
       toast({
-        title: "Item saved",
-        description: "Item added to your saved items",
+        title: isItemSaved ? "Item removed" : "Item saved",
+        description: isItemSaved ? "Item removed from your saved items" : "Item added to your saved items",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/saved-items"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -88,7 +102,7 @@ export default function ItemDetails() {
     );
   }
 
-  const isOwner = user?.id === item.sellerId;
+  const isOwner = user?.id === item?.sellerId;
   const displayPrice = item.isFree ? "FREE" : `CHF ${item.price}`;
   const priceColor = item.isFree ? "text-accent-coral" : "text-primary-teal";
 
@@ -211,11 +225,21 @@ export default function ItemDetails() {
             <Button
               variant="outline"
               size="lg"
-              className="w-14 h-14 bg-light-gray/50 rounded-xl border-0"
-              onClick={() => saveItemMutation.mutate(item.id)}
-              disabled={saveItemMutation.isPending}
+              className={`w-14 h-14 rounded-xl border-0 ${
+                isItemSaved 
+                  ? "bg-red-50 hover:bg-red-100" 
+                  : "bg-light-gray/50 hover:bg-light-gray/80"
+              }`}
+              onClick={() => toggleSaveMutation.mutate(item.id)}
+              disabled={toggleSaveMutation.isPending}
             >
-              <Heart className="w-5 h-5 text-text-secondary" />
+              <Heart 
+                className={`w-5 h-5 ${
+                  isItemSaved 
+                    ? "text-red-500 fill-red-500" 
+                    : "text-text-secondary"
+                }`} 
+              />
             </Button>
           </div>
         )}
