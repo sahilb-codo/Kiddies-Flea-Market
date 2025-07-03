@@ -56,8 +56,8 @@ export default function ImageUpload({
         className="hidden"
       />
 
-      {/* Add Photo Button */}
-      {totalImages < maxImages && (
+      {/* Show "Add Photo" button only when no images exist */}
+      {totalImages === 0 && (
         <button
           type="button"
           onClick={triggerFileSelect}
@@ -70,7 +70,7 @@ export default function ImageUpload({
         </button>
       )}
 
-      {/* Existing Images */}
+      {/* Existing Images (always show first) */}
       {existingImages.map((imageUrl, index) => (
         <div key={`existing-${index}`} className="relative aspect-square">
           <img
@@ -112,8 +112,19 @@ export default function ImageUpload({
         </div>
       ))}
 
-      {/* Empty slots - automatically reduce plus signs as images are added */}
-      {Array.from({ length: Math.max(0, Math.min(2, maxImages - totalImages)) }).map((_, index) => (
+      {/* Plus signs for remaining slots (when images exist) */}
+      {totalImages > 0 && totalImages < maxImages && (
+        <button
+          type="button"
+          onClick={triggerFileSelect}
+          className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center hover:bg-light-gray/50 transition-colors"
+        >
+          <Plus className="w-6 h-6 text-text-secondary" />
+        </button>
+      )}
+
+      {/* Additional empty slots - show up to 2 total plus signs */}
+      {Array.from({ length: Math.max(0, Math.min(1, maxImages - totalImages - 1)) }).map((_, index) => (
         <div
           key={`empty-${index}`}
           className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center"
