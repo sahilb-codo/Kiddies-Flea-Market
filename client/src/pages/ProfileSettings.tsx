@@ -50,12 +50,26 @@ export default function ProfileSettings() {
       setLocation("/profile");
     },
     onError: (error) => {
+      console.error("Profile update error:", error);
+      
+      // Check if it's an unauthorized error and redirect to login
+      if (error?.message?.includes("401") || error?.message?.includes("Unauthorized")) {
+        toast({
+          title: "Session Expired",
+          description: "Please log in again to continue.",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 1000);
+        return;
+      }
+      
       toast({
         title: "Error",
         description: "Failed to update profile. Please try again.",
         variant: "destructive",
       });
-      console.error("Profile update error:", error);
     },
   });
 
