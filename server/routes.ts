@@ -45,6 +45,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { firstName, lastName, phone, location } = req.body;
       
+      console.log("Profile update request:", { userId, firstName, lastName, phone, location });
+      
       const updatedUser = await storage.updateUserProfile(userId, {
         firstName,
         lastName,
@@ -52,6 +54,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location,
       });
       
+      console.log("Profile updated successfully:", updatedUser);
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating profile:", error);
