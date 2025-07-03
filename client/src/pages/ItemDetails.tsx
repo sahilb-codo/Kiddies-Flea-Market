@@ -225,18 +225,18 @@ export default function ItemDetails() {
             <Button
               variant="outline"
               size="lg"
-              className={`w-14 h-14 rounded-xl border-0 ${
+              className={`rounded-xl border-0 py-4 px-6 ${
                 isItemSaved 
-                  ? "bg-red-50 hover:bg-red-100" 
+                  ? "bg-accent-coral/10 hover:bg-accent-coral/20" 
                   : "bg-light-gray/50 hover:bg-light-gray/80"
               }`}
               onClick={() => toggleSaveMutation.mutate(item.id)}
               disabled={toggleSaveMutation.isPending}
             >
               <Heart 
-                className={`w-5 h-5 ${
+                className={`w-6 h-6 ${
                   isItemSaved 
-                    ? "text-red-500 fill-red-500" 
+                    ? "text-accent-coral fill-accent-coral" 
                     : "text-text-secondary"
                 }`} 
               />

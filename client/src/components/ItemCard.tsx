@@ -1,4 +1,7 @@
-import { MapPin, Clock } from "lucide-react";
+import { MapPin, Clock, Heart } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
 import type { Item } from "@shared/schema";
 
 interface ItemCardProps {
@@ -7,6 +10,41 @@ interface ItemCardProps {
 }
 
 export default function ItemCard({ item, onClick }: ItemCardProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: savedItems = [] } = useQuery<Item[]>({
+    queryKey: ["/api/saved-items"],
+  });
+
+  const isItemSaved = savedItems.some(savedItem => savedItem.id === item.id);
+
+  const toggleSaveMutation = useMutation({
+    mutationFn: async (itemId: number) => {
+      const method = isItemSaved ? "DELETE" : "POST";
+      const response = await fetch(`/api/saved-items/${itemId}`, {
+        method,
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(`Failed to ${isItemSaved ? 'unsave' : 'save'} item`);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: isItemSaved ? "Item removed" : "Item saved",
+        description: isItemSaved ? "Item removed from your saved items" : "Item added to your saved items",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/saved-items"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const formatTime = (date: string | Date) => {
     const now = new Date();
     const itemDate = new Date(date);
@@ -27,7 +65,7 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
       onClick={onClick}
     >
       {/* Item Image */}
-      <div className="w-full h-48 bg-gray-200">
+      <div className="w-full h-48 bg-gray-200 relative">
         {item.images && item.images.length > 0 ? (
           <img
             src={item.images[0]}
@@ -39,6 +77,30 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
             <span className="text-text-secondary">No image</span>
           </div>
         )}
+        
+        {/* Heart button overlay */}
+        <Button
+          variant="outline"
+          size="sm"
+          className={`absolute top-3 right-3 w-10 h-10 p-0 rounded-full border-0 shadow-lg ${
+            isItemSaved 
+              ? "bg-white/90 hover:bg-white" 
+              : "bg-white/70 hover:bg-white/90"
+          }`}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleSaveMutation.mutate(item.id);
+          }}
+          disabled={toggleSaveMutation.isPending}
+        >
+          <Heart 
+            className={`w-5 h-5 ${
+              isItemSaved 
+                ? "text-accent-coral fill-accent-coral" 
+                : "text-gray-600"
+            }`} 
+          />
+        </Button>
       </div>
 
       {/* Item Details */}
