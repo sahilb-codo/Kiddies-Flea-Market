@@ -234,7 +234,7 @@ export default function ItemDetails() {
               disabled={toggleSaveMutation.isPending}
             >
               <Heart 
-                className={`w-7 h-7 ${
+                className={`w-8 h-8 ${
                   isItemSaved 
                     ? "text-accent-coral" 
                     : "text-text-secondary"
