@@ -7,9 +7,7 @@ import type { Item } from "@shared/schema";
 export default function PurchaseHistory() {
   const [, setLocation] = useLocation();
 
-  // For now, we'll show an empty state since we don't have purchase tracking yet
-  // In a real app, this would fetch actual purchase history
-  const { data: purchaseHistory = [], isLoading } = useQuery<Item[]>({
+  const { data: purchaseHistory = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/purchase-history"],
   });
 
@@ -91,14 +89,14 @@ export default function PurchaseHistory() {
               </h2>
             </div>
             <div className="space-y-4">
-              {purchaseHistory.map((item) => (
-                <div key={item.id} className="bg-white rounded-2xl shadow-sm p-4">
+              {purchaseHistory.map((purchase) => (
+                <div key={purchase.id} className="bg-white rounded-2xl shadow-sm p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden">
-                      {item.images && item.images.length > 0 ? (
+                      {purchase.item?.images && purchase.item.images.length > 0 ? (
                         <img
-                          src={`/uploads/${item.images[0]}`}
-                          alt={item.title}
+                          src={`/uploads/${purchase.item.images[0]}`}
+                          alt={purchase.item.title}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -108,12 +106,12 @@ export default function PurchaseHistory() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-text-dark">{item.title}</h3>
+                      <h3 className="font-semibold text-text-dark">{purchase.item?.title}</h3>
                       <p className="text-sm text-text-secondary">
-                        {item.isFree || !item.price || item.price === "0" ? "Free" : `CHF ${item.price}`}
+                        {purchase.isFree || !purchase.price || purchase.price === "0" ? "Free" : `CHF ${purchase.price}`}
                       </p>
                       <p className="text-xs text-text-secondary mt-1">
-                        Purchased on {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown date'}
+                        Purchased on {purchase.createdAt ? new Date(purchase.createdAt).toLocaleDateString() : 'Unknown date'}
                       </p>
                     </div>
                   </div>

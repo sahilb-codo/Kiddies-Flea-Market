@@ -96,12 +96,24 @@ export const savedItems = pgTable("saved_items", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Purchase history table
+export const purchaseHistory = pgTable("purchase_history", {
+  id: serial("id").primaryKey(),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  itemId: integer("item_id").notNull().references(() => items.id),
+  sellerId: varchar("seller_id").notNull().references(() => users.id),
+  price: decimal("price", { precision: 10, scale: 2 }),
+  isFree: boolean("is_free").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   items: many(items),
   sentMessages: many(messages),
   savedItems: many(savedItems),
   communityPosts: many(communityPosts),
+  purchases: many(purchaseHistory),
 }));
 
 export const itemsRelations = relations(items, ({ one, many }) => ({
@@ -111,6 +123,7 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
   }),
   conversations: many(conversations),
   savedByUsers: many(savedItems),
+  purchases: many(purchaseHistory),
 }));
 
 export const conversationsRelations = relations(conversations, ({ one, many }) => ({
@@ -137,6 +150,21 @@ export const messagesRelations = relations(messages, ({ one }) => ({
   sender: one(users, {
     fields: [messages.senderId],
     references: [users.id],
+  }),
+}));
+
+export const purchaseHistoryRelations = relations(purchaseHistory, ({ one }) => ({
+  buyer: one(users, {
+    fields: [purchaseHistory.buyerId],
+    references: [users.id],
+  }),
+  seller: one(users, {
+    fields: [purchaseHistory.sellerId],
+    references: [users.id],
+  }),
+  item: one(items, {
+    fields: [purchaseHistory.itemId],
+    references: [items.id],
   }),
 }));
 
@@ -170,3 +198,4 @@ export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type CommunityPost = typeof communityPosts.$inferSelect;
 export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
 export type SavedItem = typeof savedItems.$inferSelect;
+export type PurchaseHistory = typeof purchaseHistory.$inferSelect;

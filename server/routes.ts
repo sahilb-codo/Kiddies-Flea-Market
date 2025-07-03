@@ -197,6 +197,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       delete updateData.existingImages;
 
       const updatedItem = await storage.updateItem(id, updateData);
+      
+      // If item is being marked as sold, create a purchase record
+      if (updateData.status === 'sold' && item.status !== 'sold') {
+        try {
+          // Find the most recent conversation for this item to determine the buyer
+          const conversations = await storage.getConversations(userId);
+          const itemConversation = conversations.find(conv => conv.itemId === id);
+          
+          if (itemConversation) {
+            await storage.createPurchaseRecord({
+              buyerId: itemConversation.buyerId,
+              itemId: id,
+              sellerId: userId,
+              price: updatedItem?.price || item.price,
+              isFree: updatedItem?.isFree || item.isFree,
+            });
+          }
+        } catch (error) {
+          console.error("Error creating purchase record:", error);
+          // Don't fail the main operation if purchase record creation fails
+        }
+      }
+      
       res.json(updatedItem);
     } catch (error) {
       console.error("Error updating item:", error);
@@ -396,6 +419,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error unsaving item:", error);
       res.status(500).json({ message: "Failed to unsave item" });
+    }
+  });
+
+  // Purchase history routes
+  app.get('/api/purchase-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const purchaseHistory = await storage.getPurchaseHistory(userId);
+      res.json(purchaseHistory);
+    } catch (error) {
+      console.error("Error fetching purchase history:", error);
+      res.status(500).json({ message: "Failed to fetch purchase history" });
     }
   });
 

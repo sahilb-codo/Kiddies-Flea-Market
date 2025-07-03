@@ -136,7 +136,13 @@ Changelog:
   - Fixed image upload UI: plus signs now automatically reduce when images are added
   - Shortened Size field placeholder to "e.g., 92, 3T" to prevent text cutoff
   - Made Edit Item form identical to Post Item form (removed inconsistent fields like condition, age range dropdowns)
-  - Currently debugging Edit Item data loading issue
+  - Fixed Profile Settings API parameter order issue
+  - Created functional Saved Items and Purchase History pages
+  - Implemented automatic purchase tracking system:
+    * When seller marks item as "sold", system automatically creates purchase record
+    * Purchase record links to most recent buyer from conversations
+    * Purchase History page displays actual purchase data with item details
+    * Added purchase_history database table with proper relations
 
 ## User Preferences
 
