@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, Edit, List, Heart, History, Settings, Star } from "lucide-react";
+import { ArrowLeft, List, Heart, History, Settings, Star } from "lucide-react";
 import type { Item } from "@shared/schema";
 
 export default function Profile() {
@@ -62,13 +62,7 @@ export default function Profile() {
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
           <h1 className="text-lg font-semibold text-text-dark">Profile</h1>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-2 rounded-full bg-light-gray/50"
-          >
-            <Edit className="w-5 h-5 text-text-secondary" />
-          </Button>
+          <div className="w-10 h-10"></div> {/* Spacer to maintain header balance */}
         </div>
       </header>
 
