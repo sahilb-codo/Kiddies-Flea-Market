@@ -12,7 +12,7 @@ import path from "path";
 const upload = multer({
   dest: "uploads/",
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
+    fileSize: 5 * 1024 * 1024, // 5MB limit
     files: 5, // Maximum 5 files
   },
   fileFilter: (req, file, cb) => {
@@ -116,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error creating item:", error);
       if (error instanceof multer.MulterError) {
         if (error.code === 'LIMIT_FILE_SIZE') {
-          res.status(400).json({ message: "File too large. Maximum size is 10MB per image." });
+          res.status(400).json({ message: "Image file too large. Maximum file size is 5MB." });
         } else if (error.code === 'LIMIT_FILE_COUNT') {
           res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
         } else {
@@ -182,7 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error updating item:", error);
       if (error instanceof multer.MulterError) {
         if (error.code === 'LIMIT_FILE_SIZE') {
-          res.status(400).json({ message: "File too large. Maximum size is 10MB per image." });
+          res.status(400).json({ message: "Image file too large. Maximum file size is 5MB." });
         } else if (error.code === 'LIMIT_FILE_COUNT') {
           res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
         } else {
