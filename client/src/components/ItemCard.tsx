@@ -1,6 +1,7 @@
 import { MapPin, Clock, Heart } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import type { Item } from "@shared/schema";
 
@@ -12,12 +13,14 @@ interface ItemCardProps {
 export default function ItemCard({ item, onClick }: ItemCardProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: savedItems = [] } = useQuery<Item[]>({
     queryKey: ["/api/saved-items"],
   });
 
   const isItemSaved = savedItems.some(savedItem => savedItem.id === item.id);
+  const isOwner = user?.id === item.sellerId;
 
   const toggleSaveMutation = useMutation({
     mutationFn: async (itemId: number) => {
@@ -78,30 +81,32 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
           </div>
         )}
         
-        {/* Heart button overlay */}
-        <Button
-          variant="outline"
-          size="sm"
-          className={`absolute top-3 right-3 w-10 h-10 p-0 rounded-full border-0 shadow-lg ${
-            isItemSaved 
-              ? "bg-white/90 hover:bg-white" 
-              : "bg-white/70 hover:bg-white/90"
-          }`}
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleSaveMutation.mutate(item.id);
-          }}
-          disabled={toggleSaveMutation.isPending}
-        >
-          <Heart 
-            className={`w-5 h-5 ${
+        {/* Heart button overlay - only show for other users' items */}
+        {!isOwner && (
+          <Button
+            variant="outline"
+            size="sm"
+            className={`absolute top-3 right-3 w-10 h-10 p-0 rounded-full border-0 shadow-lg ${
               isItemSaved 
-                ? "text-accent-coral" 
-                : "text-gray-600"
+                ? "bg-white/90 hover:bg-white" 
+                : "bg-white/70 hover:bg-white/90"
             }`}
-            fill={isItemSaved ? "currentColor" : "none"}
-          />
-        </Button>
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleSaveMutation.mutate(item.id);
+            }}
+            disabled={toggleSaveMutation.isPending}
+          >
+            <Heart 
+              className={`w-5 h-5 ${
+                isItemSaved 
+                  ? "text-accent-coral" 
+                  : "text-gray-600"
+              }`}
+              fill={isItemSaved ? "currentColor" : "none"}
+            />
+          </Button>
+        )}
       </div>
 
       {/* Item Details */}
