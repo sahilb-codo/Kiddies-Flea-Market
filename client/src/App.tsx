@@ -9,6 +9,8 @@ import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import ItemDetails from "@/pages/ItemDetails";
 import PostItem from "@/pages/PostItem";
+import EditItem from "@/pages/EditItem";
+import MyListings from "@/pages/MyListings";
 import Messages from "@/pages/Messages";
 import Community from "@/pages/Community";
 import Profile from "@/pages/Profile";
@@ -27,6 +29,8 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/item/:id" component={ItemDetails} />
           <Route path="/post" component={PostItem} />
+          <Route path="/edit/:id" component={EditItem} />
+          <Route path="/listings" component={MyListings} />
           <Route path="/messages" component={Messages} />
           <Route path="/community" component={Community} />
           <Route path="/profile" component={Profile} />
