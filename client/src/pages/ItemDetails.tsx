@@ -132,15 +132,19 @@ export default function ItemDetails() {
       </div>
 
       {/* Item Details */}
-      <div className="px-4 py-6 bg-white">
+      <div className="px-6 py-6 bg-white">
         <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <h1 className="text-2xl font-semibold text-text-dark mb-2">{item.title}</h1>
-            <p className="text-text-secondary mb-4">{item.description}</p>
-          </div>
-          <span className={`text-3xl font-bold ml-4 ${priceColor}`}>
+          <h1 className="text-2xl font-semibold text-text-dark flex-1 pr-4">{item.title}</h1>
+          <span className={`text-3xl font-bold ${priceColor}`}>
             {displayPrice}
           </span>
+        </div>
+        
+        {/* Full-width description */}
+        <div className="mb-6">
+          <p className="text-text-secondary leading-relaxed text-base max-w-none">
+            {item.description}
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -195,7 +199,7 @@ export default function ItemDetails() {
 
         {/* Action Buttons */}
         {!isOwner && (
-          <div className="flex space-x-3">
+          <div className="flex space-x-3 px-2">
             <Button
               className="flex-1 bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg"
               onClick={() => createConversationMutation.mutate()}
@@ -217,7 +221,7 @@ export default function ItemDetails() {
         )}
 
         {isOwner && (
-          <div className="space-y-3">
+          <div className="space-y-3 px-2">
             <Button className="w-full bg-light-gray text-text-dark hover:bg-light-gray/80 py-4 rounded-xl text-lg">
               Edit Item
             </Button>
