@@ -26,7 +26,7 @@ export default function Profile() {
       icon: List,
       label: "My Listings",
       description: `${activeListings} active`,
-      onClick: () => console.log("View my listings"),
+      onClick: () => setLocation("/listings"),
     },
     {
       icon: Heart,

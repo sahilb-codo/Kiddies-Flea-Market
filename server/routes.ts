@@ -117,7 +117,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/items/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/items/:id', isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const id = parseInt(req.params.id);
@@ -128,7 +128,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Not authorized to update this item" });
       }
 
-      const updatedItem = await storage.updateItem(id, req.body);
+      const files = req.files as Express.Multer.File[];
+      let imageUrls = [];
+
+      // Handle existing images
+      if (req.body.existingImages) {
+        try {
+          const existingImages = JSON.parse(req.body.existingImages);
+          imageUrls = Array.isArray(existingImages) ? existingImages : [];
+        } catch (e) {
+          imageUrls = [];
+        }
+      }
+
+      // Add new uploaded images
+      if (files && files.length > 0) {
+        const newImageUrls = files.map(file => `/uploads/${file.filename}`);
+        imageUrls = [...imageUrls, ...newImageUrls];
+      }
+
+      const updateData = {
+        ...req.body,
+        images: imageUrls,
+        price: req.body.isFree === 'true' ? null : req.body.price,
+        isFree: req.body.isFree === 'true'
+      };
+
+      // Remove fields that shouldn't be updated directly
+      delete updateData.existingImages;
+
+      const updatedItem = await storage.updateItem(id, updateData);
       res.json(updatedItem);
     } catch (error) {
       console.error("Error updating item:", error);
