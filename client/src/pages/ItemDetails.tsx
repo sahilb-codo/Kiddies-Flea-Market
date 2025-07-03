@@ -234,11 +234,12 @@ export default function ItemDetails() {
               disabled={toggleSaveMutation.isPending}
             >
               <Heart 
-                className={`w-6 h-6 ${
+                className={`w-7 h-7 ${
                   isItemSaved 
-                    ? "text-accent-coral fill-accent-coral" 
+                    ? "text-accent-coral" 
                     : "text-text-secondary"
-                }`} 
+                }`}
+                fill={isItemSaved ? "currentColor" : "none"}
               />
             </Button>
           </div>
