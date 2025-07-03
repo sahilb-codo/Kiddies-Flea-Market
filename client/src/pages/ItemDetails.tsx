@@ -135,17 +135,21 @@ export default function ItemDetails() {
 
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
-      {/* Back button overlay */}
-      <div className="absolute top-4 left-4 z-10">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="p-2 rounded-full bg-white/80 backdrop-blur-sm shadow-sm"
-          onClick={() => setLocation("/")}
-        >
-          <ArrowLeft className="w-5 h-5 text-text-dark" />
-        </Button>
-      </div>
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2"
+            onClick={() => setLocation("/")}
+          >
+            <ArrowLeft className="w-5 h-5 text-text-dark" />
+          </Button>
+          <h1 className="text-lg font-semibold text-text-dark">Item Details</h1>
+          <div className="w-9"></div> {/* Spacer for centering */}
+        </div>
+      </header>
 
       {/* Image Section */}
       <div className="relative">
@@ -163,7 +167,7 @@ export default function ItemDetails() {
       </div>
 
       {/* Item Details */}
-      <div className="px-6 py-6 bg-white">
+      <div className="px-4 py-6 bg-white">
         <div className="flex items-start justify-between mb-4">
           <h1 className="text-2xl font-semibold text-text-dark flex-1 pr-4">{item.title}</h1>
           <span className={`text-3xl font-bold ${priceColor}`}>
@@ -171,9 +175,9 @@ export default function ItemDetails() {
           </span>
         </div>
         
-        {/* Full-width description */}
+        {/* Description */}
         <div className="mb-6">
-          <p className="text-text-secondary leading-relaxed text-base max-w-none">
+          <p className="text-text-secondary leading-relaxed text-base">
             {item.description}
           </p>
         </div>
