@@ -44,6 +44,7 @@ export default function EditItem() {
   const [, setLocation] = useLocation();
   const [, params] = useRoute("/edit/:id");
   const [images, setImages] = useState<File[]>([]);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
   const [isFree, setIsFree] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -86,22 +87,26 @@ export default function EditItem() {
       });
       setIsFree(itemData.isFree || false);
       
-      // For existing images, we start with empty array since we can't convert URLs back to File objects
-      // The images will be preserved on the server side during updates
-      setImages([]);
+      // Set existing images from the item data
+      setExistingImages(itemData.images || []);
+      setImages([]); // Reset new images
     }
   }, [item, form]);
 
   const editItemMutation = useMutation({
-    mutationFn: async (data: EditItemForm & { images: File[] }) => {
+    mutationFn: async (data: EditItemForm & { images: File[]; existingImages: string[] }) => {
       const formData = new FormData();
       
       Object.entries(data).forEach(([key, value]) => {
-        if (key !== "images" && value !== undefined) {
+        if (key !== "images" && key !== "existingImages" && value !== undefined) {
           formData.append(key, value.toString());
         }
       });
 
+      // Add existing images to preserve them
+      formData.append("existingImages", JSON.stringify(data.existingImages));
+
+      // Add new images
       data.images.forEach((image) => {
         formData.append("images", image);
       });
@@ -168,7 +173,12 @@ export default function EditItem() {
   });
 
   const onSubmit = (data: EditItemForm) => {
-    editItemMutation.mutate({ ...data, images, isFree });
+    editItemMutation.mutate({ 
+      ...data, 
+      images, 
+      existingImages, 
+      isFree 
+    } as EditItemForm & { images: File[]; existingImages: string[] });
   };
 
   if (isLoading) {
@@ -240,6 +250,8 @@ export default function EditItem() {
           <ImageUpload
             images={images}
             onImagesChange={setImages}
+            existingImages={existingImages}
+            onExistingImagesChange={setExistingImages}
             maxImages={5}
           />
         </div>
