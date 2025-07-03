@@ -39,6 +39,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Profile update route
+  app.put('/api/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName, phone, location } = req.body;
+      
+      const updatedUser = await storage.updateUserProfile(userId, {
+        firstName,
+        lastName,
+        phone,
+        location,
+      });
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // Item routes
   app.get('/api/items', async (req, res) => {
     try {
@@ -145,6 +165,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user items:", error);
       res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  // Get saved items
+  app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const items = await storage.getSavedItems(userId);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching saved items:", error);
+      res.status(500).json({ message: "Failed to fetch saved items" });
+    }
+  });
+
+  // Save/unsave an item
+  app.post('/api/items/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      await storage.saveItem(userId, itemId);
+      res.json({ message: "Item saved successfully" });
+    } catch (error) {
+      console.error("Error saving item:", error);
+      res.status(500).json({ message: "Failed to save item" });
+    }
+  });
+
+  app.delete('/api/items/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      await storage.unsaveItem(userId, itemId);
+      res.json({ message: "Item unsaved successfully" });
+    } catch (error) {
+      console.error("Error unsaving item:", error);
+      res.status(500).json({ message: "Failed to unsave item" });
     }
   });
 

@@ -44,7 +44,7 @@ export default function Profile() {
       icon: Settings,
       label: "Settings",
       description: "Account & preferences",
-      onClick: () => console.log("Open settings"),
+      onClick: () => setLocation("/profile/settings"),
     },
   ];
 
@@ -77,23 +77,23 @@ export default function Profile() {
         <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
           <div className="flex items-center space-x-4 mb-4">
             <div className="w-20 h-20 bg-primary-teal rounded-full flex items-center justify-center">
-              {user?.profileImageUrl ? (
+              {(user as any)?.profileImageUrl ? (
                 <img
-                  src={user.profileImageUrl}
+                  src={(user as any).profileImageUrl}
                   alt="Profile"
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
                 <span className="text-white font-bold text-2xl">
-                  {user?.firstName?.charAt(0) || user?.id?.substring(0, 2).toUpperCase()}
+                  {(user as any)?.firstName?.charAt(0) || (user as any)?.id?.substring(0, 2).toUpperCase()}
                 </span>
               )}
             </div>
             <div>
               <h2 className="text-xl font-semibold text-text-dark">
-                {user?.firstName && user?.lastName
-                  ? `${user.firstName} ${user.lastName}`
-                  : user?.email || "User"}
+                {(user as any)?.firstName && (user as any)?.lastName
+                  ? `${(user as any).firstName} ${(user as any).lastName}`
+                  : (user as any)?.email || "User"}
               </h2>
               <p className="text-text-secondary">Member since March 2024</p>
               <div className="flex items-center space-x-1 mt-1">
