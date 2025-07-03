@@ -114,7 +114,7 @@ export default function Home() {
               <ItemCard
                 key={item.id}
                 item={item}
-                onClick={() => setLocation(`/item/${item.id}`)}
+                onClick={() => setLocation(`/items/${item.id}`)}
               />
             ))}
           </div>
