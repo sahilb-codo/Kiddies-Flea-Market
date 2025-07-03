@@ -10,7 +10,8 @@ import type { Item } from "@shared/schema";
 
 const categories = [
   { id: "all", label: "All Items" },
-  { id: "clothing-shoes", label: "Clothing & Shoes" },
+  { id: "clothes", label: "Clothes" },
+  { id: "shoes", label: "Shoes" },
   { id: "toys-games", label: "Toys & Games" },
   { id: "baby-gear", label: "Baby Gear" },
   { id: "furniture", label: "Furniture" },

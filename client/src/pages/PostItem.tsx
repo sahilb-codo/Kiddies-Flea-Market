@@ -14,7 +14,8 @@ import ImageUpload from "@/components/ImageUpload";
 import { X } from "lucide-react";
 
 const categories = [
-  { value: "clothing-shoes", label: "Clothing & Shoes" },
+  { value: "clothes", label: "Clothes" },
+  { value: "shoes", label: "Shoes" },
   { value: "toys-games", label: "Toys & Games" },
   { value: "baby-gear", label: "Baby Gear" },
   { value: "furniture", label: "Furniture" },
@@ -192,11 +193,11 @@ export default function PostItem() {
 
           <div>
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
-              Size/Age
+              Size
             </Label>
             <Input
               id="size"
-              placeholder="e.g., 3T, 4-6 years"
+              placeholder="e.g., 3T, Medium, Size 8"
               className="w-full p-4 bg-white border border-light-gray rounded-xl"
               {...form.register("size")}
             />
