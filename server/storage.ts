@@ -5,6 +5,7 @@ import {
   messages,
   communityPosts,
   savedItems,
+  purchaseHistory,
   type User,
   type UpsertUser,
   type Item,
@@ -14,6 +15,7 @@ import {
   type InsertMessage,
   type CommunityPost,
   type InsertCommunityPost,
+  type PurchaseHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql } from "drizzle-orm";
@@ -57,6 +59,16 @@ export interface IStorage {
   getSavedItems(userId: string): Promise<Item[]>;
   saveItem(userId: string, itemId: number): Promise<void>;
   unsaveItem(userId: string, itemId: number): Promise<void>;
+
+  // Purchase history operations
+  getPurchaseHistory(userId: string): Promise<PurchaseHistory[]>;
+  createPurchaseRecord(purchase: {
+    buyerId: string;
+    itemId: number;
+    sellerId: string;
+    price?: string;
+    isFree?: boolean;
+  }): Promise<PurchaseHistory>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -256,6 +268,49 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(savedItems)
       .where(and(eq(savedItems.userId, userId), eq(savedItems.itemId, itemId)));
+  }
+
+  // Purchase history operations
+  async getPurchaseHistory(userId: string): Promise<PurchaseHistory[]> {
+    const result = await db
+      .select({
+        id: purchaseHistory.id,
+        buyerId: purchaseHistory.buyerId,
+        itemId: purchaseHistory.itemId,
+        sellerId: purchaseHistory.sellerId,
+        price: purchaseHistory.price,
+        isFree: purchaseHistory.isFree,
+        createdAt: purchaseHistory.createdAt,
+        item: {
+          id: items.id,
+          title: items.title,
+          description: items.description,
+          images: items.images,
+          category: items.category,
+          price: items.price,
+          isFree: items.isFree,
+        },
+      })
+      .from(purchaseHistory)
+      .innerJoin(items, eq(purchaseHistory.itemId, items.id))
+      .where(eq(purchaseHistory.buyerId, userId))
+      .orderBy(desc(purchaseHistory.createdAt));
+    
+    return result;
+  }
+
+  async createPurchaseRecord(purchase: {
+    buyerId: string;
+    itemId: number;
+    sellerId: string;
+    price?: string;
+    isFree?: boolean;
+  }): Promise<PurchaseHistory> {
+    const [newPurchase] = await db
+      .insert(purchaseHistory)
+      .values(purchase)
+      .returning();
+    return newPurchase;
   }
 }
 
