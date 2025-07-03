@@ -5,15 +5,25 @@ import { Camera, Plus, X } from "lucide-react";
 interface ImageUploadProps {
   images: File[];
   onImagesChange: (images: File[]) => void;
+  existingImages?: string[];
+  onExistingImagesChange?: (images: string[]) => void;
   maxImages?: number;
 }
 
-export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUploadProps) {
+export default function ImageUpload({ 
+  images, 
+  onImagesChange, 
+  existingImages = [], 
+  onExistingImagesChange,
+  maxImages = 5 
+}: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
-    const newImages = [...images, ...files].slice(0, maxImages);
+    const totalImages = existingImages.length + images.length;
+    const availableSlots = maxImages - totalImages;
+    const newImages = [...images, ...files.slice(0, availableSlots)];
     onImagesChange(newImages);
   };
 
@@ -22,9 +32,18 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: I
     onImagesChange(newImages);
   };
 
+  const removeExistingImage = (index: number) => {
+    if (onExistingImagesChange) {
+      const newExistingImages = existingImages.filter((_, i) => i !== index);
+      onExistingImagesChange(newExistingImages);
+    }
+  };
+
   const triggerFileSelect = () => {
     fileInputRef.current?.click();
   };
+
+  const totalImages = existingImages.length + images.length;
 
   return (
     <div className="grid grid-cols-3 gap-3">
@@ -38,7 +57,7 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: I
       />
 
       {/* Add Photo Button */}
-      {images.length < maxImages && (
+      {totalImages < maxImages && (
         <button
           type="button"
           onClick={triggerFileSelect}
@@ -51,9 +70,31 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: I
         </button>
       )}
 
-      {/* Image Previews */}
+      {/* Existing Images */}
+      {existingImages.map((imageUrl, index) => (
+        <div key={`existing-${index}`} className="relative aspect-square">
+          <img
+            src={imageUrl}
+            alt={`Existing ${index + 1}`}
+            className="w-full h-full object-cover rounded-xl"
+          />
+          {onExistingImagesChange && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
+              onClick={() => removeExistingImage(index)}
+            >
+              <X className="w-3 h-3" />
+            </Button>
+          )}
+        </div>
+      ))}
+
+      {/* New Image Previews */}
       {images.map((image, index) => (
-        <div key={index} className="relative aspect-square">
+        <div key={`new-${index}`} className="relative aspect-square">
           <img
             src={URL.createObjectURL(image)}
             alt={`Preview ${index + 1}`}
@@ -72,7 +113,7 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: I
       ))}
 
       {/* Empty slots - automatically reduce plus signs as images are added */}
-      {Array.from({ length: Math.max(0, Math.min(2, maxImages - images.length)) }).map((_, index) => (
+      {Array.from({ length: Math.max(0, Math.min(2, maxImages - totalImages)) }).map((_, index) => (
         <div
           key={`empty-${index}`}
           className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center"
