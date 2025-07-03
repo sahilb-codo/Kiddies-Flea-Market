@@ -1,0 +1,128 @@
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, History, Package } from "lucide-react";
+import type { Item } from "@shared/schema";
+
+export default function PurchaseHistory() {
+  const [, setLocation] = useLocation();
+
+  // For now, we'll show an empty state since we don't have purchase tracking yet
+  // In a real app, this would fetch actual purchase history
+  const { data: purchaseHistory = [], isLoading } = useQuery<Item[]>({
+    queryKey: ["/api/purchase-history"],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-bg-cream">
+        <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="p-2 rounded-full bg-light-gray/50"
+              onClick={() => setLocation("/profile")}
+            >
+              <ArrowLeft className="w-5 h-5 text-text-dark" />
+            </Button>
+            <h1 className="text-lg font-semibold text-text-dark">Purchase History</h1>
+            <div className="w-10" />
+          </div>
+        </header>
+        <div className="px-4 py-6">
+          <div className="space-y-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl shadow-sm p-4 animate-pulse">
+                <div className="flex items-center space-x-4">
+                  <div className="w-16 h-16 bg-gray-200 rounded-xl"></div>
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-1/2 mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-1/3"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-bg-cream">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full bg-light-gray/50"
+            onClick={() => setLocation("/profile")}
+          >
+            <ArrowLeft className="w-5 h-5 text-text-dark" />
+          </Button>
+          <h1 className="text-lg font-semibold text-text-dark">Purchase History</h1>
+          <div className="w-10" />
+        </div>
+      </header>
+
+      <div className="px-4 py-6">
+        {purchaseHistory.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <Package className="w-12 h-12 text-text-secondary mb-4" />
+            <h2 className="text-lg font-semibold text-text-dark mb-2">No purchases yet</h2>
+            <p className="text-text-secondary text-center mb-6">
+              When you complete purchases, they'll appear here for easy reference.
+            </p>
+            <Button
+              onClick={() => setLocation("/")}
+              className="bg-primary-teal text-white hover:bg-primary-teal/90"
+            >
+              Browse Items
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-text-dark">
+                {purchaseHistory.length} purchase{purchaseHistory.length !== 1 ? 's' : ''}
+              </h2>
+            </div>
+            <div className="space-y-4">
+              {purchaseHistory.map((item) => (
+                <div key={item.id} className="bg-white rounded-2xl shadow-sm p-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden">
+                      {item.images && item.images.length > 0 ? (
+                        <img
+                          src={`/uploads/${item.images[0]}`}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                          <Package className="w-8 h-8 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-text-dark">{item.title}</h3>
+                      <p className="text-sm text-text-secondary">
+                        {item.isFree || !item.price || item.price === "0" ? "Free" : `CHF ${item.price}`}
+                      </p>
+                      <p className="text-xs text-text-secondary mt-1">
+                        Purchased on {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown date'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

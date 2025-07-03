@@ -15,6 +15,8 @@ import Messages from "@/pages/Messages";
 import Community from "@/pages/Community";
 import Profile from "@/pages/Profile";
 import ProfileSettings from "@/pages/ProfileSettings";
+import SavedItems from "@/pages/SavedItems";
+import PurchaseHistory from "@/pages/PurchaseHistory";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -35,6 +37,8 @@ function Router() {
           <Route path="/community" component={Community} />
           <Route path="/profile" component={Profile} />
           <Route path="/profile/settings" component={ProfileSettings} />
+          <Route path="/saved-items" component={SavedItems} />
+          <Route path="/purchase-history" component={PurchaseHistory} />
         </>
       )}
       <Route component={NotFound} />

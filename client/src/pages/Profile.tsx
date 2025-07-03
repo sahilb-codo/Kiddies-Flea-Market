@@ -32,13 +32,13 @@ export default function Profile() {
       icon: Heart,
       label: "Saved Items",
       description: `${savedItems.length} saved`,
-      onClick: () => console.log("View saved items"),
+      onClick: () => setLocation("/saved-items"),
     },
     {
       icon: History,
       label: "Purchase History",
       description: "View past purchases",
-      onClick: () => console.log("View purchase history"),
+      onClick: () => setLocation("/purchase-history"),
     },
     {
       icon: Settings,
