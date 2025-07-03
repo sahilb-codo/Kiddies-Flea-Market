@@ -42,7 +42,7 @@ NestCycle is a local marketplace application for children's items in Thalwil, Sw
 - AI-assisted categorization and tagging (planned)
 - Support for free items and paid items
 - Location-based filtering (defaulting to Thalwil)
-- Categories: clothing, toys, books, baby gear, sports, other
+- Categories: Clothing & Shoes, Toys & Games, Baby Gear, Furniture, Books & Learning, Outdoor & Sports, Party & Seasonal, Feeding & Nursing
 
 ### Messaging System
 - Real-time messaging between buyers and sellers

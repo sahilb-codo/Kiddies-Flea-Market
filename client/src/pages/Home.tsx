@@ -10,11 +10,14 @@ import type { Item } from "@shared/schema";
 
 const categories = [
   { id: "all", label: "All Items" },
-  { id: "clothing", label: "Clothing" },
-  { id: "toys", label: "Toys" },
-  { id: "books", label: "Books" },
+  { id: "clothing-shoes", label: "Clothing & Shoes" },
+  { id: "toys-games", label: "Toys & Games" },
   { id: "baby-gear", label: "Baby Gear" },
-  { id: "sports", label: "Sports" },
+  { id: "furniture", label: "Furniture" },
+  { id: "books-learning", label: "Books & Learning" },
+  { id: "outdoor-sports", label: "Outdoor & Sports" },
+  { id: "party-seasonal", label: "Party & Seasonal" },
+  { id: "feeding-nursing", label: "Feeding & Nursing" },
 ];
 
 export default function Home() {
