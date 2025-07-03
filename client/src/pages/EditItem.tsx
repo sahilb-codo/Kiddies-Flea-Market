@@ -42,7 +42,7 @@ type EditItemForm = z.infer<typeof editItemSchema>;
 
 export default function EditItem() {
   const [, setLocation] = useLocation();
-  const [, params] = useRoute("/edit-item/:id");
+  const [, params] = useRoute("/edit/:id");
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
   const { toast } = useToast();
