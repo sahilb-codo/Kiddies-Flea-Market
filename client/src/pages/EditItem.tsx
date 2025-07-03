@@ -1,28 +1,19 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import { useLocation, useRoute } from "wouter";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { ArrowLeft, Upload, X } from "lucide-react";
-import { insertItemSchema } from "@shared/schema";
-import { z } from "zod";
-import { useState, useEffect } from "react";
-import { queryClient } from "@/lib/queryClient";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/ImageUpload";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import type { Item } from "@shared/schema";
-
-const editItemSchema = insertItemSchema.extend({
-  images: z.array(z.string()).optional(),
-});
-
-type EditItemForm = z.infer<typeof editItemSchema>;
 
 const categories = [
   { value: "clothes", label: "Clothes" },
@@ -36,39 +27,30 @@ const categories = [
   { value: "feeding-nursing", label: "Feeding & Nursing" },
 ];
 
-const conditions = [
-  { value: "new", label: "New" },
-  { value: "like-new", label: "Like New" },
-  { value: "good", label: "Good" },
-  { value: "fair", label: "Fair" },
-  { value: "poor", label: "Poor" },
-];
+const editItemSchema = z.object({
+  title: z.string().min(1, "Title is required").max(100, "Title too long"),
+  description: z.string().max(500, "Description too long").optional(),
+  category: z.string().min(1, "Category is required"),
+  price: z.string().optional(),
+  isFree: z.boolean().default(false),
+  size: z.string().optional(),
+  ageRange: z.string().optional(),
+  location: z.string().default("Thalwil"),
+});
 
-const ageRanges = [
-  { value: "0-6m", label: "0-6 months" },
-  { value: "6-12m", label: "6-12 months" },
-  { value: "1-2y", label: "1-2 years" },
-  { value: "2-3y", label: "2-3 years" },
-  { value: "3-4y", label: "3-4 years" },
-  { value: "4-5y", label: "4-5 years" },
-  { value: "5-6y", label: "5-6 years" },
-  { value: "6-8y", label: "6-8 years" },
-  { value: "8-10y", label: "8-10 years" },
-  { value: "10+y", label: "10+ years" },
-];
+type EditItemForm = z.infer<typeof editItemSchema>;
 
 export default function EditItem() {
   const [, setLocation] = useLocation();
-  const [, params] = useRoute("/edit/:id");
-  const itemId = parseInt(params?.id || "0");
-  const { toast } = useToast();
+  const [, params] = useRoute("/edit-item/:id");
   const [images, setImages] = useState<File[]>([]);
-  const [existingImages, setExistingImages] = useState<string[]>([]);
   const [isFree, setIsFree] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const { data: item, isLoading } = useQuery<Item>({
-    queryKey: [`/api/items/${itemId}`],
-    enabled: !!itemId,
+  const { data: item, isLoading } = useQuery({
+    queryKey: ["/api/items", params?.id],
+    enabled: !!params?.id,
   });
 
   const form = useForm<EditItemForm>({
@@ -76,61 +58,49 @@ export default function EditItem() {
     defaultValues: {
       title: "",
       description: "",
-      price: "",
       category: "",
+      price: "",
+      isFree: false,
       size: "",
       ageRange: "",
-      condition: "",
       location: "Thalwil",
     },
   });
 
-  // Update form values when item data is loaded
   useEffect(() => {
     if (item) {
       form.reset({
-        title: item.title,
-        description: item.description ?? "",
-        price: item.price ?? "",
-        category: item.category,
-        size: item.size ?? "",
-        ageRange: item.ageRange ?? "",
-        condition: item.condition ?? "",
-        location: item.location ?? "Thalwil",
+        title: item.title || "",
+        description: item.description || "",
+        category: item.category || "",
+        price: item.price || "",
+        isFree: item.isFree || false,
+        size: item.size || "",
+        ageRange: item.ageRange || "",
+        location: item.location || "Thalwil",
       });
-      setIsFree(item.isFree ?? false);
-      setExistingImages(item.images ?? []);
+      setIsFree(item.isFree || false);
     }
   }, [item, form]);
 
-  const updateItemMutation = useMutation({
-    mutationFn: async (data: EditItemForm & { images?: File[]; isFree: boolean }) => {
+  const editItemMutation = useMutation({
+    mutationFn: async (data: EditItemForm & { images: File[] }) => {
       const formData = new FormData();
       
-      // Add text fields
       Object.entries(data).forEach(([key, value]) => {
-        if (key !== "images" && value !== undefined && value !== null) {
+        if (key !== "images" && value !== undefined) {
           formData.append(key, value.toString());
         }
       });
-      
-      formData.append("isFree", data.isFree.toString());
-      
-      // Add existing images
-      if (existingImages.length > 0) {
-        formData.append("existingImages", JSON.stringify(existingImages));
-      }
-      
-      // Add new images
-      if (data.images) {
-        data.images.forEach((image) => {
-          formData.append("images", image);
-        });
-      }
 
-      const response = await fetch(`/api/items/${itemId}`, {
+      data.images.forEach((image) => {
+        formData.append("images", image);
+      });
+
+      const response = await fetch(`/api/items/${params?.id}`, {
         method: "PATCH",
         body: formData,
+        credentials: "include",
       });
 
       if (!response.ok) {
@@ -146,8 +116,7 @@ export default function EditItem() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
-      queryClient.invalidateQueries({ queryKey: [`/api/items/${itemId}`] });
-      setLocation("/listings");
+      setLocation("/my-listings");
     },
     onError: (error) => {
       toast({
@@ -158,26 +127,48 @@ export default function EditItem() {
     },
   });
 
-  const onSubmit = (data: EditItemForm) => {
-    updateItemMutation.mutate({ ...data, images, isFree });
-  };
+  const deleteItemMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/items/${params?.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
 
-  const removeExistingImage = (imageUrl: string) => {
-    setExistingImages(prev => prev.filter(img => img !== imageUrl));
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to delete item");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Item deleted successfully!",
+        description: "Your item has been removed.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
+      setLocation("/my-listings");
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to delete item",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: EditItemForm) => {
+    editItemMutation.mutate({ ...data, images, isFree });
   };
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-bg-cream flex items-center justify-center">
-        <div className="text-text-secondary">Loading item...</div>
-      </div>
-    );
-  }
-
-  if (!item) {
-    return (
-      <div className="min-h-screen bg-bg-cream flex items-center justify-center">
-        <div className="text-text-secondary">Item not found</div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-teal mx-auto mb-4"></div>
+          <p className="text-text-secondary">Loading item...</p>
+        </div>
       </div>
     );
   }
@@ -189,266 +180,197 @@ export default function EditItem() {
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
-            className="text-text-dark font-medium"
-            onClick={() => setLocation("/listings")}
+            className="text-primary-teal font-medium"
+            onClick={() => setLocation("/my-listings")}
           >
-            Cancel
+            <ArrowLeft className="w-5 h-5 mr-1" />
+            Back
           </Button>
           <h1 className="text-lg font-semibold text-text-dark">Edit Item</h1>
-          <Button
-            variant="ghost"
-            className="text-primary-teal font-medium"
-            onClick={form.handleSubmit(onSubmit)}
-            disabled={updateItemMutation.isPending}
-          >
-            {updateItemMutation.isPending ? "Saving..." : "Save"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" className="text-red-500">
+                  <Trash2 className="w-5 h-5" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Item</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete this item? This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction 
+                    onClick={() => deleteItemMutation.mutate()}
+                    className="bg-red-500 hover:bg-red-600"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <Button
+              variant="ghost"
+              className="text-primary-teal font-medium"
+              onClick={form.handleSubmit(onSubmit)}
+              disabled={editItemMutation.isPending}
+            >
+              {editItemMutation.isPending ? "Saving..." : "Save"}
+            </Button>
+          </div>
         </div>
       </header>
 
-      <div className="px-4 py-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Images Section */}
-            <div className="space-y-4">
-              <Label className="text-base font-medium text-text-dark">Photos</Label>
-              
-              {/* Existing Images */}
-              {existingImages.length > 0 && (
-                <div className="space-y-2">
-                  <Label className="text-sm text-text-secondary">Current Photos</Label>
-                  <div className="flex gap-2 flex-wrap">
-                    {existingImages.map((imageUrl, index) => (
-                      <div key={index} className="relative">
-                        <img
-                          src={imageUrl}
-                          alt={`Current ${index + 1}`}
-                          className="w-20 h-20 object-cover rounded-lg border border-light-gray"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeExistingImage(imageUrl)}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-sm hover:bg-red-600"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="px-4 py-6 space-y-6">
+        {/* Photo Upload */}
+        <div>
+          <Label className="text-sm font-medium text-text-dark mb-3 block">Photos</Label>
+          <ImageUpload
+            images={images}
+            onImagesChange={setImages}
+            maxImages={5}
+          />
+        </div>
 
-              {/* New Images Upload */}
-              <ImageUpload
-                images={images}
-                onImagesChange={setImages}
-                maxImages={5 - existingImages.length}
-              />
-            </div>
+        {/* Title */}
+        <div>
+          <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
+            Title
+          </Label>
+          <Input
+            id="title"
+            placeholder="What are you selling?"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50"
+            {...form.register("title")}
+          />
+          {form.formState.errors.title && (
+            <p className="text-sm text-red-500 mt-1">{form.formState.errors.title.message}</p>
+          )}
+        </div>
 
-            {/* Title */}
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base font-medium text-text-dark">Title</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="What are you selling?"
-                      className="border-light-gray focus:border-primary-teal"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+        {/* Description */}
+        <div>
+          <Label htmlFor="description" className="text-sm font-medium text-text-dark mb-2 block">
+            Description
+          </Label>
+          <Textarea
+            id="description"
+            placeholder="Describe the item's condition, age, etc."
+            className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50 h-24"
+            {...form.register("description")}
+          />
+          {form.formState.errors.description && (
+            <p className="text-sm text-red-500 mt-1">{form.formState.errors.description.message}</p>
+          )}
+        </div>
+
+        {/* Category and Size */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label className="text-sm font-medium text-text-dark mb-2 block">Category</Label>
+            <Select 
+              value={form.watch("category")} 
+              onValueChange={(value) => form.setValue("category", value)}
+            >
+              <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {form.formState.errors.category && (
+              <p className="text-sm text-red-500 mt-1">{form.formState.errors.category.message}</p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
+              Size
+            </Label>
+            <Input
+              id="size"
+              placeholder="e.g., 92, 3T"
+              className="w-full p-4 bg-white border border-light-gray rounded-xl"
+              {...form.register("size")}
             />
+          </div>
+        </div>
 
-            {/* Description */}
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base font-medium text-text-dark">Description</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Describe your item..."
-                      className="border-light-gray focus:border-primary-teal min-h-[100px]"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+        {/* Price */}
+        <div>
+          <Label className="text-sm font-medium text-text-dark mb-2 block">Price</Label>
+          <div className="flex space-x-3">
+            <Input
+              placeholder="CHF"
+              type="number"
+              step="0.01"
+              disabled={isFree}
+              className="flex-1 p-4 bg-white border border-light-gray rounded-xl disabled:bg-gray-100"
+              {...form.register("price")}
             />
+            <Button
+              type="button"
+              className={`px-6 py-4 rounded-xl font-medium ${
+                isFree
+                  ? "bg-accent-coral text-white"
+                  : "bg-white text-text-dark border border-light-gray hover:bg-light-gray/50"
+              }`}
+              onClick={() => {
+                setIsFree(!isFree);
+                form.setValue("isFree", !isFree);
+                if (!isFree) {
+                  form.setValue("price", "");
+                }
+              }}
+            >
+              Free
+            </Button>
+          </div>
+        </div>
 
-            {/* Price */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-base font-medium text-text-dark">Price</Label>
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="isFree"
-                    checked={isFree}
-                    onCheckedChange={setIsFree}
-                  />
-                  <Label htmlFor="isFree" className="text-sm text-text-secondary">
-                    Free to give away
-                  </Label>
-                </div>
-              </div>
-              
-              {!isFree && (
-                <FormField
-                  control={form.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary">
-                            CHF
-                          </span>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="0.00"
-                            className="pl-12 border-light-gray focus:border-primary-teal"
-                            {...field}
-                            value={field.value ?? ""}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
+        {/* Location */}
+        <div>
+          <Label htmlFor="location" className="text-sm font-medium text-text-dark mb-2 block">
+            Location
+          </Label>
+          <Input
+            id="location"
+            defaultValue="Thalwil"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl"
+            {...form.register("location")}
+          />
+        </div>
 
-            {/* Category */}
-            <FormField
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base font-medium text-text-dark">Category</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="border-light-gray focus:border-primary-teal">
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.value} value={category.value}>
-                          {category.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        {/* Age Range */}
+        <div>
+          <Label htmlFor="ageRange" className="text-sm font-medium text-text-dark mb-2 block">
+            Age Range (optional)
+          </Label>
+          <Input
+            id="ageRange"
+            placeholder="e.g., 2-5 years"
+            className="w-full p-4 bg-white border border-light-gray rounded-xl"
+            {...form.register("ageRange")}
+          />
+        </div>
 
-            {/* Additional Details */}
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="size"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-text-dark">Size</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., 92, 3T"
-                        className="border-light-gray focus:border-primary-teal"
-                        {...field}
-                        value={field.value ?? ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="ageRange"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-text-dark">Age Range</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="border-light-gray focus:border-primary-teal">
-                          <SelectValue placeholder="Select age" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {ageRanges.map((range) => (
-                          <SelectItem key={range.value} value={range.value}>
-                            {range.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Condition */}
-            <FormField
-              control={form.control}
-              name="condition"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base font-medium text-text-dark">Condition</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="border-light-gray focus:border-primary-teal">
-                        <SelectValue placeholder="Select condition" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {conditions.map((condition) => (
-                        <SelectItem key={condition.value} value={condition.value}>
-                          {condition.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Location */}
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base font-medium text-text-dark">Location</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Where is this item located?"
-                      className="border-light-gray focus:border-primary-teal"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-      </div>
+        {/* Submit Button */}
+        <Button
+          type="submit"
+          className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg mt-8"
+          disabled={editItemMutation.isPending}
+        >
+          {editItemMutation.isPending ? "Saving Changes..." : "Save Changes"}
+        </Button>
+      </form>
     </div>
   );
 }

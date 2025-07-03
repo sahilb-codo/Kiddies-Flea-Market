@@ -71,8 +71,8 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 5 }: I
         </div>
       ))}
 
-      {/* Empty slots - show max 2 plus signs */}
-      {Array.from({ length: Math.max(0, Math.min(2, maxImages - images.length - 1)) }).map((_, index) => (
+      {/* Empty slots - automatically reduce plus signs as images are added */}
+      {Array.from({ length: Math.max(0, Math.min(2, maxImages - images.length)) }).map((_, index) => (
         <div
           key={`empty-${index}`}
           className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center"
