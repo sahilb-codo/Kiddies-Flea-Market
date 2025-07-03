@@ -7,6 +7,16 @@ import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Share2, MapPin, Heart, MessageCircle, Star } from "lucide-react";
 import type { Item } from "@shared/schema";
 
+// Extended type for item details with seller information
+type ItemWithSeller = Item & {
+  seller: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+};
+
 export default function ItemDetails() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
@@ -209,6 +219,21 @@ export default function ItemDetails() {
         </div>
       </div>
 
+      {/* Seller Information */}
+      {!isOwner && (
+        <div className="px-4 py-4 bg-white border-t border-light-gray/50">
+          <div className="flex items-center space-x-3">
+            <div className="w-12 h-12 rounded-full bg-light-gray flex items-center justify-center">
+              <span className="text-xl text-text-secondary">👤</span>
+            </div>
+            <div>
+              <p className="font-medium text-text-dark">Seller</p>
+              <p className="text-sm text-text-secondary">View profile</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 p-4 pb-6">
         {/* Buyer actions */}
@@ -246,9 +271,9 @@ export default function ItemDetails() {
 
         {/* Owner actions */}
         {isOwner && (
-          <div className="space-y-3 px-2">
+          <div className="flex flex-col items-center space-y-3">
             <Button 
-              className="w-full bg-light-gray text-text-dark hover:bg-light-gray/80 py-4 rounded-xl text-lg"
+              className="px-8 py-3 bg-light-gray text-text-dark hover:bg-light-gray/80 rounded-xl"
               onClick={() => setLocation(`/edit-item/${item.id}`)}
             >
               Edit Item
@@ -256,7 +281,7 @@ export default function ItemDetails() {
             <div className="flex space-x-3">
               <Button
                 variant="outline"
-                className="flex-1 border-primary-teal text-primary-teal hover:bg-primary-teal/10"
+                className="px-6 py-3 border-primary-teal text-primary-teal hover:bg-primary-teal/10 rounded-xl"
                 onClick={() => updateStatusMutation.mutate(item.status === "reserved" ? "available" : "reserved")}
                 disabled={updateStatusMutation.isPending}
               >
@@ -264,7 +289,7 @@ export default function ItemDetails() {
               </Button>
               <Button
                 variant="outline"
-                className="flex-1 border-accent-coral text-accent-coral hover:bg-accent-coral/10"
+                className="px-6 py-3 border-accent-coral text-accent-coral hover:bg-accent-coral/10 rounded-xl"
                 onClick={() => updateStatusMutation.mutate("sold")}
                 disabled={updateStatusMutation.isPending}
               >
