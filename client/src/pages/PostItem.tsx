@@ -79,7 +79,10 @@ export default function PostItem() {
         credentials: "include",
       });
 
-      if (!response.ok) throw new Error("Failed to create item");
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create item");
+      }
       return response.json();
     },
     onSuccess: () => {
