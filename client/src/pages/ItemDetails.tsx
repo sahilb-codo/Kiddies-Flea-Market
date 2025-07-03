@@ -14,6 +14,7 @@ export default function ItemDetails() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // All queries and mutations must be defined at the top level
   const { data: item, isLoading } = useQuery<Item>({
     queryKey: [`/api/items/${id}`],
     enabled: !!id,
@@ -24,6 +25,9 @@ export default function ItemDetails() {
   });
 
   const isItemSaved = savedItems.some(savedItem => savedItem.id === item?.id);
+  const isOwner = user?.id === item?.sellerId;
+  const displayPrice = item?.isFree ? "FREE" : `CHF ${item?.price}`;
+  const priceColor = item?.isFree ? "text-accent-coral" : "text-primary-teal";
 
   const toggleSaveMutation = useMutation({
     mutationFn: async (itemId: number) => {
@@ -45,29 +49,25 @@ export default function ItemDetails() {
     onError: (error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: "Failed to update saved items",
         variant: "destructive",
       });
     },
   });
 
-  const createConversationMutation = useMutation({
-    mutationFn: async () => {
-      if (!item) throw new Error("No item");
+  const startConversationMutation = useMutation({
+    mutationFn: async (itemId: number) => {
       const response = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          itemId: item.id,
-          sellerId: item.sellerId,
-        }),
+        body: JSON.stringify({ itemId }),
         credentials: "include",
       });
-      if (!response.ok) throw new Error("Failed to create conversation");
+      if (!response.ok) throw new Error("Failed to start conversation");
       return response.json();
     },
-    onSuccess: () => {
-      setLocation("/messages");
+    onSuccess: (data) => {
+      setLocation(`/messages?conversation=${data.id}`);
       toast({
         title: "Message started",
         description: "You can now chat with the seller",
@@ -75,6 +75,35 @@ export default function ItemDetails() {
     },
   });
 
+  const updateStatusMutation = useMutation({
+    mutationFn: async (status: string) => {
+      const response = await fetch(`/api/items/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to update status");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/items/${id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      toast({
+        title: "Status updated",
+        description: "Item status has been updated successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update item status. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handle loading state
   if (isLoading) {
     return (
       <div className="min-h-screen bg-bg-cream">
@@ -90,6 +119,7 @@ export default function ItemDetails() {
     );
   }
 
+  // Handle item not found
   if (!item) {
     return (
       <div className="min-h-screen bg-bg-cream flex items-center justify-center">
@@ -102,35 +132,6 @@ export default function ItemDetails() {
       </div>
     );
   }
-
-  const isOwner = user?.id === item?.sellerId;
-  const displayPrice = item.isFree ? "FREE" : `CHF ${item.price}`;
-  const priceColor = item.isFree ? "text-accent-coral" : "text-primary-teal";
-
-  const updateStatusMutation = useMutation({
-    mutationFn: async (status: string) => {
-      await apiRequest(`/api/items/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-        headers: { "Content-Type": "application/json" },
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/items", id] });
-      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
-      toast({
-        title: "Status updated",
-        description: "Item status has been updated successfully.",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update item status. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
 
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
@@ -151,21 +152,21 @@ export default function ItemDetails() {
             size="sm"
             className="p-2 rounded-full bg-light-gray/50"
           >
-            <Share2 className="w-5 h-5 text-text-secondary" />
+            <Share2 className="w-5 h-5 text-text-dark" />
           </Button>
         </div>
       </header>
 
-      {/* Item Image */}
-      <div className="w-full h-80 bg-gray-200">
+      {/* Image Section */}
+      <div className="relative bg-white">
         {item.images && item.images.length > 0 ? (
           <img
             src={item.images[0]}
             alt={item.title}
-            className="w-full h-full object-cover"
+            className="w-full h-80 object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-light-gray">
+          <div className="w-full h-80 flex items-center justify-center bg-light-gray">
             <span className="text-text-secondary">No image</span>
           </div>
         )}
@@ -213,56 +214,56 @@ export default function ItemDetails() {
           )}
         </div>
 
-        {/* Seller Info */}
-        <div className="bg-light-gray/30 p-4 rounded-xl mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-primary-teal rounded-full flex items-center justify-center overflow-hidden">
-              {(item as any).seller?.profileImageUrl ? (
-                <img
-                  src={(item as any).seller.profileImageUrl}
-                  alt={`${(item as any).seller.firstName || 'Seller'}'s profile`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="text-white font-semibold">
-                  {(item as any).seller?.firstName?.charAt(0) || item.sellerId.substring(0, 2).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div className="flex-1">
-              <h3 className="font-medium text-text-dark">
-                {(item as any).seller?.firstName && (item as any).seller?.lastName 
-                  ? `${(item as any).seller.firstName} ${(item as any).seller.lastName}`
-                  : 'Seller'
-                }
-              </h3>
-              <p className="text-sm text-text-secondary">Active member</p>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Star className="w-4 h-4 text-yellow-400 fill-current" />
-              <span className="text-sm font-medium text-text-dark">4.9</span>
-            </div>
+        {/* Category and Status */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-2">
+            <span className="text-sm text-text-secondary">Category:</span>
+            <span className="text-sm font-medium text-text-dark">{item.category}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className="text-sm text-text-secondary">Status:</span>
+            <span className={`text-sm font-medium px-2 py-1 rounded-full ${
+              item.status === "available" ? "bg-green-100 text-green-800" :
+              item.status === "reserved" ? "bg-yellow-100 text-yellow-800" :
+              "bg-red-100 text-red-800"
+            }`}>
+              {item.status}
+            </span>
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Seller info */}
+        <div className="bg-light-gray/30 p-4 rounded-xl mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-primary-teal rounded-full flex items-center justify-center">
+              <span className="text-white font-semibold text-sm">
+                S
+              </span>
+            </div>
+            <div>
+              <p className="font-medium text-text-dark">
+                Seller
+              </p>
+              <div className="flex items-center space-x-1">
+                <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                <span className="text-sm text-text-secondary">Trusted member</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 p-4 pb-6">
+        {/* Buyer actions */}
         {!isOwner && (
-          <div className="flex space-x-3 px-2">
-            <Button
-              className="flex-1 bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg"
-              onClick={() => createConversationMutation.mutate()}
-              disabled={createConversationMutation.isPending}
-            >
-              <MessageCircle className="w-5 h-5 mr-2" />
-              Contact Seller
-            </Button>
+          <div className="flex space-x-3">
             <Button
               variant="outline"
-              size="lg"
-              className={`rounded-xl border-0 py-4 px-6 ${
+              className={`w-14 h-14 p-0 rounded-full border-2 ${
                 isItemSaved 
-                  ? "bg-accent-coral/10 hover:bg-accent-coral/20" 
-                  : "bg-light-gray/50 hover:bg-light-gray/80"
+                  ? "bg-white/90 hover:bg-white border-accent-coral" 
+                  : "bg-white/70 hover:bg-white/90 border-gray-300"
               }`}
               onClick={() => toggleSaveMutation.mutate(item.id)}
               disabled={toggleSaveMutation.isPending}
@@ -276,9 +277,18 @@ export default function ItemDetails() {
                 fill={isItemSaved ? "currentColor" : "none"}
               />
             </Button>
+            <Button
+              className="flex-1 bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg font-medium"
+              onClick={() => startConversationMutation.mutate(item.id)}
+              disabled={startConversationMutation.isPending}
+            >
+              <MessageCircle className="w-5 h-5 mr-2" />
+              Message Seller
+            </Button>
           </div>
         )}
 
+        {/* Owner actions */}
         {isOwner && (
           <div className="space-y-3 px-2">
             <Button 
