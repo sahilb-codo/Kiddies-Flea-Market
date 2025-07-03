@@ -365,9 +365,10 @@ export default function EditItem() {
                     <FormLabel className="text-sm font-medium text-text-dark">Size</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="e.g., 12M, Size 6"
+                        placeholder="e.g., 92, 3T"
                         className="border-light-gray focus:border-primary-teal"
                         {...field}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />

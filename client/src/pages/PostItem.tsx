@@ -200,7 +200,7 @@ export default function PostItem() {
             </Label>
             <Input
               id="size"
-              placeholder="e.g., 3T, Medium, Size 8"
+              placeholder="e.g., 92, 3T"
               className="w-full p-4 bg-white border border-light-gray rounded-xl"
               {...form.register("size")}
             />
