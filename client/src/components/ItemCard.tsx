@@ -96,9 +96,10 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
           <Heart 
             className={`w-5 h-5 ${
               isItemSaved 
-                ? "text-accent-coral fill-accent-coral" 
+                ? "text-accent-coral" 
                 : "text-gray-600"
-            }`} 
+            }`}
+            fill={isItemSaved ? "currentColor" : "none"}
           />
         </Button>
       </div>
