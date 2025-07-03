@@ -9,6 +9,7 @@ import {
   integer,
   boolean,
   decimal,
+  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -94,7 +95,9 @@ export const savedItems = pgTable("saved_items", {
   userId: varchar("user_id").notNull().references(() => users.id),
   itemId: integer("item_id").notNull().references(() => items.id),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  uniqueUserItem: unique().on(table.userId, table.itemId),
+}));
 
 // Purchase history table
 export const purchaseHistory = pgTable("purchase_history", {
