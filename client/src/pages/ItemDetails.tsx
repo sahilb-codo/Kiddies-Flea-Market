@@ -3,6 +3,7 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Share2, MapPin, Heart, MessageCircle, Star } from "lucide-react";
 import type { Item } from "@shared/schema";
 
@@ -106,6 +107,31 @@ export default function ItemDetails() {
   const displayPrice = item.isFree ? "FREE" : `CHF ${item.price}`;
   const priceColor = item.isFree ? "text-accent-coral" : "text-primary-teal";
 
+  const updateStatusMutation = useMutation({
+    mutationFn: async (status: string) => {
+      await apiRequest(`/api/items/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/items", id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      toast({
+        title: "Status updated",
+        description: "Item status has been updated successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update item status. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
       {/* Header */}
@@ -175,6 +201,14 @@ export default function ItemDetails() {
                 <span className="text-sm font-medium text-text-dark">Age Range</span>
               </div>
               <span className="text-text-secondary">{item.ageRange}</span>
+            </div>
+          )}
+          {item.size && (
+            <div className="bg-light-gray/50 p-3 rounded-xl">
+              <div className="flex items-center space-x-2 mb-1">
+                <span className="text-sm font-medium text-text-dark">Size</span>
+              </div>
+              <span className="text-text-secondary">{item.size}</span>
             </div>
           )}
         </div>
@@ -247,19 +281,26 @@ export default function ItemDetails() {
 
         {isOwner && (
           <div className="space-y-3 px-2">
-            <Button className="w-full bg-light-gray text-text-dark hover:bg-light-gray/80 py-4 rounded-xl text-lg">
+            <Button 
+              className="w-full bg-light-gray text-text-dark hover:bg-light-gray/80 py-4 rounded-xl text-lg"
+              onClick={() => setLocation(`/edit-item/${item.id}`)}
+            >
               Edit Item
             </Button>
             <div className="flex space-x-3">
               <Button
                 variant="outline"
                 className="flex-1 border-primary-teal text-primary-teal hover:bg-primary-teal/10"
+                onClick={() => updateStatusMutation.mutate(item.status === "reserved" ? "available" : "reserved")}
+                disabled={updateStatusMutation.isPending}
               >
-                Mark as Reserved
+                {item.status === "reserved" ? "Mark as Available" : "Mark as Reserved"}
               </Button>
               <Button
                 variant="outline"
                 className="flex-1 border-accent-coral text-accent-coral hover:bg-accent-coral/10"
+                onClick={() => updateStatusMutation.mutate("sold")}
+                disabled={updateStatusMutation.isPending}
               >
                 Mark as Sold
               </Button>
