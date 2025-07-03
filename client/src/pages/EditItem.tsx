@@ -69,17 +69,23 @@ export default function EditItem() {
 
   useEffect(() => {
     if (item) {
+      const itemData = item as Item; // Type assertion to handle the API response
+      
       form.reset({
-        title: item.title || "",
-        description: item.description || "",
-        category: item.category || "",
-        price: item.price || "",
-        isFree: item.isFree || false,
-        size: item.size || "",
-        ageRange: item.ageRange || "",
-        location: item.location || "Thalwil",
+        title: itemData.title || "",
+        description: itemData.description || "",
+        category: itemData.category || "",
+        price: itemData.price || "",
+        isFree: itemData.isFree || false,
+        size: itemData.size || "",
+        ageRange: itemData.ageRange || "",
+        location: itemData.location || "Thalwil",
       });
-      setIsFree(item.isFree || false);
+      setIsFree(itemData.isFree || false);
+      
+      // For existing images, we start with empty array since we can't convert URLs back to File objects
+      // The images will be preserved on the server side during updates
+      setImages([]);
     }
   }, [item, form]);
 
