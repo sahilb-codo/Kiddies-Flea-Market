@@ -205,9 +205,10 @@ export default function MyListings() {
                             {item.isFree ? "FREE" : `CHF ${item.price}`}
                           </span>
                         </div>
-                        <p className="text-sm text-text-secondary mt-1 truncate">
-                          {item.description}
+                        <p className="text-sm text-text-secondary mt-1 capitalize">
+                          {item.category?.replace('-', ' ')} • {item.location}
                         </p>
+
                       </div>
 
                       {/* Actions Menu */}
