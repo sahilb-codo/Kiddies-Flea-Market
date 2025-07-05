@@ -43,7 +43,14 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
       comment: string;
     }) => {
       console.log("Submitting review with data:", reviewData);
-      return apiRequest("/api/reviews", "POST", reviewData);
+      try {
+        const response = await apiRequest("/api/reviews", "POST", reviewData);
+        console.log("Review API response:", response);
+        return response;
+      } catch (error) {
+        console.error("Review API error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast({
