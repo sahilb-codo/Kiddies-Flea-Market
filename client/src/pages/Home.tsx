@@ -5,7 +5,13 @@ import Header from "@/components/Header";
 import BottomNavigation from "@/components/BottomNavigation";
 import ItemCard from "@/components/ItemCard";
 import { Button } from "@/components/ui/button";
-import { MapPin, Plus } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MapPin, Plus, ChevronDown } from "lucide-react";
 import type { Item } from "@shared/schema";
 
 // Extended type for item with seller information
@@ -31,18 +37,34 @@ const categories = [
   { id: "feeding-nursing", label: "Feeding & Nursing" },
 ];
 
+// Cities near Thalwil (within ~20km radius)
+const nearbyLocations = [
+  "Thalwil",
+  "Adliswil",
+  "Langnau am Albis",
+  "Oberrieden",
+  "Horgen",
+  "Wädenswil",
+  "Richterswil",
+  "Kilchberg",
+  "Rüschlikon",
+  "Stallikon",
+  "Uitikon",
+];
+
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedLocationFilter, setSelectedLocationFilter] = useState("Thalwil");
 
   const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
-    queryKey: ["/api/items", selectedCategory],
+    queryKey: ["/api/items", selectedCategory, selectedLocationFilter],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== "all") {
         params.set("category", selectedCategory);
       }
-      params.set("location", "Thalwil");
+      params.set("location", selectedLocationFilter);
       
       const response = await fetch(`/api/items?${params}`);
       if (!response.ok) throw new Error("Failed to fetch items");
@@ -59,10 +81,30 @@ export default function Home() {
         <div className="flex items-center space-x-2">
           <MapPin className="w-4 h-4 text-primary-teal" />
           <span className="text-sm text-text-secondary">Showing items in</span>
-          <span className="text-sm font-medium text-text-dark">Thalwil</span>
-          <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto">
-            Change
-          </Button>
+          <span className="text-sm font-medium text-text-dark">{selectedLocationFilter}</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto flex items-center space-x-1">
+                <span>Change</span>
+                <ChevronDown className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              {nearbyLocations.map((location) => (
+                <DropdownMenuItem
+                  key={location}
+                  onClick={() => setSelectedLocationFilter(location)}
+                  className={`${
+                    selectedLocationFilter === location
+                      ? "bg-primary-teal/10 text-primary-teal font-medium"
+                      : ""
+                  }`}
+                >
+                  {location}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
