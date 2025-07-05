@@ -1,8 +1,8 @@
-# NestCycle - Kids Items Marketplace
+# Kiddies Flea Market - Kids Items Marketplace
 
 ## Overview
 
-NestCycle is a local marketplace application for children's items in Thalwil, Switzerland. It's designed as a modern replacement for WhatsApp groups where parents buy, sell, and give away kids' items. The application prioritizes simplicity and ease of use, with a focus on ultra-fast item listing capabilities.
+Kiddies Flea Market is a local marketplace application for children's items in Thalwil, Switzerland. It's designed as a modern replacement for WhatsApp groups where parents buy, sell, and give away kids' items. The application prioritizes simplicity and ease of use, with a focus on ultra-fast item listing capabilities.
 
 ## System Architecture
 

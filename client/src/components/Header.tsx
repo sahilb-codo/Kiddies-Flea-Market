@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Rabbit, Search, User } from "lucide-react";
+import { Search, User } from "lucide-react";
+import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_02_16 PM_1751742774636.png";
 
 export default function Header() {
   const [, setLocation] = useLocation();
@@ -8,11 +9,12 @@ export default function Header() {
   return (
     <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-primary-teal rounded-lg flex items-center justify-center">
-            <Rabbit className="w-4 h-4 text-white" />
-          </div>
-          <h1 className="text-xl font-semibold text-text-dark">NestCycle</h1>
+        <div className="flex items-center">
+          <img 
+            src={logoPath} 
+            alt="Kiddies Flea Market" 
+            className="h-8 w-auto object-contain"
+          />
         </div>
         
         <div className="flex items-center space-x-3">
