@@ -71,7 +71,10 @@ export default function ItemDetails() {
       const response = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId }),
+        body: JSON.stringify({ 
+          itemId,
+          sellerId: item?.sellerId 
+        }),
         credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to start conversation");
