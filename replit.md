@@ -152,6 +152,16 @@ Changelog:
   - Added conversation deduplication logic to prevent multiple chats for same item/seller pair
   - Enhanced backend with conversation detail endpoints and message sending
   - Real-time message display with proper sender alignment and timestamps
+  - Implemented multi-location selection feature:
+    * Users can select multiple nearby cities for wider search area
+    * Checkbox-based location selector with 10 cities around Thalwil
+    * Backend supports multiple location filtering using database queries
+    * Location bar displays single location name or "X locations" count
+    * Prevents deselecting all locations (minimum one required)
+  - Fixed item image display format:
+    * Changed from rectangular to square aspect ratio for better mobile viewing
+    * Prevents image cutoff issues on mobile devices
+    * More natural format matching typical mobile photo dimensions
 
 ## User Preferences
 
