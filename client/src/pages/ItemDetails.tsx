@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Share2, MapPin, Heart, MessageCircle, Star } from "lucide-react";
 import type { Item } from "@shared/schema";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 // Extended type for item details with seller information
 type ItemWithSeller = Item & {
@@ -164,15 +165,41 @@ export default function ItemDetails() {
       {/* Image Section */}
       <div className="relative">
         {item.images && item.images.length > 0 ? (
-          <img
-            src={item.images[0]}
-            alt={item.title}
-            className="w-full h-80 object-cover"
-          />
+          <Carousel className="w-full">
+            <CarouselContent>
+              {item.images.map((image, index) => (
+                <CarouselItem key={index}>
+                  <img
+                    src={image}
+                    alt={`${item.title} - Image ${index + 1}`}
+                    className="w-full h-80 object-cover"
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            {item.images.length > 1 && (
+              <>
+                <CarouselPrevious className="left-4" />
+                <CarouselNext className="right-4" />
+              </>
+            )}
+          </Carousel>
         ) : (
           <div className="w-full h-80 flex items-center justify-center bg-light-gray">
             <span className="text-text-secondary">No image</span>
           </div>
+        )}
+        
+        {/* Save Button */}
+        {!isOwner && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm hover:bg-white/90 z-10"
+            onClick={() => toggleSaveMutation.mutate(item.id)}
+          >
+            <Heart className={`w-5 h-5 ${isItemSaved ? 'fill-accent-coral text-accent-coral' : 'text-gray-600'}`} />
+          </Button>
         )}
       </div>
 
