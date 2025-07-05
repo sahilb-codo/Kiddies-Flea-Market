@@ -67,9 +67,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/items', async (req, res) => {
     try {
       const { category, location, status } = req.query;
+      
+      // Support multiple locations separated by commas
+      const locations = location ? (location as string).split(',').map(loc => loc.trim()) : undefined;
+      
       const items = await storage.getItems({
         category: category as string,
-        location: location as string,
+        locations: locations,
         status: (status as string) || "available",
       });
       res.json(items);
