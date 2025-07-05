@@ -1,0 +1,232 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation, useParams } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Send } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
+import { useWebSocket } from "@/hooks/useWebSocket";
+import { useAuth } from "@/hooks/useAuth";
+import type { Message, Conversation, User } from "@shared/schema";
+
+type ConversationWithDetails = Conversation & {
+  item: {
+    id: number;
+    title: string;
+    images: string[];
+  };
+  seller: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+  buyer: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+};
+
+export default function ConversationDetail() {
+  const { id: conversationId } = useParams();
+  const [, setLocation] = useLocation();
+  const [newMessage, setNewMessage] = useState("");
+  const { user } = useAuth();
+  const { sendMessage } = useWebSocket();
+
+  // Early return if no conversation ID
+  if (!conversationId) {
+    return (
+      <div className="min-h-screen bg-bg-cream flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-text-dark mb-2">Invalid conversation</h2>
+          <Button onClick={() => setLocation("/messages")}>
+            Back to Messages
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const { data: conversation, isLoading: conversationLoading } = useQuery<ConversationWithDetails>({
+    queryKey: ["/api/conversations", conversationId],
+    queryFn: async () => {
+      const response = await fetch(`/api/conversations/${conversationId}`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch conversation");
+      return response.json();
+    },
+  });
+
+  const { data: messages = [], isLoading: messagesLoading } = useQuery<Message[]>({
+    queryKey: ["/api/conversations", conversationId, "messages"],
+    queryFn: async () => {
+      const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch messages");
+      return response.json();
+    },
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async (content: string) => {
+      const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to send message");
+      return response.json();
+    },
+    onSuccess: (newMessage) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      setNewMessage("");
+      
+      // Send WebSocket message for real-time updates
+      sendMessage({
+        type: "message",
+        conversationId: parseInt(conversationId),
+        message: newMessage,
+      });
+    },
+  });
+
+  const handleSendMessage = () => {
+    if (newMessage.trim()) {
+      sendMessageMutation.mutate(newMessage.trim());
+    }
+  };
+
+  const formatTime = (date: string | Date) => {
+    const messageDate = new Date(date);
+    return messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  if (conversationLoading || messagesLoading) {
+    return (
+      <div className="min-h-screen bg-bg-cream">
+        <div className="animate-pulse">
+          <div className="h-16 bg-gray-200" />
+          <div className="p-4 space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex space-x-3">
+                <div className="w-8 h-8 bg-gray-200 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-1/3" />
+                  <div className="h-12 bg-gray-200 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!conversation) {
+    return (
+      <div className="min-h-screen bg-bg-cream flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-text-dark mb-2">Conversation not found</h2>
+          <Button onClick={() => setLocation("/messages")}>
+            Back to Messages
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentUser = user as User | undefined;
+  const otherUser = currentUser && conversation.sellerId === currentUser.id ? conversation.buyer : conversation.seller;
+
+  return (
+    <div className="min-h-screen bg-bg-cream flex flex-col">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+        <div className="flex items-center space-x-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full"
+            onClick={() => setLocation("/messages")}
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <img
+            src={otherUser.profileImageUrl || "/default-avatar.png"}
+            alt={`${otherUser.firstName} ${otherUser.lastName}`}
+            className="w-10 h-10 rounded-full object-cover"
+          />
+          <div className="flex-1">
+            <h1 className="font-semibold text-text-dark">
+              {otherUser.firstName} {otherUser.lastName}
+            </h1>
+            <p className="text-sm text-text-secondary">
+              {conversation.item.title}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* Messages */}
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+        {messages.map((message) => {
+          const isCurrentUser = message.senderId === currentUser?.id;
+          return (
+            <div
+              key={message.id || `message-${Date.now()}`}
+              className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+                  isCurrentUser
+                    ? "bg-primary-teal text-white"
+                    : "bg-white text-text-dark"
+                }`}
+              >
+                <p className="text-sm">{message.content}</p>
+                <p
+                  className={`text-xs mt-1 ${
+                    isCurrentUser ? "text-white/70" : "text-text-secondary"
+                  }`}
+                >
+                  {formatTime(message.createdAt || new Date())}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Message Input */}
+      <div className="p-4 bg-white border-t border-light-gray/50">
+        <div className="flex space-x-3">
+          <Input
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type a message..."
+            className="flex-1"
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                handleSendMessage();
+              }
+            }}
+          />
+          <Button
+            onClick={handleSendMessage}
+            disabled={!newMessage.trim() || sendMessageMutation.isPending}
+            className="bg-primary-teal hover:bg-primary-teal/90 text-white px-4"
+          >
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
