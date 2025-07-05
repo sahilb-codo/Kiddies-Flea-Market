@@ -566,15 +566,18 @@ export class DatabaseStorage implements IStorage {
           lastName: users.lastName,
           profileImageUrl: users.profileImageUrl,
         },
-        hasReview: sql<boolean>`EXISTS (SELECT 1 FROM ${reviews} WHERE ${reviews.purchaseId} = ${purchaseHistory.id})`,
       })
       .from(purchaseHistory)
       .innerJoin(items, eq(purchaseHistory.itemId, items.id))
       .innerJoin(users, eq(purchaseHistory.sellerId, users.id))
-      .where(eq(purchaseHistory.buyerId, userId))
+      .leftJoin(reviews, eq(reviews.purchaseId, purchaseHistory.id))
+      .where(and(
+        eq(purchaseHistory.buyerId, userId),
+        sql`${reviews.id} IS NULL` // Only purchases without reviews
+      ))
       .orderBy(desc(purchaseHistory.createdAt));
 
-    return result.filter(row => !row.hasReview);
+    return result;
   }
 }
 
