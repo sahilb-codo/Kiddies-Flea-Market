@@ -144,6 +144,19 @@ Changelog:
     * Purchase History page displays actual purchase data with item details
     * Added purchase_history database table with proper relations
 
+- July 05, 2025. Complete review and rating system implementation:
+  - Built comprehensive review system tied to actual purchase transactions
+  - Users can only review items they've actually purchased (enforced by database relationships)
+  - Added reviews database table with foreign keys to purchase_history, users, and items
+  - Created ReviewForm component with star rating (1-5) and required comment (minimum 10 characters)
+  - Implemented RatingDisplay component showing average ratings and review counts
+  - Added Reviews page in user profile for viewing received reviews
+  - Fixed API request parameter ordering issues in client-side code
+  - Reviews automatically appear in "Leave Reviews" section after purchase completion
+  - Rating calculations update in real-time after review submission
+  - Purchase items disappear from review list once reviewed (prevents duplicate reviews)
+  - Complete error handling and validation throughout review workflow
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
