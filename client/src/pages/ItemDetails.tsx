@@ -118,7 +118,7 @@ export default function ItemDetails() {
     return (
       <div className="min-h-screen bg-bg-cream">
         <div className="animate-pulse">
-          <div className="w-full h-80 bg-gray-200" />
+          <div className="aspect-square w-full bg-gray-200" />
           <div className="p-4 space-y-4">
             <div className="h-8 bg-gray-200 rounded w-3/4" />
             <div className="h-4 bg-gray-200 rounded w-full" />
@@ -168,11 +168,13 @@ export default function ItemDetails() {
             <CarouselContent>
               {item.images.map((image, index) => (
                 <CarouselItem key={index}>
-                  <img
-                    src={image}
-                    alt={`${item.title} - Image ${index + 1}`}
-                    className="w-full h-80 object-cover"
-                  />
+                  <div className="aspect-square w-full">
+                    <img
+                      src={image}
+                      alt={`${item.title} - Image ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
