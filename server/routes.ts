@@ -590,7 +590,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (message.type === 'auth') {
           userId = message.userId;
-          clients.set(userId, ws);
+          if (userId) {
+            clients.set(userId, ws);
+          }
         } else if (message.type === 'message' && userId) {
           // Broadcast message to conversation participants
           const { conversationId, content, recipientId } = message;
