@@ -188,7 +188,15 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
 
           {/* Submit Button */}
           <Button
-            onClick={handleSubmit}
+            onClick={() => {
+              console.log("Button clicked! State:", { 
+                rating, 
+                commentLength: comment.trim().length, 
+                isPending: createReviewMutation.isPending,
+                isDisabled: rating === 0 || comment.trim().length < 10 || createReviewMutation.isPending
+              });
+              handleSubmit();
+            }}
             disabled={rating === 0 || comment.trim().length < 10 || createReviewMutation.isPending}
             className="w-full"
           >
