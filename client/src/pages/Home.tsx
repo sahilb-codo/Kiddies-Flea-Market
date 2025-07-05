@@ -54,10 +54,22 @@ const nearbyLocations = [
   "Uitikon",
 ];
 
+// Size options for clothes and shoes
+const clothesSizes = [
+  "50", "56", "62", "68", "74", "80", "86", "92", "98", "104", "110", "116", 
+  "122", "128", "134", "140", "146", "152", "158", "164", "170", "176"
+];
+
+const shoesSizes = [
+  "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", 
+  "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
+];
+
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
+  const [selectedSize, setSelectedSize] = useState<string>("all");
 
   const toggleLocation = (location: string) => {
     setSelectedLocations(prev => {
@@ -71,8 +83,18 @@ export default function Home() {
     });
   };
 
+  // Reset size filter when category changes
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
+    setSelectedSize("all");
+  };
+
+  // Check if current category supports size filtering
+  const showSizeFilter = selectedCategory === "clothes" || selectedCategory === "shoes";
+  const currentSizes = selectedCategory === "clothes" ? clothesSizes : shoesSizes;
+
   const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
-    queryKey: ["/api/items", selectedCategory, selectedLocations],
+    queryKey: ["/api/items", selectedCategory, selectedLocations, selectedSize],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== "all") {
@@ -82,6 +104,11 @@ export default function Home() {
       // Send multiple locations as comma-separated string
       if (selectedLocations.length > 0) {
         params.set("location", selectedLocations.join(","));
+      }
+      
+      // Add size filter for clothes and shoes
+      if (selectedSize !== "all" && showSizeFilter) {
+        params.set("size", selectedSize);
       }
       
       const response = await fetch(`/api/items?${params}`);
@@ -157,13 +184,52 @@ export default function Home() {
                   ? "bg-primary-teal text-white hover:bg-primary-teal/90"
                   : "bg-white/80 text-text-dark hover:bg-white"
               }`}
-              onClick={() => setSelectedCategory(category.id)}
+              onClick={() => handleCategoryChange(category.id)}
             >
               {category.label}
             </Button>
           ))}
         </div>
       </div>
+
+      {/* Size Filter - Only show for clothes and shoes */}
+      {showSizeFilter && (
+        <div className="px-4 py-3 bg-white/20">
+          <div className="flex items-center space-x-2">
+            <span className="text-sm font-medium text-text-dark">Size:</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 bg-white/80 border-white/50 text-text-dark hover:bg-white">
+                  <span className="mr-2">
+                    {selectedSize === "all" ? "All Sizes" : selectedSize}
+                  </span>
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-40 max-h-60 overflow-y-auto">
+                <DropdownMenuItem
+                  onClick={() => setSelectedSize("all")}
+                  className="flex items-center justify-between"
+                >
+                  <span>All Sizes</span>
+                  {selectedSize === "all" && <Check className="w-4 h-4 text-primary-teal" />}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {currentSizes.map((size) => (
+                  <DropdownMenuItem
+                    key={size}
+                    onClick={() => setSelectedSize(size)}
+                    className="flex items-center justify-between"
+                  >
+                    <span>{size}</span>
+                    {selectedSize === size && <Check className="w-4 h-4 text-primary-teal" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      )}
 
       {/* Items Feed */}
       <div className="px-4 py-4">
