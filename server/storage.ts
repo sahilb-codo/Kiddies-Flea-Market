@@ -18,7 +18,7 @@ import {
   type PurchaseHistory,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql } from "drizzle-orm";
+import { eq, desc, and, or, sql, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations - mandatory for Replit Auth
@@ -30,6 +30,7 @@ export interface IStorage {
   getItems(filters?: {
     category?: string;
     location?: string;
+    locations?: string[];
     sellerId?: string;
     status?: string;
   }): Promise<Item[]>;
@@ -111,6 +112,7 @@ export class DatabaseStorage implements IStorage {
   async getItems(filters?: {
     category?: string;
     location?: string;
+    locations?: string[];
     sellerId?: string;
     status?: string;
   }): Promise<any[]> {
@@ -142,9 +144,14 @@ export class DatabaseStorage implements IStorage {
     if (filters?.category) {
       conditions.push(eq(items.category, filters.category));
     }
-    if (filters?.location) {
+    
+    // Handle multiple locations
+    if (filters?.locations && filters.locations.length > 0) {
+      conditions.push(inArray(items.location, filters.locations));
+    } else if (filters?.location) {
       conditions.push(eq(items.location, filters.location));
     }
+    
     if (filters?.sellerId) {
       conditions.push(eq(items.sellerId, filters.sellerId));
     }

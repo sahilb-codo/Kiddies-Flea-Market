@@ -10,8 +10,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { MapPin, Plus, ChevronDown } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { MapPin, Plus, ChevronDown, Check } from "lucide-react";
 import type { Item } from "@shared/schema";
 
 // Extended type for item with seller information
@@ -55,16 +57,32 @@ const nearbyLocations = [
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedLocationFilter, setSelectedLocationFilter] = useState("Thalwil");
+  const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
+
+  const toggleLocation = (location: string) => {
+    setSelectedLocations(prev => {
+      if (prev.includes(location)) {
+        // Don't allow removing all locations
+        if (prev.length === 1) return prev;
+        return prev.filter(loc => loc !== location);
+      } else {
+        return [...prev, location];
+      }
+    });
+  };
 
   const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
-    queryKey: ["/api/items", selectedCategory, selectedLocationFilter],
+    queryKey: ["/api/items", selectedCategory, selectedLocations],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== "all") {
         params.set("category", selectedCategory);
       }
-      params.set("location", selectedLocationFilter);
+      
+      // Send multiple locations as comma-separated string
+      if (selectedLocations.length > 0) {
+        params.set("location", selectedLocations.join(","));
+      }
       
       const response = await fetch(`/api/items?${params}`);
       if (!response.ok) throw new Error("Failed to fetch items");
@@ -81,7 +99,12 @@ export default function Home() {
         <div className="flex items-center space-x-2">
           <MapPin className="w-4 h-4 text-primary-teal" />
           <span className="text-sm text-text-secondary">Showing items in</span>
-          <span className="text-sm font-medium text-text-dark">{selectedLocationFilter}</span>
+          <span className="text-sm font-medium text-text-dark">
+            {selectedLocations.length === 1 
+              ? selectedLocations[0]
+              : `${selectedLocations.length} locations`
+            }
+          </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto flex items-center space-x-1">
@@ -89,18 +112,31 @@ export default function Home() {
                 <ChevronDown className="w-3 h-3" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
+            <DropdownMenuContent align="start" className="w-56">
+              <div className="px-2 py-1.5 text-xs font-medium text-text-secondary">
+                Select multiple locations:
+              </div>
+              <DropdownMenuSeparator />
               {nearbyLocations.map((location) => (
                 <DropdownMenuItem
                   key={location}
-                  onClick={() => setSelectedLocationFilter(location)}
-                  className={`${
-                    selectedLocationFilter === location
-                      ? "bg-primary-teal/10 text-primary-teal font-medium"
-                      : ""
-                  }`}
+                  onClick={() => toggleLocation(location)}
+                  className="flex items-center space-x-2 px-2 py-1.5"
                 >
-                  {location}
+                  <Checkbox
+                    checked={selectedLocations.includes(location)}
+                    className="pointer-events-none"
+                  />
+                  <span className={`${
+                    selectedLocations.includes(location)
+                      ? "font-medium text-primary-teal"
+                      : ""
+                  }`}>
+                    {location}
+                  </span>
+                  {selectedLocations.includes(location) && (
+                    <Check className="w-3 h-3 text-primary-teal ml-auto" />
+                  )}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
