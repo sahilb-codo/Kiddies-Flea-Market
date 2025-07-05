@@ -249,13 +249,23 @@ export default function ItemDetails() {
       {/* Seller Information */}
       {!isOwner && (
         <div className="px-4 py-4 bg-white border-t border-light-gray/50">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-full bg-light-gray flex items-center justify-center">
-              <span className="text-xl text-text-secondary">👤</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <img
+                src={item.seller.profileImageUrl || "/default-avatar.png"}
+                alt={`${item.seller.firstName} ${item.seller.lastName}`}
+                className="w-12 h-12 rounded-full object-cover"
+              />
+              <div>
+                <p className="font-medium text-text-dark">
+                  {item.seller.firstName} {item.seller.lastName}
+                </p>
+                <p className="text-sm text-text-secondary">View profile</p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium text-text-dark">Seller</p>
-              <p className="text-sm text-text-secondary">View profile</p>
+            <div className="flex items-center space-x-1">
+              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+              <span className="text-sm text-text-secondary">4.8</span>
             </div>
           </div>
         </div>
@@ -286,7 +296,7 @@ export default function ItemDetails() {
               />
             </Button>
             <Button
-              className="flex-1 bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg font-medium"
+              className="bg-primary-teal hover:bg-primary-teal/90 text-white py-4 px-6 rounded-xl text-lg font-medium"
               onClick={() => startConversationMutation.mutate(item.id)}
               disabled={startConversationMutation.isPending}
             >
