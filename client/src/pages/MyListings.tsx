@@ -236,16 +236,28 @@ export default function MyListings() {
                             Edit
                           </DropdownMenuItem>
                           {item.status === "available" && (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                updateItemStatusMutation.mutate({
-                                  itemId: item.id,
-                                  status: "reserved",
-                                })
-                              }
-                            >
-                              Mark as Reserved
-                            </DropdownMenuItem>
+                            <>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  updateItemStatusMutation.mutate({
+                                    itemId: item.id,
+                                    status: "reserved",
+                                  })
+                                }
+                              >
+                                Mark as Reserved
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  updateItemStatusMutation.mutate({
+                                    itemId: item.id,
+                                    status: "sold",
+                                  })
+                                }
+                              >
+                                Mark as Sold
+                              </DropdownMenuItem>
+                            </>
                           )}
                           {item.status === "reserved" && (
                             <>
