@@ -1,19 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, MessageCircle, MapPin } from "lucide-react";
-import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_02_16 PM_1751742774636.png";
+import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 
 export default function Landing() {
   return (
     <div className="min-h-screen bg-bg-cream flex flex-col">
       {/* Header */}
       <header className="px-6 py-8 text-center">
-        <div className="flex items-center justify-center mb-4">
+        <div className="flex items-center justify-center space-x-4 mb-4">
           <img 
             src={logoPath} 
             alt="Kiddies Flea Market" 
-            className="h-16 w-auto object-contain"
+            className="h-16 w-16 object-contain"
           />
+          <h1 className="text-3xl font-bold text-primary-teal">Kiddies Flea Market</h1>
         </div>
         <p className="text-lg text-text-secondary max-w-md mx-auto">
           The local marketplace for kids' items in Thalwil
