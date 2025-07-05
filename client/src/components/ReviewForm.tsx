@@ -42,10 +42,7 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
       rating: number;
       comment: string;
     }) => {
-      return apiRequest("/api/reviews", {
-        method: "POST",
-        body: reviewData,
-      });
+      return apiRequest("/api/reviews", "POST", reviewData);
     },
     onSuccess: () => {
       toast({
