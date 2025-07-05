@@ -224,13 +224,13 @@ export default function MyListings() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
-                            onClick={() => setLocation(`/item/${item.id}`)}
+                            onClick={() => setLocation(`/items/${item.id}`)}
                           >
                             <Eye className="w-4 h-4 mr-2" />
                             View
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => setLocation(`/edit/${item.id}`)}
+                            onClick={() => setLocation(`/edit-item/${item.id}`)}
                           >
                             <Edit className="w-4 h-4 mr-2" />
                             Edit
