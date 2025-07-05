@@ -169,6 +169,12 @@ Changelog:
     * Smart sorting: numeric sizes first, then alphabetical for text sizes
     * Backend API endpoint for fetching available sizes per category
     * Size filter resets when switching categories
+  - Added dropdown size selection in posting/editing forms:
+    * Clothes category: predefined dropdown with EU sizes (50-176)
+    * Shoes category: predefined dropdown with EU sizes (16-40)
+    * Other categories: free text input field (no size filtering available)
+    * Prevents odd/non-standard sizes by standardizing input
+    * Edit form maintains same dropdown logic for consistency
 
 ## User Preferences
 

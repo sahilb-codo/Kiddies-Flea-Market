@@ -25,6 +25,17 @@ const categories = [
   { value: "feeding-nursing", label: "Feeding & Nursing" },
 ];
 
+// Size options for clothes and shoes
+const clothesSizes = [
+  "50", "56", "62", "68", "74", "80", "86", "92", "98", "104", "110", "116", 
+  "122", "128", "134", "140", "146", "152", "158", "164", "170", "176"
+];
+
+const shoesSizes = [
+  "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", 
+  "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
+];
+
 const postItemSchema = z.object({
   title: z.string().min(1, "Title is required").max(100, "Title too long"),
   description: z.string().max(500, "Description too long").optional(),
@@ -42,6 +53,7 @@ export default function PostItem() {
   const [, setLocation] = useLocation();
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -177,7 +189,12 @@ export default function PostItem() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label className="text-sm font-medium text-text-dark mb-2 block">Category</Label>
-            <Select onValueChange={(value) => form.setValue("category", value)}>
+            <Select onValueChange={(value) => {
+              setSelectedCategory(value);
+              form.setValue("category", value);
+              // Clear size when category changes
+              form.setValue("size", "");
+            }}>
               <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
@@ -198,12 +215,27 @@ export default function PostItem() {
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
               Size
             </Label>
-            <Input
-              id="size"
-              placeholder="e.g., 92, 3T"
-              className="w-full p-4 bg-white border border-light-gray rounded-xl"
-              {...form.register("size")}
-            />
+            {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
+              <Select onValueChange={(value) => form.setValue("size", value)}>
+                <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
+                  <SelectValue placeholder="Select size" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (
+                    <SelectItem key={size} value={size}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                id="size"
+                placeholder="e.g., Large, 3T"
+                className="w-full p-4 bg-white border border-light-gray rounded-xl"
+                {...form.register("size")}
+              />
+            )}
           </div>
         </div>
 
