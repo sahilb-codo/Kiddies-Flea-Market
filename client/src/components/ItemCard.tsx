@@ -138,11 +138,6 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
 
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-1">
-              <MapPin className="w-3 h-3 text-text-secondary" />
-              <span className="text-sm text-text-secondary">{item.location}</span>
-            </div>
-            
             {(item.size || item.ageRange) && (
               <span className="text-sm bg-light-gray px-2 py-1 rounded-full text-text-secondary">
                 {item.size || item.ageRange}
@@ -166,9 +161,15 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
               alt={`${item.seller.firstName} ${item.seller.lastName}`}
               className="w-6 h-6 rounded-full object-cover"
             />
-            <span className="text-sm text-text-dark">
-              {item.seller.firstName} {item.seller.lastName}
-            </span>
+            <div className="flex flex-col">
+              <span className="text-sm text-text-dark">
+                {item.seller.firstName} {item.seller.lastName}
+              </span>
+              <div className="flex items-center space-x-1">
+                <MapPin className="w-3 h-3 text-text-secondary" />
+                <span className="text-xs text-text-secondary">{item.location}</span>
+              </div>
+            </div>
           </div>
           <div className="flex items-center space-x-1">
             <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
