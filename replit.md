@@ -162,6 +162,7 @@ Changelog:
     * Changed from rectangular to square aspect ratio for better mobile viewing
     * Prevents image cutoff issues on mobile devices
     * More natural format matching typical mobile photo dimensions
+    * Applied consistently across item feed, item details page, and loading states
   - Enhanced size filtering for Clothes and Shoes categories:
     * Multiple size selection with checkbox interface (like location selector)
     * Dynamic size discovery - automatically includes sizes posted by sellers (3T, US sizes, etc.)
