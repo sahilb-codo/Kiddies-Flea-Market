@@ -33,6 +33,7 @@ export interface IStorage {
     locations?: string[];
     sellerId?: string;
     status?: string;
+    size?: string;
   }): Promise<Item[]>;
   getItem(id: number): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
@@ -157,6 +158,9 @@ export class DatabaseStorage implements IStorage {
     }
     if (filters?.status) {
       conditions.push(eq(items.status, filters.status));
+    }
+    if (filters?.size) {
+      conditions.push(eq(items.size, filters.size));
     }
 
     if (conditions.length > 0) {
