@@ -12,9 +12,9 @@ export default function Landing() {
           <img 
             src={logoPath} 
             alt="Kiddies Flea Market" 
-            className="h-16 w-16 object-contain"
+            className="h-24 w-24 object-contain"
           />
-          <h1 className="text-3xl font-bold text-primary-teal">Kiddies Flea Market</h1>
+          <h1 className="text-2xl font-bold text-primary-teal">Kiddies Flea Market</h1>
         </div>
         <p className="text-lg text-text-secondary max-w-md mx-auto">
           The local marketplace for kids' items in Thalwil

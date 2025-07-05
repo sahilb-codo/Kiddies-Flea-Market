@@ -13,9 +13,9 @@ export default function Header() {
           <img 
             src={logoPath} 
             alt="Kiddies Flea Market" 
-            className="h-8 w-8 object-contain"
+            className="h-12 w-12 object-contain"
           />
-          <h1 className="text-xl font-semibold text-primary-teal">Kiddies Flea Market</h1>
+          <h1 className="text-lg font-semibold text-primary-teal">Kiddies Flea Market</h1>
         </div>
         
         <div className="flex items-center space-x-3">
