@@ -39,7 +39,7 @@ export default function ProfileSettings() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormData) => {
-      return await apiRequest("PUT", "/api/profile", data);
+      return await apiRequest("/api/profile", "PUT", data);
     },
     onSuccess: () => {
       toast({
