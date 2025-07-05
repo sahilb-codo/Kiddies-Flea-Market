@@ -319,10 +319,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if conversation already exists for this item and buyer-seller pair
       const existingConversation = await storage.findExistingConversation(itemId, userId, sellerId);
       
-      console.log("Checking for existing conversation:", { itemId, buyerId: userId, sellerId, found: !!existingConversation });
-      
       if (existingConversation) {
-        console.log("Returning existing conversation:", existingConversation.id);
         return res.json(existingConversation);
       }
 
