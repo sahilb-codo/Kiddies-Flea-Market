@@ -5,10 +5,25 @@ import BottomNavigation from "@/components/BottomNavigation";
 import { Users, MessageCircle } from "lucide-react";
 import type { Conversation } from "@shared/schema";
 
+// Extended type for conversation with seller and item information
+type ConversationWithDetails = Conversation & {
+  item: {
+    id: number;
+    title: string;
+    images: string[];
+  };
+  seller: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+};
+
 export default function Messages() {
   const [, setLocation] = useLocation();
 
-  const { data: conversations = [], isLoading } = useQuery<Conversation[]>({
+  const { data: conversations = [], isLoading } = useQuery<ConversationWithDetails[]>({
     queryKey: ["/api/conversations"],
   });
 
@@ -83,22 +98,22 @@ export default function Messages() {
                 }}
               >
                 <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 bg-primary-teal rounded-full flex items-center justify-center">
-                    <span className="text-white font-semibold">
-                      {conversation.sellerId.substring(0, 2).toUpperCase()}
-                    </span>
-                  </div>
+                  <img
+                    src={conversation.seller.profileImageUrl || "/default-avatar.png"}
+                    alt={`${conversation.seller.firstName} ${conversation.seller.lastName}`}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="font-medium text-text-dark">
-                        {conversation.sellerId === conversation.buyerId ? "You" : "Seller"}
+                        {conversation.seller.firstName} {conversation.seller.lastName}
                       </h3>
                       <span className="text-xs text-text-secondary">
                         {formatTime(conversation.lastMessageAt || conversation.createdAt!)}
                       </span>
                     </div>
                     <p className="text-sm text-text-secondary">
-                      Conversation about item #{conversation.itemId}
+                      {conversation.item.title}
                     </p>
                   </div>
                   <div className="w-2 h-2 bg-accent-coral rounded-full" />
