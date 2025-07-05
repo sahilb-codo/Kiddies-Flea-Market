@@ -41,6 +41,7 @@ export interface IStorage {
   // Conversation operations
   getConversations(userId: string): Promise<Conversation[]>;
   getConversation(id: number): Promise<Conversation | undefined>;
+  getConversationWithDetails(id: number): Promise<any>;
   createConversation(conversation: {
     itemId: number;
     buyerId: string;
@@ -243,6 +244,57 @@ export class DatabaseStorage implements IStorage {
       .from(conversations)
       .where(eq(conversations.id, id));
     return conversation;
+  }
+
+  async getConversationWithDetails(id: number): Promise<any> {
+    // Get conversation with item details
+    const [conversation] = await db
+      .select({
+        id: conversations.id,
+        itemId: conversations.itemId,
+        buyerId: conversations.buyerId,
+        sellerId: conversations.sellerId,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+        item: {
+          id: items.id,
+          title: items.title,
+          images: items.images,
+        },
+      })
+      .from(conversations)
+      .leftJoin(items, eq(conversations.itemId, items.id))
+      .where(eq(conversations.id, id));
+    
+    if (!conversation) return null;
+    
+    // Get seller details
+    const [seller] = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      })
+      .from(users)
+      .where(eq(users.id, conversation.sellerId));
+    
+    // Get buyer details
+    const [buyer] = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      })
+      .from(users)
+      .where(eq(users.id, conversation.buyerId));
+    
+    return {
+      ...conversation,
+      seller: seller || null,
+      buyer: buyer || null,
+    };
   }
 
   async createConversation(conversation: {

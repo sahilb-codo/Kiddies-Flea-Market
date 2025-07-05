@@ -12,6 +12,7 @@ import PostItem from "@/pages/PostItem";
 import EditItem from "@/pages/EditItem";
 import MyListings from "@/pages/MyListings";
 import Messages from "@/pages/Messages";
+import ConversationDetail from "@/pages/ConversationDetail";
 import Community from "@/pages/Community";
 import Profile from "@/pages/Profile";
 import ProfileSettings from "@/pages/ProfileSettings";
@@ -34,6 +35,7 @@ function Router() {
           <Route path="/edit-item/:id" component={EditItem} />
           <Route path="/listings" component={MyListings} />
           <Route path="/messages" component={Messages} />
+          <Route path="/conversation/:id" component={ConversationDetail} />
           <Route path="/community" component={Community} />
           <Route path="/profile" component={Profile} />
           <Route path="/profile/settings" component={ProfileSettings} />

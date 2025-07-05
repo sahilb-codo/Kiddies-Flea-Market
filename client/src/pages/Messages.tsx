@@ -93,8 +93,7 @@ export default function Messages() {
                 key={conversation.id}
                 className="bg-white rounded-2xl shadow-sm p-4 cursor-pointer hover:shadow-md transition-shadow"
                 onClick={() => {
-                  // Navigate to conversation detail (not implemented in this version)
-                  console.log("Open conversation", conversation.id);
+                  setLocation(`/conversation/${conversation.id}`);
                 }}
               >
                 <div className="flex items-center space-x-3">
