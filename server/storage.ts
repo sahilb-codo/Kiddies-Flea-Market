@@ -208,10 +208,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Conversation operations
-  async getConversations(userId: string): Promise<Conversation[]> {
+  async getConversations(userId: string): Promise<any[]> {
     return await db
-      .select()
+      .select({
+        id: conversations.id,
+        itemId: conversations.itemId,
+        buyerId: conversations.buyerId,
+        sellerId: conversations.sellerId,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+        // updatedAt: conversations.updatedAt,
+        item: {
+          id: items.id,
+          title: items.title,
+          images: items.images,
+        },
+        seller: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        }
+      })
       .from(conversations)
+      .leftJoin(items, eq(conversations.itemId, items.id))
+      .leftJoin(users, eq(conversations.sellerId, users.id))
       .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
       .orderBy(desc(conversations.lastMessageAt));
   }
