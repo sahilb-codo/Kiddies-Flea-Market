@@ -198,7 +198,10 @@ export default function ItemDetails() {
             className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm hover:bg-white/90 z-10"
             onClick={() => toggleSaveMutation.mutate(item.id)}
           >
-            <Heart className={`w-5 h-5 ${isItemSaved ? 'fill-accent-coral text-accent-coral' : 'text-gray-600'}`} />
+            <Heart 
+              className={`w-5 h-5 ${isItemSaved ? 'text-accent-coral' : 'text-gray-600'}`}
+              fill={isItemSaved ? "currentColor" : "none"}
+            />
           </Button>
         )}
       </div>
