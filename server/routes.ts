@@ -550,8 +550,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { purchaseId, reviewedUserId, rating, comment } = req.body;
 
+      console.log('Review submission:', { userId, purchaseId, reviewedUserId, rating, comment });
+
       // Validate that user can review this purchase
       const canReview = await storage.canUserReviewPurchase(userId, purchaseId);
+      console.log('Can review:', canReview);
+      
       if (!canReview) {
         return res.status(400).json({ message: "Cannot review this purchase" });
       }
@@ -564,6 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         comment,
       });
 
+      console.log('Review created successfully:', review);
       res.json(review);
     } catch (error) {
       console.error("Error creating review:", error);
