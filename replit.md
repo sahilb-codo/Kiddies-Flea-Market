@@ -181,6 +181,8 @@ Changelog:
     * Users can now skip the Reserved step and mark items as sold immediately
     * Maintains existing workflow for Reserved → Sold → Available transitions
     * Streamlined status management from the dropdown menu
+    * Fixed price preservation issue - status changes no longer reset price to null
+    * Price and isFree values are preserved during status-only updates
 
 ## User Preferences
 

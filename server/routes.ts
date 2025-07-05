@@ -210,12 +210,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const updateData = {
-        ...req.body,
-        images: imageUrls,
-        price: req.body.isFree === 'true' ? null : req.body.price,
-        isFree: req.body.isFree === 'true'
-      };
+      let updateData;
+      
+      if (isStatusUpdate) {
+        // For status updates, only update the status and preserve existing price/isFree
+        updateData = {
+          status: req.body.status,
+          images: imageUrls,
+        };
+      } else {
+        // For full updates, apply price transformation logic
+        updateData = {
+          ...req.body,
+          images: imageUrls,
+          price: req.body.isFree === 'true' ? null : req.body.price,
+          isFree: req.body.isFree === 'true'
+        };
+      }
 
       // Remove fields that shouldn't be updated directly
       delete updateData.existingImages;
