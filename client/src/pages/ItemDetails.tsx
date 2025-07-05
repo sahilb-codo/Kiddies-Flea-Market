@@ -219,31 +219,26 @@ export default function ItemDetails() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-light-gray/50 p-3 rounded-xl">
-            <div className="flex items-center space-x-2 mb-1">
-              <MapPin className="w-4 h-4 text-primary-teal" />
-              <span className="text-sm font-medium text-text-dark">Location</span>
-            </div>
-            <span className="text-text-secondary">{item.location}</span>
+        {(item.ageRange || item.size) && (
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            {item.ageRange && (
+              <div className="bg-light-gray/50 p-3 rounded-xl">
+                <div className="flex items-center space-x-2 mb-1">
+                  <span className="text-sm font-medium text-text-dark">Age Range</span>
+                </div>
+                <span className="text-text-secondary">{item.ageRange}</span>
+              </div>
+            )}
+            {item.size && (
+              <div className="bg-light-gray/50 p-3 rounded-xl">
+                <div className="flex items-center space-x-2 mb-1">
+                  <span className="text-sm font-medium text-text-dark">Size</span>
+                </div>
+                <span className="text-text-secondary">{item.size}</span>
+              </div>
+            )}
           </div>
-          {item.ageRange && (
-            <div className="bg-light-gray/50 p-3 rounded-xl">
-              <div className="flex items-center space-x-2 mb-1">
-                <span className="text-sm font-medium text-text-dark">Age Range</span>
-              </div>
-              <span className="text-text-secondary">{item.ageRange}</span>
-            </div>
-          )}
-          {item.size && (
-            <div className="bg-light-gray/50 p-3 rounded-xl">
-              <div className="flex items-center space-x-2 mb-1">
-                <span className="text-sm font-medium text-text-dark">Size</span>
-              </div>
-              <span className="text-text-secondary">{item.size}</span>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Seller Information */}
@@ -260,7 +255,10 @@ export default function ItemDetails() {
                 <p className="font-medium text-text-dark">
                   {item.seller.firstName} {item.seller.lastName}
                 </p>
-                <p className="text-sm text-text-secondary">View profile</p>
+                <div className="flex items-center space-x-1">
+                  <MapPin className="w-3 h-3 text-text-secondary" />
+                  <span className="text-sm text-text-secondary">{item.location}</span>
+                </div>
               </div>
             </div>
             <div className="flex items-center space-x-1">
@@ -275,7 +273,7 @@ export default function ItemDetails() {
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 p-4 pb-6">
         {/* Buyer actions */}
         {!isOwner && (
-          <div className="flex space-x-3">
+          <div className="flex items-center justify-center space-x-4">
             <Button
               variant="outline"
               className={`w-14 h-14 p-0 rounded-full border-2 ${
@@ -287,7 +285,7 @@ export default function ItemDetails() {
               disabled={toggleSaveMutation.isPending}
             >
               <Heart 
-                className={`w-12 h-12 ${
+                className={`w-6 h-6 ${
                   isItemSaved 
                     ? "text-accent-coral" 
                     : "text-text-secondary"
