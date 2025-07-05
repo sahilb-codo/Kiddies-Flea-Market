@@ -301,6 +301,34 @@ export class DatabaseStorage implements IStorage {
   async findExistingConversation(itemId: number, buyerId: string, sellerId: string): Promise<Conversation | undefined> {
     console.log("Searching for conversation with:", { itemId, buyerId, sellerId });
     
+    // First try to find a conversation with messages (join with messages table)
+    const [conversationWithMessages] = await db
+      .select({
+        id: conversations.id,
+        itemId: conversations.itemId,
+        buyerId: conversations.buyerId,
+        sellerId: conversations.sellerId,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+      })
+      .from(conversations)
+      .innerJoin(messages, eq(conversations.id, messages.conversationId))
+      .where(
+        and(
+          eq(conversations.itemId, itemId),
+          eq(conversations.buyerId, buyerId),
+          eq(conversations.sellerId, sellerId)
+        )
+      )
+      .orderBy(desc(conversations.lastMessageAt))
+      .limit(1);
+    
+    if (conversationWithMessages) {
+      console.log("Found conversation with messages:", conversationWithMessages);
+      return conversationWithMessages;
+    }
+    
+    // If no conversation with messages, return the most recent empty one
     const [conversation] = await db
       .select()
       .from(conversations)
@@ -310,7 +338,9 @@ export class DatabaseStorage implements IStorage {
           eq(conversations.buyerId, buyerId),
           eq(conversations.sellerId, sellerId)
         )
-      );
+      )
+      .orderBy(desc(conversations.createdAt))
+      .limit(1);
     
     console.log("Found conversation:", conversation);
     return conversation;
