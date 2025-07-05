@@ -552,32 +552,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserPurchasesForReview(userId: string): Promise<any[]> {
-    const result = await db
-      .select({
-        purchase: purchaseHistory,
-        item: {
-          id: items.id,
-          title: items.title,
-          images: items.images,
-        },
-        seller: {
-          id: users.id,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          profileImageUrl: users.profileImageUrl,
-        },
-      })
-      .from(purchaseHistory)
-      .innerJoin(items, eq(purchaseHistory.itemId, items.id))
-      .innerJoin(users, eq(purchaseHistory.sellerId, users.id))
-      .leftJoin(reviews, eq(reviews.purchaseId, purchaseHistory.id))
-      .where(and(
-        eq(purchaseHistory.buyerId, userId),
-        sql`${reviews.id} IS NULL` // Only purchases without reviews
-      ))
-      .orderBy(desc(purchaseHistory.createdAt));
+    try {
+      const result = await db
+        .select({
+          purchase: purchaseHistory,
+          item: {
+            id: items.id,
+            title: items.title,
+            images: items.images,
+          },
+          seller: {
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            profileImageUrl: users.profileImageUrl,
+          },
+        })
+        .from(purchaseHistory)
+        .innerJoin(items, eq(purchaseHistory.itemId, items.id))
+        .innerJoin(users, eq(purchaseHistory.sellerId, users.id))
+        .leftJoin(reviews, eq(reviews.purchaseId, purchaseHistory.id))
+        .where(and(
+          eq(purchaseHistory.buyerId, userId),
+          sql`${reviews.id} IS NULL` // Only purchases without reviews
+        ))
+        .orderBy(desc(purchaseHistory.createdAt));
 
-    return result;
+      console.log('getUserPurchasesForReview result:', result.length, 'items for user:', userId);
+      return result;
+    } catch (error) {
+      console.error('Error in getUserPurchasesForReview:', error);
+      return [];
+    }
   }
 }
 
