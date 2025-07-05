@@ -170,11 +170,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageUrls = item.images || [];
       } else {
         // Handle existing images for full updates
+        console.log("Processing full update - existingImages in body:", req.body.existingImages);
         if (req.body.existingImages) {
           try {
             const existingImages = JSON.parse(req.body.existingImages);
             imageUrls = Array.isArray(existingImages) ? existingImages : [];
+            console.log("Parsed existing images:", imageUrls);
           } catch (e) {
+            console.log("Failed to parse existing images:", e);
             imageUrls = [];
           }
         }
@@ -182,7 +185,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Add new uploaded images
         if (files && files.length > 0) {
           const newImageUrls = files.map(file => `/uploads/${file.filename}`);
+          console.log("New uploaded images:", newImageUrls);
           imageUrls = [...imageUrls, ...newImageUrls];
+          console.log("Combined image URLs:", imageUrls);
         }
       }
 

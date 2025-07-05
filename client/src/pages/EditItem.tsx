@@ -104,9 +104,11 @@ export default function EditItem() {
       });
 
       // Add existing images to preserve them
+      console.log("Existing images being sent:", data.existingImages);
       formData.append("existingImages", JSON.stringify(data.existingImages));
 
       // Add new images
+      console.log("New images being sent:", data.images);
       data.images.forEach((image) => {
         formData.append("images", image);
       });
