@@ -42,6 +42,7 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
       rating: number;
       comment: string;
     }) => {
+      console.log("Submitting review with data:", reviewData);
       return apiRequest("/api/reviews", "POST", reviewData);
     },
     onSuccess: () => {
@@ -55,9 +56,10 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
       onClose();
     },
     onError: (error) => {
+      console.error("Review submission error:", error);
       toast({
         title: "Error",
-        description: "Failed to submit review. Please try again.",
+        description: `Failed to submit review: ${error.message}`,
         variant: "destructive",
       });
     },
