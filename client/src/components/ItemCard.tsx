@@ -78,7 +78,7 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
       onClick={onClick}
     >
       {/* Item Image */}
-      <div className="w-full h-48 bg-gray-200 relative">
+      <div className="w-full aspect-square bg-gray-200 relative">
         {item.images && item.images.length > 0 ? (
           <img
             src={item.images[0]}
