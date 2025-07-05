@@ -110,6 +110,17 @@ export const purchaseHistory = pgTable("purchase_history", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Reviews table
+export const reviews = pgTable("reviews", {
+  id: serial("id").primaryKey(),
+  reviewerId: varchar("reviewer_id").notNull().references(() => users.id),
+  reviewedUserId: varchar("reviewed_user_id").notNull().references(() => users.id),
+  purchaseId: integer("purchase_id").notNull().references(() => purchaseHistory.id),
+  rating: integer("rating").notNull(), // 1-5 stars
+  comment: text("comment").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   items: many(items),
@@ -117,6 +128,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   savedItems: many(savedItems),
   communityPosts: many(communityPosts),
   purchases: many(purchaseHistory),
+  reviewsGiven: many(reviews, { relationName: "reviewsGiven" }),
+  reviewsReceived: many(reviews, { relationName: "reviewsReceived" }),
 }));
 
 export const itemsRelations = relations(items, ({ one, many }) => ({
@@ -156,7 +169,7 @@ export const messagesRelations = relations(messages, ({ one }) => ({
   }),
 }));
 
-export const purchaseHistoryRelations = relations(purchaseHistory, ({ one }) => ({
+export const purchaseHistoryRelations = relations(purchaseHistory, ({ one, many }) => ({
   buyer: one(users, {
     fields: [purchaseHistory.buyerId],
     references: [users.id],
@@ -168,6 +181,24 @@ export const purchaseHistoryRelations = relations(purchaseHistory, ({ one }) => 
   item: one(items, {
     fields: [purchaseHistory.itemId],
     references: [items.id],
+  }),
+  review: many(reviews),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  reviewer: one(users, {
+    fields: [reviews.reviewerId],
+    references: [users.id],
+    relationName: "reviewsGiven",
+  }),
+  reviewedUser: one(users, {
+    fields: [reviews.reviewedUserId],
+    references: [users.id],
+    relationName: "reviewsReceived",
+  }),
+  purchase: one(purchaseHistory, {
+    fields: [reviews.purchaseId],
+    references: [purchaseHistory.id],
   }),
 }));
 
@@ -190,6 +221,11 @@ export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit
   commentsCount: true,
 });
 
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -202,3 +238,5 @@ export type CommunityPost = typeof communityPosts.$inferSelect;
 export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
 export type SavedItem = typeof savedItems.$inferSelect;
 export type PurchaseHistory = typeof purchaseHistory.$inferSelect;
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = z.infer<typeof insertReviewSchema>;

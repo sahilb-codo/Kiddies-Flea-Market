@@ -3,8 +3,9 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, List, Heart, History, Settings, Star } from "lucide-react";
+import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare } from "lucide-react";
 import type { Item } from "@shared/schema";
+import RatingDisplay from "@/components/RatingDisplay";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -39,6 +40,12 @@ export default function Profile() {
       label: "Purchase History",
       description: "View past purchases",
       onClick: () => setLocation("/purchase-history"),
+    },
+    {
+      icon: MessageSquare,
+      label: "Leave Reviews",
+      description: "Rate your purchases",
+      onClick: () => setLocation("/reviews"),
     },
     {
       icon: Settings,
@@ -90,10 +97,8 @@ export default function Profile() {
                   : (user as any)?.email || "User"}
               </h2>
               <p className="text-text-secondary">Member since March 2024</p>
-              <div className="flex items-center space-x-1 mt-1">
-                <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                <span className="text-sm font-medium text-text-dark">4.8</span>
-                <span className="text-sm text-text-secondary">(23 reviews)</span>
+              <div className="mt-1">
+                <RatingDisplay userId={(user as any)?.id} />
               </div>
             </div>
           </div>
