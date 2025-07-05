@@ -82,10 +82,6 @@ export default function ItemDetails() {
     },
     onSuccess: (data) => {
       setLocation(`/conversation/${data.id}`);
-      toast({
-        title: "Message started",
-        description: "You can now chat with the seller",
-      });
     },
   });
 
