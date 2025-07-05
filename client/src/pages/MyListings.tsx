@@ -206,32 +206,8 @@ export default function MyListings() {
                           </span>
                         </div>
                         <p className="text-sm text-text-secondary mt-1 capitalize">
-                          {item.category?.replace('-', ' ')}
+                          {item.category?.replace('-', ' ')} • {item.location}
                         </p>
-
-                        {/* Seller Profile (User's own profile) */}
-                        <div className="flex items-center justify-between mt-3 pt-3 border-t border-light-gray">
-                          <div className="flex items-center space-x-2">
-                            <img
-                              src={user?.profileImageUrl || "/default-avatar.png"}
-                              alt={`${user?.firstName} ${user?.lastName}`}
-                              className="w-6 h-6 rounded-full object-cover"
-                            />
-                            <div className="flex flex-col">
-                              <span className="text-sm text-text-dark">
-                                {user?.firstName} {user?.lastName}
-                              </span>
-                              <div className="flex items-center space-x-1">
-                                <MapPin className="w-3 h-3 text-text-secondary" />
-                                <span className="text-xs text-text-secondary">{item.location}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                            <span className="text-xs text-text-secondary">4.8</span>
-                          </div>
-                        </div>
 
                       </div>
 
