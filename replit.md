@@ -176,6 +176,11 @@ Changelog:
     * Other categories: free text input field (no size filtering available)
     * Prevents odd/non-standard sizes by standardizing input
     * Edit form maintains same dropdown logic for consistency
+  - Enhanced My Listings page functionality:
+    * Added "Mark as Sold" option directly from Available status
+    * Users can now skip the Reserved step and mark items as sold immediately
+    * Maintains existing workflow for Reserved → Sold → Available transitions
+    * Streamlined status management from the dropdown menu
 
 ## User Preferences
 
