@@ -73,7 +73,10 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
   });
 
   const handleSubmit = () => {
+    console.log("handleSubmit called with:", { rating, comment: comment.trim(), commentLength: comment.trim().length });
+    
     if (rating === 0) {
+      console.log("Rating validation failed");
       toast({
         title: "Rating required",
         description: "Please select a star rating.",
@@ -83,6 +86,7 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
     }
 
     if (comment.trim().length < 10) {
+      console.log("Comment validation failed");
       toast({
         title: "Comment too short",
         description: "Please write at least 10 characters about your experience.",
@@ -90,6 +94,13 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
       });
       return;
     }
+
+    console.log("About to call mutation with data:", {
+      purchaseId: purchase.purchase.id,
+      reviewedUserId: purchase.purchase.sellerId,
+      rating,
+      comment: comment.trim(),
+    });
 
     createReviewMutation.mutate({
       purchaseId: purchase.purchase.id,
