@@ -42,6 +42,7 @@ export interface IStorage {
   getConversations(userId: string): Promise<Conversation[]>;
   getConversation(id: number): Promise<Conversation | undefined>;
   getConversationWithDetails(id: number): Promise<any>;
+  findExistingConversation(itemId: number, buyerId: string, sellerId: string): Promise<Conversation | undefined>;
   createConversation(conversation: {
     itemId: number;
     buyerId: string;
@@ -295,6 +296,20 @@ export class DatabaseStorage implements IStorage {
       seller: seller || null,
       buyer: buyer || null,
     };
+  }
+
+  async findExistingConversation(itemId: number, buyerId: string, sellerId: string): Promise<Conversation | undefined> {
+    const [conversation] = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.itemId, itemId),
+          eq(conversations.buyerId, buyerId),
+          eq(conversations.sellerId, sellerId)
+        )
+      );
+    return conversation;
   }
 
   async createConversation(conversation: {

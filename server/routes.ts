@@ -316,6 +316,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { itemId, sellerId } = req.body;
 
+      // Check if conversation already exists for this item and buyer-seller pair
+      const existingConversation = await storage.findExistingConversation(itemId, userId, sellerId);
+      
+      if (existingConversation) {
+        return res.json(existingConversation);
+      }
+
       const conversation = await storage.createConversation({
         itemId,
         buyerId: userId,
