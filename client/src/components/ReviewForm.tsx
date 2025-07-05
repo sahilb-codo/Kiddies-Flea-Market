@@ -35,6 +35,8 @@ export default function ReviewForm({ purchase, onClose, onSuccess }: ReviewFormP
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  console.log("ReviewForm rendered with state:", { rating, comment, commentLength: comment.trim().length });
+
   const createReviewMutation = useMutation({
     mutationFn: async (reviewData: {
       purchaseId: number;
