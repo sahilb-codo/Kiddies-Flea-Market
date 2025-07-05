@@ -69,7 +69,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
-  const [selectedSize, setSelectedSize] = useState<string>("all");
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
 
   const toggleLocation = (location: string) => {
     setSelectedLocations(prev => {
@@ -83,18 +83,52 @@ export default function Home() {
     });
   };
 
+  const toggleSize = (size: string) => {
+    setSelectedSizes(prev => {
+      if (prev.includes(size)) {
+        return prev.filter(s => s !== size);
+      } else {
+        return [...prev, size];
+      }
+    });
+  };
+
   // Reset size filter when category changes
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
-    setSelectedSize("all");
+    setSelectedSizes([]);
   };
 
   // Check if current category supports size filtering
   const showSizeFilter = selectedCategory === "clothes" || selectedCategory === "shoes";
-  const currentSizes = selectedCategory === "clothes" ? clothesSizes : shoesSizes;
+  const predefinedSizes = selectedCategory === "clothes" ? clothesSizes : shoesSizes;
+
+  // Fetch available sizes for the current category
+  const { data: availableSizes = [] } = useQuery<string[]>({
+    queryKey: ["/api/items/sizes", selectedCategory],
+    queryFn: async () => {
+      if (!showSizeFilter) return [];
+      const response = await fetch(`/api/items/sizes?category=${selectedCategory}`);
+      if (!response.ok) return predefinedSizes;
+      const sizes = await response.json();
+      
+      // Combine predefined sizes with actual sizes from database, remove duplicates
+      const combinedSizes = predefinedSizes.concat(sizes);
+      const allSizes = Array.from(new Set(combinedSizes));
+      // Sort numerically where possible, alphabetically otherwise
+      return allSizes.sort((a, b) => {
+        const numA = parseInt(a);
+        const numB = parseInt(b);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+        return a.localeCompare(b);
+      });
+    },
+  });
+
+  const currentSizes = showSizeFilter ? availableSizes : [];
 
   const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
-    queryKey: ["/api/items", selectedCategory, selectedLocations, selectedSize],
+    queryKey: ["/api/items", selectedCategory, selectedLocations, selectedSizes],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== "all") {
@@ -106,9 +140,9 @@ export default function Home() {
         params.set("location", selectedLocations.join(","));
       }
       
-      // Add size filter for clothes and shoes
-      if (selectedSize !== "all" && showSizeFilter) {
-        params.set("size", selectedSize);
+      // Add size filter for clothes and shoes (multiple sizes)
+      if (selectedSizes.length > 0 && showSizeFilter) {
+        params.set("size", selectedSizes.join(","));
       }
       
       const response = await fetch(`/api/items?${params}`);
@@ -201,28 +235,41 @@ export default function Home() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 bg-white/80 border-white/50 text-text-dark hover:bg-white">
                   <span className="mr-2">
-                    {selectedSize === "all" ? "All Sizes" : selectedSize}
+                    {selectedSizes.length === 0 
+                      ? "All Sizes" 
+                      : selectedSizes.length === 1 
+                        ? selectedSizes[0]
+                        : `${selectedSizes.length} sizes`
+                    }
                   </span>
                   <ChevronDown className="w-3 h-3" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-40 max-h-60 overflow-y-auto">
-                <DropdownMenuItem
-                  onClick={() => setSelectedSize("all")}
-                  className="flex items-center justify-between"
-                >
-                  <span>All Sizes</span>
-                  {selectedSize === "all" && <Check className="w-4 h-4 text-primary-teal" />}
-                </DropdownMenuItem>
+              <DropdownMenuContent align="start" className="w-48 max-h-60 overflow-y-auto">
+                <div className="px-2 py-1.5 text-xs font-medium text-text-secondary">
+                  Select multiple sizes:
+                </div>
                 <DropdownMenuSeparator />
                 {currentSizes.map((size) => (
                   <DropdownMenuItem
                     key={size}
-                    onClick={() => setSelectedSize(size)}
-                    className="flex items-center justify-between"
+                    onClick={() => toggleSize(size)}
+                    className="flex items-center space-x-2 px-2 py-1.5"
                   >
-                    <span>{size}</span>
-                    {selectedSize === size && <Check className="w-4 h-4 text-primary-teal" />}
+                    <Checkbox
+                      checked={selectedSizes.includes(size)}
+                      className="pointer-events-none"
+                    />
+                    <span className={`${
+                      selectedSizes.includes(size)
+                        ? "font-medium text-primary-teal"
+                        : ""
+                    }`}>
+                      {size}
+                    </span>
+                    {selectedSizes.includes(size) && (
+                      <Check className="w-3 h-3 text-primary-teal ml-auto" />
+                    )}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>

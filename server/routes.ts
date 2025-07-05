@@ -71,16 +71,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Support multiple locations separated by commas
       const locations = location ? (location as string).split(',').map(loc => loc.trim()) : undefined;
       
+      // Support multiple sizes separated by commas
+      const sizes = size ? (size as string).split(',').map(s => s.trim()) : undefined;
+      
       const items = await storage.getItems({
         category: category as string,
         locations: locations,
         status: (status as string) || "available",
-        size: size as string,
+        sizes: sizes,
       });
       res.json(items);
     } catch (error) {
       console.error("Error fetching items:", error);
       res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  // Get available sizes for a category
+  app.get('/api/items/sizes', async (req, res) => {
+    try {
+      const { category } = req.query;
+      if (!category) {
+        return res.status(400).json({ message: "Category parameter is required" });
+      }
+      
+      const sizes = await storage.getAvailableSizes(category as string);
+      res.json(sizes);
+    } catch (error) {
+      console.error("Error fetching sizes:", error);
+      res.status(500).json({ message: "Failed to fetch sizes" });
     }
   });
 

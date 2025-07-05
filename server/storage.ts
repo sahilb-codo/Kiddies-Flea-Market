@@ -34,11 +34,13 @@ export interface IStorage {
     sellerId?: string;
     status?: string;
     size?: string;
+    sizes?: string[];
   }): Promise<Item[]>;
   getItem(id: number): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
   updateItem(id: number, updates: Partial<InsertItem>): Promise<Item | undefined>;
   deleteItem(id: number): Promise<boolean>;
+  getAvailableSizes(category: string): Promise<string[]>;
 
   // Conversation operations
   getConversations(userId: string): Promise<Conversation[]>;
@@ -116,6 +118,8 @@ export class DatabaseStorage implements IStorage {
     locations?: string[];
     sellerId?: string;
     status?: string;
+    size?: string;
+    sizes?: string[];
   }): Promise<any[]> {
     let query = db.select({
       id: items.id,
@@ -159,7 +163,11 @@ export class DatabaseStorage implements IStorage {
     if (filters?.status) {
       conditions.push(eq(items.status, filters.status));
     }
-    if (filters?.size) {
+    
+    // Handle multiple sizes
+    if (filters?.sizes && filters.sizes.length > 0) {
+      conditions.push(inArray(items.size, filters.sizes));
+    } else if (filters?.size) {
       conditions.push(eq(items.size, filters.size));
     }
 
@@ -462,6 +470,21 @@ export class DatabaseStorage implements IStorage {
       .values(purchase)
       .returning();
     return newPurchase;
+  }
+
+  async getAvailableSizes(category: string): Promise<string[]> {
+    const result = await db
+      .selectDistinct({ size: items.size })
+      .from(items)
+      .where(
+        and(
+          eq(items.category, category),
+          eq(items.status, "available"),
+          sql`${items.size} IS NOT NULL AND ${items.size} != ''`
+        )
+      );
+    
+    return result.map(r => r.size).filter(Boolean) as string[];
   }
 }
 

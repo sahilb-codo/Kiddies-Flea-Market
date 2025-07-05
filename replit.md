@@ -162,6 +162,13 @@ Changelog:
     * Changed from rectangular to square aspect ratio for better mobile viewing
     * Prevents image cutoff issues on mobile devices
     * More natural format matching typical mobile photo dimensions
+  - Enhanced size filtering for Clothes and Shoes categories:
+    * Multiple size selection with checkbox interface (like location selector)
+    * Dynamic size discovery - automatically includes sizes posted by sellers (3T, US sizes, etc.)
+    * Combines predefined EU sizes (50-176 for clothes, 16-40 for shoes) with actual database sizes
+    * Smart sorting: numeric sizes first, then alphabetical for text sizes
+    * Backend API endpoint for fetching available sizes per category
+    * Size filter resets when switching categories
 
 ## User Preferences
 
