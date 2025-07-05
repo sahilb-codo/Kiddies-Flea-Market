@@ -183,6 +183,8 @@ Changelog:
     * Streamlined status management from the dropdown menu
     * Fixed price preservation issue - status changes no longer reset price to null
     * Price and isFree values are preserved during status-only updates
+    * Fixed EditItem form to properly handle null prices from previous bug
+    * Items with null prices from before the fix now display empty price field in edit form
 
 ## User Preferences
 

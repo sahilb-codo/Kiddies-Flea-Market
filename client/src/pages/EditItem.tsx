@@ -91,7 +91,7 @@ export default function EditItem() {
         title: itemData.title || "",
         description: itemData.description || "",
         category: itemData.category || "",
-        price: itemData.price || "",
+        price: itemData.price !== null ? itemData.price : "",
         isFree: itemData.isFree || false,
         size: itemData.size || "",
         ageRange: itemData.ageRange || "",
