@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,7 +42,7 @@ type EditItemForm = z.infer<typeof editItemSchema>;
 
 export default function EditItem() {
   const [, setLocation] = useLocation();
-  const [, params] = useRoute("/edit/:id");
+  const params = useParams();
   const [images, setImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const [isFree, setIsFree] = useState(false);
