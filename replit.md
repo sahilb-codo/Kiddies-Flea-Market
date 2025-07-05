@@ -144,6 +144,15 @@ Changelog:
     * Purchase History page displays actual purchase data with item details
     * Added purchase_history database table with proper relations
 
+- July 05, 2025. Messaging and conversation system improvements:
+  - Fixed Messages page to show real seller names, profile pictures, and item titles
+  - Added conversation detail page with full chat interface
+  - Implemented navigation from Messages list to individual conversations
+  - Changed "Message Seller" button to open conversation directly (not Messages overview)
+  - Added conversation deduplication logic to prevent multiple chats for same item/seller pair
+  - Enhanced backend with conversation detail endpoints and message sending
+  - Real-time message display with proper sender alignment and timestamps
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

@@ -299,6 +299,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async findExistingConversation(itemId: number, buyerId: string, sellerId: string): Promise<Conversation | undefined> {
+    console.log("Searching for conversation with:", { itemId, buyerId, sellerId });
+    
     const [conversation] = await db
       .select()
       .from(conversations)
@@ -309,6 +311,8 @@ export class DatabaseStorage implements IStorage {
           eq(conversations.sellerId, sellerId)
         )
       );
+    
+    console.log("Found conversation:", conversation);
     return conversation;
   }
 
