@@ -111,8 +111,30 @@ export class DatabaseStorage implements IStorage {
     location?: string;
     sellerId?: string;
     status?: string;
-  }): Promise<Item[]> {
-    let query = db.select().from(items);
+  }): Promise<any[]> {
+    let query = db.select({
+      id: items.id,
+      title: items.title,
+      description: items.description,
+      price: items.price,
+      isFree: items.isFree,
+      category: items.category,
+      size: items.size,
+      ageRange: items.ageRange,
+      condition: items.condition,
+      location: items.location,
+      images: items.images,
+      sellerId: items.sellerId,
+      status: items.status,
+      createdAt: items.createdAt,
+      updatedAt: items.updatedAt,
+      seller: {
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      }
+    }).from(items).leftJoin(users, eq(items.sellerId, users.id));
     
     const conditions = [];
     if (filters?.category) {

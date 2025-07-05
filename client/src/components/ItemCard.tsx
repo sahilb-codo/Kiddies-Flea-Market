@@ -1,12 +1,22 @@
-import { MapPin, Clock, Heart } from "lucide-react";
+import { MapPin, Clock, Heart, Star } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import type { Item } from "@shared/schema";
 
+// Extended type for item with seller information
+type ItemWithSeller = Item & {
+  seller: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+};
+
 interface ItemCardProps {
-  item: Item;
+  item: ItemWithSeller;
   onClick: () => void;
 }
 
@@ -145,6 +155,24 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
             <span className="text-xs text-text-secondary">
               {formatTime(item.createdAt!)}
             </span>
+          </div>
+        </div>
+
+        {/* Seller Information */}
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-light-gray">
+          <div className="flex items-center space-x-2">
+            <img
+              src={item.seller.profileImageUrl || "/default-avatar.png"}
+              alt={`${item.seller.firstName} ${item.seller.lastName}`}
+              className="w-6 h-6 rounded-full object-cover"
+            />
+            <span className="text-sm text-text-dark">
+              {item.seller.firstName} {item.seller.lastName}
+            </span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+            <span className="text-xs text-text-secondary">4.8</span>
           </div>
         </div>
       </div>

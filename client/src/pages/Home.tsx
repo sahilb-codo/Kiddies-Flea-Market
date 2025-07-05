@@ -8,6 +8,16 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Plus } from "lucide-react";
 import type { Item } from "@shared/schema";
 
+// Extended type for item with seller information
+type ItemWithSeller = Item & {
+  seller: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+};
+
 const categories = [
   { id: "all", label: "All Items" },
   { id: "clothes", label: "Clothes" },
@@ -25,7 +35,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  const { data: items = [], isLoading } = useQuery<Item[]>({
+  const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
     queryKey: ["/api/items", selectedCategory],
     queryFn: async () => {
       const params = new URLSearchParams();
