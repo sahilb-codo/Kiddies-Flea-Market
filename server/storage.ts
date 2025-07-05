@@ -6,6 +6,7 @@ import {
   communityPosts,
   savedItems,
   purchaseHistory,
+  reviews,
   type User,
   type UpsertUser,
   type Item,
@@ -16,6 +17,8 @@ import {
   type CommunityPost,
   type InsertCommunityPost,
   type PurchaseHistory,
+  type Review,
+  type InsertReview,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql, inArray } from "drizzle-orm";
@@ -75,6 +78,13 @@ export interface IStorage {
     price?: string;
     isFree?: boolean;
   }): Promise<PurchaseHistory>;
+
+  // Review operations
+  getUserReviews(userId: string): Promise<Review[]>;
+  getUserAverageRating(userId: string): Promise<{ averageRating: number; totalReviews: number }>;
+  canUserReviewPurchase(userId: string, purchaseId: number): Promise<boolean>;
+  createReview(review: InsertReview): Promise<Review>;
+  getUserPurchasesForReview(userId: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -485,6 +495,86 @@ export class DatabaseStorage implements IStorage {
       );
     
     return result.map(r => r.size).filter(Boolean) as string[];
+  }
+
+  // Review operations
+  async getUserReviews(userId: string): Promise<Review[]> {
+    return await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.reviewedUserId, userId))
+      .orderBy(desc(reviews.createdAt));
+  }
+
+  async getUserAverageRating(userId: string): Promise<{ averageRating: number; totalReviews: number }> {
+    const result = await db
+      .select({
+        avgRating: sql<number>`AVG(${reviews.rating})`,
+        count: sql<number>`COUNT(*)`,
+      })
+      .from(reviews)
+      .where(eq(reviews.reviewedUserId, userId));
+
+    const row = result[0];
+    return {
+      averageRating: row.avgRating ? Math.round(row.avgRating * 10) / 10 : 0,
+      totalReviews: row.count || 0,
+    };
+  }
+
+  async canUserReviewPurchase(userId: string, purchaseId: number): Promise<boolean> {
+    // Check if user has already reviewed this purchase
+    const existingReview = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.purchaseId, purchaseId))
+      .limit(1);
+
+    // Check if the purchase belongs to the user
+    const purchase = await db
+      .select()
+      .from(purchaseHistory)
+      .where(and(
+        eq(purchaseHistory.id, purchaseId),
+        eq(purchaseHistory.buyerId, userId)
+      ))
+      .limit(1);
+
+    return existingReview.length === 0 && purchase.length === 1;
+  }
+
+  async createReview(review: InsertReview): Promise<Review> {
+    const [newReview] = await db
+      .insert(reviews)
+      .values(review)
+      .returning();
+    return newReview;
+  }
+
+  async getUserPurchasesForReview(userId: string): Promise<any[]> {
+    const result = await db
+      .select({
+        purchase: purchaseHistory,
+        item: {
+          id: items.id,
+          title: items.title,
+          images: items.images,
+        },
+        seller: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+        hasReview: sql<boolean>`EXISTS (SELECT 1 FROM ${reviews} WHERE ${reviews.purchaseId} = ${purchaseHistory.id})`,
+      })
+      .from(purchaseHistory)
+      .innerJoin(items, eq(purchaseHistory.itemId, items.id))
+      .innerJoin(users, eq(purchaseHistory.sellerId, users.id))
+      .where(eq(purchaseHistory.buyerId, userId))
+      .orderBy(desc(purchaseHistory.createdAt));
+
+    return result.filter(row => !row.hasReview);
   }
 }
 

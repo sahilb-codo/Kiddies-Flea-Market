@@ -511,6 +511,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Review endpoints
+  app.get("/api/reviews/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const reviews = await storage.getUserReviews(userId);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  app.get("/api/rating/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const rating = await storage.getUserAverageRating(userId);
+      res.json(rating);
+    } catch (error) {
+      console.error("Error fetching rating:", error);
+      res.status(500).json({ message: "Failed to fetch rating" });
+    }
+  });
+
+  app.get("/api/purchases-for-review", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const purchases = await storage.getUserPurchasesForReview(userId);
+      res.json(purchases);
+    } catch (error) {
+      console.error("Error fetching purchases for review:", error);
+      res.status(500).json({ message: "Failed to fetch purchases for review" });
+    }
+  });
+
+  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { purchaseId, reviewedUserId, rating, comment } = req.body;
+
+      // Validate that user can review this purchase
+      const canReview = await storage.canUserReviewPurchase(userId, purchaseId);
+      if (!canReview) {
+        return res.status(400).json({ message: "Cannot review this purchase" });
+      }
+
+      const review = await storage.createReview({
+        reviewerId: userId,
+        reviewedUserId,
+        purchaseId,
+        rating,
+        comment,
+      });
+
+      res.json(review);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
 
