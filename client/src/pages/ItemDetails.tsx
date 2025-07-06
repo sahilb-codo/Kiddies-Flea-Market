@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Share2, MapPin, Heart, MessageCircle, Star } from "lucide-react";
 import type { Item } from "@shared/schema";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import RatingDisplay from "@/components/RatingDisplay";
 
 // Extended type for item details with seller information
 type ItemWithSeller = Item & {
@@ -26,7 +27,7 @@ export default function ItemDetails() {
   const queryClient = useQueryClient();
 
   // All queries and mutations must be defined at the top level
-  const { data: item, isLoading } = useQuery<Item>({
+  const { data: item, isLoading } = useQuery<ItemWithSeller>({
     queryKey: [`/api/items/${id}`],
     enabled: !!id,
   });
@@ -265,10 +266,7 @@ export default function ItemDetails() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-1">
-              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              <span className="text-sm text-text-secondary">4.8</span>
-            </div>
+            <RatingDisplay userId={item?.seller?.id || item?.sellerId || ""} size="sm" />
           </div>
         </div>
       )}
