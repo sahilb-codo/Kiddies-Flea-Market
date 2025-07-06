@@ -518,7 +518,7 @@ export class DatabaseStorage implements IStorage {
     const row = result[0];
     return {
       averageRating: row.avgRating ? Math.round(row.avgRating * 10) / 10 : 0,
-      totalReviews: row.count || 0,
+      totalReviews: parseInt(row.count) || 0,
     };
   }
 

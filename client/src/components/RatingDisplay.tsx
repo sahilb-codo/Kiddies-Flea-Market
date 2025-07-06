@@ -18,7 +18,7 @@ export default function RatingDisplay({
   const { data: rating, isLoading } = useQuery({
     queryKey: [`/api/rating/${userId}`],
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 0, // Always fetch fresh data
   });
 
   const sizeClasses = {
