@@ -1,10 +1,12 @@
 import { MapPin, Clock, Heart } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import RatingDisplay from "@/components/RatingDisplay";
 import type { Item } from "@shared/schema";
+import { getCategoryLabel } from "@/utils/categories";
 
 // Extended type for item with seller information
 type ItemWithSeller = Item & {
@@ -25,6 +27,7 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const { data: savedItems = [] as Item[] } = useQuery<Item[]>({
     queryKey: ["/api/saved-items"],
@@ -138,7 +141,10 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
         )}
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
+            <span className="text-xs bg-primary-teal/10 text-primary-teal px-2 py-1 rounded-full">
+              {getCategoryLabel(item.category, t)}
+            </span>
             {(item.size || item.ageRange) && (
               <span className="text-sm bg-light-gray px-2 py-1 rounded-full text-text-secondary">
                 {item.size || item.ageRange}

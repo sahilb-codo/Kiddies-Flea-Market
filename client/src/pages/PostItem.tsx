@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,18 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/ImageUpload";
 import { X } from "lucide-react";
-
-const categories = [
-  { value: "clothes", label: "Clothes" },
-  { value: "shoes", label: "Shoes" },
-  { value: "toys-games", label: "Toys & Games" },
-  { value: "baby-gear", label: "Baby Gear" },
-  { value: "furniture", label: "Furniture" },
-  { value: "books-learning", label: "Books & Learning" },
-  { value: "outdoor-sports", label: "Outdoor & Sports" },
-  { value: "party-seasonal", label: "Party & Seasonal" },
-  { value: "feeding-nursing", label: "Feeding & Nursing" },
-];
+import { useTranslatedCategories } from "@/utils/categories";
 
 // Size options for clothes and shoes
 const clothesSizes = [
@@ -53,6 +43,8 @@ export default function PostItem() {
   const [, setLocation] = useLocation();
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
+  const { t } = useTranslation();
+  const translatedCategories = useTranslatedCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -199,7 +191,7 @@ export default function PostItem() {
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((category) => (
+                {translatedCategories.map((category) => (
                   <SelectItem key={category.value} value={category.value}>
                     {category.label}
                   </SelectItem>

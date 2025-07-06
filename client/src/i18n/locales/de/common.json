@@ -34,7 +34,8 @@
     "submit": "Bestätigen",
     "loading": "Wird geladen...",
     "error": "Fehler",
-    "success": "Erfolgreich"
+    "success": "Erfolgreich",
+    "all_items": "Alle Artikel"
   },
   "item": {
     "title": "Titel",

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,6 +11,7 @@ import RatingDisplay from "@/components/RatingDisplay";
 export default function Profile() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const { data: myItems = [] } = useQuery<Item[]>({
     queryKey: ["/api/my-items"],
@@ -25,19 +27,19 @@ export default function Profile() {
   const profileActions = [
     {
       icon: List,
-      label: "My Listings",
+      label: t('profile.my_listings'),
       description: `${activeListings} active`,
       onClick: () => setLocation("/listings"),
     },
     {
       icon: Heart,
-      label: "Saved Items",
+      label: t('profile.saved_items'),
       description: `${savedItems.length} saved`,
       onClick: () => setLocation("/saved-items"),
     },
     {
       icon: History,
-      label: "Purchase History",
+      label: t('profile.purchase_history'),
       description: "View past purchases",
       onClick: () => setLocation("/purchase-history"),
     },

@@ -34,7 +34,8 @@
     "submit": "Submit",
     "loading": "Loading...",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "all_items": "All Items"
   },
   "item": {
     "title": "Title",
