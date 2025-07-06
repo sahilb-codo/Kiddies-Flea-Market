@@ -120,16 +120,16 @@ export default function PostItem() {
             className="text-primary-teal font-medium"
             onClick={() => setLocation("/")}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Post Item</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('nav.post')}</h1>
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
             onClick={form.handleSubmit(onSubmit)}
             disabled={postItemMutation.isPending}
           >
-            {postItemMutation.isPending ? "Posting..." : "Post"}
+            {postItemMutation.isPending ? t('common.loading') : t('post.post_button')}
           </Button>
         </div>
       </header>
