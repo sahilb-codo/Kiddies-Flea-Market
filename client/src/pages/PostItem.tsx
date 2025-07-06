@@ -137,7 +137,7 @@ export default function PostItem() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="px-4 py-6 space-y-6">
         {/* Photo Upload */}
         <div>
-          <Label className="text-sm font-medium text-text-dark mb-3 block">Photos</Label>
+          <Label className="text-sm font-medium text-text-dark mb-3 block">{t('post.upload_photos')}</Label>
           <ImageUpload
             images={images}
             onImagesChange={setImages}
@@ -148,11 +148,11 @@ export default function PostItem() {
         {/* Title */}
         <div>
           <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
-            Title
+            {t('post.item_title')}
           </Label>
           <Input
             id="title"
-            placeholder="What are you selling?"
+            placeholder={t('post.what_selling')}
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50"
             {...form.register("title")}
           />
@@ -164,11 +164,11 @@ export default function PostItem() {
         {/* Description */}
         <div>
           <Label htmlFor="description" className="text-sm font-medium text-text-dark mb-2 block">
-            Description
+            {t('post.description')}
           </Label>
           <Textarea
             id="description"
-            placeholder="Describe the item's condition, age, etc."
+            placeholder={t('post.description_placeholder')}
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50 h-24"
             {...form.register("description")}
           />
@@ -180,7 +180,7 @@ export default function PostItem() {
         {/* Category and Size */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label className="text-sm font-medium text-text-dark mb-2 block">Category</Label>
+            <Label className="text-sm font-medium text-text-dark mb-2 block">{t('post.category')}</Label>
             <Select onValueChange={(value) => {
               setSelectedCategory(value);
               form.setValue("category", value);
@@ -188,7 +188,7 @@ export default function PostItem() {
               form.setValue("size", "");
             }}>
               <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                <SelectValue placeholder="Select category" />
+                <SelectValue placeholder={t('post.select_category')} />
               </SelectTrigger>
               <SelectContent>
                 {translatedCategories.map((category) => (
@@ -205,12 +205,12 @@ export default function PostItem() {
 
           <div>
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
-              Size
+              {t('post.size')}
             </Label>
             {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
               <Select onValueChange={(value) => form.setValue("size", value)}>
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                  <SelectValue placeholder="Select size" />
+                  <SelectValue placeholder={t('post.select_size')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (
@@ -223,7 +223,7 @@ export default function PostItem() {
             ) : (
               <Input
                 id="size"
-                placeholder="e.g., Large, 3T"
+                placeholder={t('post.size_placeholder')}
                 className="w-full p-4 bg-white border border-light-gray rounded-xl"
                 {...form.register("size")}
               />
@@ -233,7 +233,7 @@ export default function PostItem() {
 
         {/* Price */}
         <div>
-          <Label className="text-sm font-medium text-text-dark mb-2 block">Price</Label>
+          <Label className="text-sm font-medium text-text-dark mb-2 block">{t('post.price')}</Label>
           <div className="flex space-x-3">
             <Input
               placeholder="CHF"
@@ -258,7 +258,7 @@ export default function PostItem() {
                 }
               }}
             >
-              Free
+              {t('common.free')}
             </Button>
           </div>
         </div>

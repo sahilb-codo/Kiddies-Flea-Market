@@ -40,19 +40,19 @@ export default function Profile() {
     {
       icon: History,
       label: t('profile.purchase_history'),
-      description: "View past purchases",
+      description: t('profile.view_past_purchases'),
       onClick: () => setLocation("/purchase-history"),
     },
     {
       icon: MessageSquare,
-      label: "Leave Reviews",
-      description: "Rate your purchases",
+      label: t('profile.leave_reviews'),
+      description: t('profile.rate_purchases'),
       onClick: () => setLocation("/reviews"),
     },
     {
       icon: Settings,
-      label: "Settings",
-      description: "Account & preferences",
+      label: t('profile.settings'),
+      description: t('profile.account_preferences'),
       onClick: () => setLocation("/profile/settings"),
     },
   ];
