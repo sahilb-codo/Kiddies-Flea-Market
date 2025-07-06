@@ -81,3 +81,5 @@ export default function RatingDisplay({
     </div>
   );
 }
+
+export default RatingDisplay;

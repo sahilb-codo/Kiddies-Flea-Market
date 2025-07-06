@@ -1,8 +1,9 @@
-import { MapPin, Clock, Heart, Star } from "lucide-react";
+import { MapPin, Clock, Heart } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import RatingDisplay from "@/components/RatingDisplay";
 import type { Item } from "@shared/schema";
 
 // Extended type for item with seller information
@@ -171,10 +172,7 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
               </div>
             </div>
           </div>
-          <div className="flex items-center space-x-1">
-            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-            <span className="text-xs text-text-secondary">4.8</span>
-          </div>
+          <RatingDisplay userId={item.seller.id} size="sm" />
         </div>
       </div>
     </div>
