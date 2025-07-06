@@ -6,7 +6,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Search, User, X } from "lucide-react";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 
-export default function Header() {
+interface HeaderProps {
+  onSearch?: (query: string) => void;
+}
+
+export default function Header({ onSearch }: HeaderProps) {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -14,11 +18,18 @@ export default function Header() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      // Close modal and navigate to home with search query
+      // Close modal and trigger search
       setIsSearchOpen(false);
-      // Store search in localStorage to pass to home page
-      localStorage.setItem('pendingSearch', searchQuery.trim());
-      setLocation("/");
+      console.log('Header: Triggering search for:', searchQuery.trim());
+      
+      // If we have a search callback, use it
+      if (onSearch) {
+        onSearch(searchQuery.trim());
+      } else {
+        // Fallback to localStorage method
+        localStorage.setItem('pendingSearch', searchQuery.trim());
+        setLocation("/");
+      }
       setSearchQuery("");
     }
   };
