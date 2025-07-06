@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MapPin, Plus, ChevronDown, Check } from "lucide-react";
+import { MapPin, Plus, ChevronDown, Check, Search, X } from "lucide-react";
 import type { Item } from "@shared/schema";
 
 // Extended type for item with seller information
@@ -70,6 +70,18 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Handle search from URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const search = urlParams.get('search');
+    if (search) {
+      setSearchQuery(search);
+      // Clear the URL search param after setting it
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const toggleLocation = (location: string) => {
     setSelectedLocations(prev => {
@@ -128,7 +140,7 @@ export default function Home() {
   const currentSizes = showSizeFilter ? availableSizes : [];
 
   const { data: items = [], isLoading } = useQuery<ItemWithSeller[]>({
-    queryKey: ["/api/items", selectedCategory, selectedLocations, selectedSizes],
+    queryKey: ["/api/items", selectedCategory, selectedLocations, selectedSizes, searchQuery],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== "all") {
@@ -145,6 +157,11 @@ export default function Home() {
         params.set("size", selectedSizes.join(","));
       }
       
+      // Add search query
+      if (searchQuery.trim()) {
+        params.set("search", searchQuery.trim());
+      }
+      
       const response = await fetch(`/api/items?${params}`);
       if (!response.ok) throw new Error("Failed to fetch items");
       return response.json();
@@ -154,6 +171,27 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
       <Header />
+      
+      {/* Search Indicator */}
+      {searchQuery && (
+        <div className="px-4 py-3 bg-primary-teal/10 border-b border-primary-teal/20">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Search className="w-4 h-4 text-primary-teal" />
+              <span className="text-sm text-text-secondary">Searching for</span>
+              <span className="text-sm font-medium text-text-dark">"{searchQuery}"</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSearchQuery("")}
+              className="text-primary-teal p-1 h-auto hover:bg-primary-teal/20"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
       
       {/* Location Bar */}
       <div className="px-4 py-3 bg-white/60 border-b border-light-gray/30">

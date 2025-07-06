@@ -21,7 +21,7 @@ import {
   type InsertReview,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql, inArray } from "drizzle-orm";
+import { eq, desc, and, or, sql, inArray, ilike } from "drizzle-orm";
 
 export interface IStorage {
   // User operations - mandatory for Replit Auth
@@ -38,6 +38,7 @@ export interface IStorage {
     status?: string;
     size?: string;
     sizes?: string[];
+    search?: string;
   }): Promise<Item[]>;
   getItem(id: number): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
@@ -130,6 +131,7 @@ export class DatabaseStorage implements IStorage {
     status?: string;
     size?: string;
     sizes?: string[];
+    search?: string;
   }): Promise<any[]> {
     let query = db.select({
       id: items.id,
@@ -179,6 +181,17 @@ export class DatabaseStorage implements IStorage {
       conditions.push(inArray(items.size, filters.sizes));
     } else if (filters?.size) {
       conditions.push(eq(items.size, filters.size));
+    }
+
+    // Handle search query (case-insensitive search in title and description)
+    if (filters?.search) {
+      const searchTerm = `%${filters.search.toLowerCase()}%`;
+      conditions.push(
+        or(
+          ilike(items.title, searchTerm),
+          ilike(items.description, searchTerm)
+        )
+      );
     }
 
     if (conditions.length > 0) {
