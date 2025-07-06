@@ -47,11 +47,8 @@ const nearbyLocations = [
   "Oberrieden",
   "Horgen",
   "Wädenswil",
-  "Richterswil",
   "Kilchberg",
   "Rüschlikon",
-  "Stallikon",
-  "Uitikon",
 ];
 
 // Size options for clothes and shoes
