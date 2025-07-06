@@ -74,8 +74,11 @@
     "logout": "Abmelden"
   },
   "messages": {
+    "title": "Nachrichten",
+    "no_messages": "Noch keine Nachrichten",
     "no_conversations": "Noch keine Unterhaltungen",
-    "start_conversation": "Beginnen Sie eine Unterhaltung, indem Sie einen Verkäufer kontaktieren",
+    "start_conversation": "Beginne eine Unterhaltung, indem du dich an einen Verkäufer wendest, der einen Artikel anbietet, der dich interessiert.",
+    "browse_items": "Artikel durchsuchen",
     "type_message": "Nachricht eingeben...",
     "send": "Senden",
     "seller_language": "Bevorzugte Sprache des Verkäufers: {{language}}"
@@ -91,5 +94,26 @@
     "english": "English",
     "german": "Deutsch",
     "switch_language": "Sprache wechseln"
+  },
+  "community": {
+    "title": "Community",
+    "no_posts": "Noch keine Community-Beiträge",
+    "be_first": "Sei der erste, der etwas mit der Community teilt!",
+    "create_post": "Beitrag erstellen",
+    "share_placeholder": "Teile etwas mit der Community...",
+    "post_button": "Posten"
+  },
+  "post": {
+    "title": "Artikel einstellen",
+    "what_selling": "Was verkaufst du?",
+    "upload_photos": "Fotos hochladen",
+    "item_title": "Artikel-Titel",
+    "description": "Beschreibung",
+    "category": "Kategorie",
+    "size": "Größe",
+    "location": "Ort",
+    "price": "Preis",
+    "free_item": "Kostenloser Artikel",
+    "post_button": "Artikel einstellen"
   }
 }

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { Users, MessageCircle } from "lucide-react";
@@ -22,6 +23,7 @@ type ConversationWithDetails = Conversation & {
 
 export default function Messages() {
   const [, setLocation] = useLocation();
+  const { t } = useTranslation();
 
   const { data: conversations = [], isLoading } = useQuery<ConversationWithDetails[]>({
     queryKey: ["/api/conversations"],
@@ -43,7 +45,7 @@ export default function Messages() {
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-text-dark">Messages</h1>
+          <h1 className="text-xl font-semibold text-text-dark">{t('messages.title')}</h1>
           <Button
             variant="ghost"
             size="sm"
@@ -75,15 +77,15 @@ export default function Messages() {
             <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
               <MessageCircle className="w-8 h-8 text-text-secondary" />
             </div>
-            <h3 className="text-lg font-semibold text-text-dark mb-2">No messages yet</h3>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">{t('messages.no_messages')}</h3>
             <p className="text-text-secondary mb-6">
-              Start a conversation by contacting a seller on an item you're interested in.
+              {t('messages.start_conversation')}
             </p>
             <Button
               className="bg-primary-teal hover:bg-primary-teal/90 text-white"
               onClick={() => setLocation("/")}
             >
-              Browse Items
+              {t('messages.browse_items')}
             </Button>
           </div>
         ) : (

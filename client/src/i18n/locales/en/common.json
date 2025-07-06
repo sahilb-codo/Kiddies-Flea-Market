@@ -74,8 +74,11 @@
     "logout": "Logout"
   },
   "messages": {
+    "title": "Messages",
+    "no_messages": "No messages yet",
     "no_conversations": "No conversations yet",
-    "start_conversation": "Start a conversation by messaging a seller",
+    "start_conversation": "Start a conversation by contacting a seller on an item you're interested in.",
+    "browse_items": "Browse Items",
     "type_message": "Type a message...",
     "send": "Send",
     "seller_language": "Seller's preferred language: {{language}}"
@@ -91,5 +94,26 @@
     "english": "English",
     "german": "Deutsch",
     "switch_language": "Switch Language"
+  },
+  "community": {
+    "title": "Community",
+    "no_posts": "No community posts yet",
+    "be_first": "Be the first to share something with the community!",
+    "create_post": "Create Post",
+    "share_placeholder": "Share something with the community...",
+    "post_button": "Post"
+  },
+  "post": {
+    "title": "Post Item",
+    "what_selling": "What are you selling?",
+    "upload_photos": "Upload Photos",
+    "item_title": "Item Title",
+    "description": "Description",
+    "category": "Category",
+    "size": "Size",
+    "location": "Location",
+    "price": "Price",
+    "free_item": "Free Item",
+    "post_button": "Post Item"
   }
 }
