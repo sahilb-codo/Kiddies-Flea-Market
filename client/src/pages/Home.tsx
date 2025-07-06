@@ -77,6 +77,7 @@ export default function Home() {
     const urlParams = new URLSearchParams(window.location.search);
     const search = urlParams.get('search');
     if (search) {
+      console.log('Setting search query from URL:', search);
       setSearchQuery(search);
       // Clear the URL search param after setting it
       window.history.replaceState({}, '', window.location.pathname);
@@ -161,6 +162,9 @@ export default function Home() {
       if (searchQuery.trim()) {
         params.set("search", searchQuery.trim());
       }
+      
+      console.log('Fetching items with params:', params.toString());
+      console.log('Search query:', searchQuery);
       
       const response = await fetch(`/api/items?${params}`);
       if (!response.ok) throw new Error("Failed to fetch items");
