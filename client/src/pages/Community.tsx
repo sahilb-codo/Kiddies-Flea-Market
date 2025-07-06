@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import BottomNavigation from "@/components/BottomNavigation";
@@ -13,6 +14,7 @@ export default function Community() {
   const [showNewPostForm, setShowNewPostForm] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const { data: posts = [], isLoading } = useQuery<any[]>({
@@ -66,7 +68,7 @@ export default function Community() {
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-text-dark">Thalwil Community</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('nav.community')}</h1>
           <Button
             variant="ghost"
             size="sm"
