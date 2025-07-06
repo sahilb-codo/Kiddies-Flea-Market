@@ -145,9 +145,9 @@ export default function ItemDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div className="h-screen flex flex-col bg-bg-cream overflow-hidden">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+      <header className="bg-white/80 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 z-50">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
@@ -162,8 +162,10 @@ export default function ItemDetails() {
         </div>
       </header>
 
-      {/* Image Section */}
-      <div className="relative">
+      {/* Scrollable Content Area */}
+      <div className="flex-1 overflow-y-auto">
+        {/* Image Section */}
+        <div className="relative">
         {item.images && item.images.length > 0 ? (
           <Carousel className="w-full">
             <CarouselContent>
@@ -294,9 +296,10 @@ export default function ItemDetails() {
           </div>
         </div>
       )}
+      </div>
 
       {/* Action Buttons */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 p-4 pb-6">
+      <div className="flex-shrink-0 bg-white border-t border-light-gray/50 p-4 pb-6 min-h-[120px]">
         {/* Buyer actions */}
         {!isOwner && (
           <div className="flex items-center justify-center space-x-4">
