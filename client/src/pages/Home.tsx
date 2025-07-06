@@ -72,15 +72,14 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Handle search from URL parameters
+  // Handle search from localStorage
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get('search');
-    if (search) {
-      console.log('Setting search query from URL:', search);
-      setSearchQuery(search);
-      // Clear the URL search param after setting it
-      window.history.replaceState({}, '', window.location.pathname);
+    const pendingSearch = localStorage.getItem('pendingSearch');
+    if (pendingSearch) {
+      console.log('Setting search query from localStorage:', pendingSearch);
+      setSearchQuery(pendingSearch);
+      // Clear the pending search
+      localStorage.removeItem('pendingSearch');
     }
   }, []);
 
