@@ -247,6 +247,30 @@ export default function ItemDetails() {
       </div>
 
       {/* Seller Information */}
+      {isOwner && (
+        <div className="px-4 py-4 bg-white border-t border-light-gray/50">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <img
+                src={user?.profileImageUrl || "/default-avatar.png"}
+                alt={`${user?.firstName} ${user?.lastName}`}
+                className="w-12 h-12 rounded-full object-cover"
+              />
+              <div>
+                <p className="font-medium text-text-dark">
+                  {user?.firstName} {user?.lastName} (You)
+                </p>
+                <div className="flex items-center space-x-1">
+                  <MapPin className="w-3 h-3 text-text-secondary" />
+                  <span className="text-sm text-text-secondary">{item.location}</span>
+                </div>
+              </div>
+            </div>
+            <RatingDisplay userId={user?.id || ""} size="sm" />
+          </div>
+        </div>
+      )}
+
       {!isOwner && (
         <div className="px-4 py-4 bg-white border-t border-light-gray/50">
           <div className="flex items-center justify-between">
