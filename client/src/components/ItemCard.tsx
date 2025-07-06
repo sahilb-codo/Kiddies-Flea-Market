@@ -26,7 +26,7 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const { data: savedItems = [] } = useQuery<Item[]>({
+  const { data: savedItems = [] as Item[] } = useQuery<Item[]>({
     queryKey: ["/api/saved-items"],
   });
 
