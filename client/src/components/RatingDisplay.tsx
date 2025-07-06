@@ -28,8 +28,7 @@ export default function RatingDisplay({
     staleTime: 0, // Always fetch fresh data
   });
 
-  // Debug logging to see what's happening
-  console.log('RatingDisplay render - userId:', userId, 'enabled:', !!userId, 'data:', rating, 'isLoading:', isLoading);
+
 
 
 
