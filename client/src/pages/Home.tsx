@@ -171,9 +171,14 @@ export default function Home() {
     },
   });
 
+  const handleSearchFromHeader = (query: string) => {
+    console.log('Home: Received search query:', query);
+    setSearchQuery(query);
+  };
+
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
-      <Header />
+      <Header onSearch={handleSearchFromHeader} />
       
       {/* Search Indicator */}
       {searchQuery && (
