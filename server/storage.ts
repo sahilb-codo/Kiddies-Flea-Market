@@ -183,15 +183,43 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(items.size, filters.size));
     }
 
-    // Handle search query (case-insensitive search in title and description)
+    // Handle search query (case-insensitive search in title, description, and category)
     if (filters?.search) {
       const searchTerm = `%${filters.search.toLowerCase()}%`;
-      conditions.push(
-        or(
-          ilike(items.title, searchTerm),
-          ilike(items.description, searchTerm)
-        )
-      );
+      const searchConditions = [
+        ilike(items.title, searchTerm),
+        ilike(items.description, searchTerm),
+        ilike(items.category, searchTerm)
+      ];
+
+      // Map common search terms to categories for better matching
+      const searchTermLower = filters.search.toLowerCase();
+      const categoryMappings: { [key: string]: string[] } = {
+        'shoes': ['shoes'],
+        'clothes': ['clothes'],
+        'clothing': ['clothes'],
+        'toys': ['toys-games'],
+        'games': ['toys-games'],
+        'baby': ['baby-gear'],
+        'furniture': ['furniture'],
+        'books': ['books-learning'],
+        'outdoor': ['outdoor-sports'],
+        'sports': ['outdoor-sports'],
+        'party': ['party-seasonal'],
+        'feeding': ['feeding-nursing'],
+        'nursing': ['feeding-nursing']
+      };
+
+      // Add category matches for mapped search terms
+      for (const [term, categories] of Object.entries(categoryMappings)) {
+        if (searchTermLower.includes(term) || term.includes(searchTermLower)) {
+          categories.forEach(cat => {
+            searchConditions.push(eq(items.category, cat));
+          });
+        }
+      }
+
+      conditions.push(or(...searchConditions));
     }
 
     if (conditions.length > 0) {
