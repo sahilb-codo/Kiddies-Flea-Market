@@ -15,7 +15,7 @@ export default function Community() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: posts = [], isLoading } = useQuery<CommunityPost[]>({
+  const { data: posts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/community"],
   });
 
@@ -162,20 +162,29 @@ export default function Community() {
             {posts.map((post) => (
               <div key={post.id} className="bg-white rounded-2xl shadow-sm p-4">
                 <div className="flex items-center space-x-3 mb-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                    post.type === "announcement" ? "bg-accent-coral" : "bg-primary-teal"
-                  }`}>
-                    {post.type === "announcement" ? (
+                  {post.type === "announcement" ? (
+                    <div className="w-10 h-10 rounded-full bg-accent-coral flex items-center justify-center">
                       <Megaphone className="w-5 h-5 text-white" />
-                    ) : (
+                    </div>
+                  ) : post.author?.profileImageUrl ? (
+                    <img
+                      src={post.author.profileImageUrl}
+                      alt={`${post.author.firstName} ${post.author.lastName}`}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-primary-teal flex items-center justify-center">
                       <span className="text-white font-semibold text-sm">
-                        {post.authorId.substring(0, 2).toUpperCase()}
+                        {post.author?.firstName?.charAt(0) || post.authorId.substring(0, 2).toUpperCase()}
                       </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-medium text-text-dark">
-                      {post.type === "announcement" ? "Community Announcement" : "Community Member"}
+                      {post.type === "announcement" 
+                        ? "Community Announcement" 
+                        : `${post.author?.firstName || 'Community'} ${post.author?.lastName || 'Member'}`.trim()
+                      }
                     </h3>
                     <span className="text-xs text-text-secondary">
                       {post.type === "announcement" ? "Posted by Admin • " : ""}
