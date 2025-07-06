@@ -405,11 +405,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Community operations
-  async getCommunityPosts(): Promise<CommunityPost[]> {
-    return await db
-      .select()
+  async getCommunityPosts(): Promise<any[]> {
+    const result = await db
+      .select({
+        id: communityPosts.id,
+        authorId: communityPosts.authorId,
+        title: communityPosts.title,
+        content: communityPosts.content,
+        type: communityPosts.type,
+        likesCount: communityPosts.likesCount,
+        commentsCount: communityPosts.commentsCount,
+        createdAt: communityPosts.createdAt,
+        author: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
       .from(communityPosts)
+      .innerJoin(users, eq(communityPosts.authorId, users.id))
       .orderBy(desc(communityPosts.createdAt));
+    
+    return result;
   }
 
   async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
@@ -518,7 +536,7 @@ export class DatabaseStorage implements IStorage {
     const row = result[0];
     return {
       averageRating: row.avgRating ? Math.round(row.avgRating * 10) / 10 : 0,
-      totalReviews: parseInt(row.count) || 0,
+      totalReviews: row.count || 0,
     };
   }
 
