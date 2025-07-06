@@ -20,7 +20,7 @@ export default function Header({ onSearch }: HeaderProps) {
     if (searchQuery.trim()) {
       // Close modal and trigger search
       setIsSearchOpen(false);
-      console.log('Header: Triggering search for:', searchQuery.trim());
+
       
       // If we have a search callback, use it
       if (onSearch) {

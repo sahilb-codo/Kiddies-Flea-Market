@@ -76,7 +76,6 @@ export default function Home() {
   useEffect(() => {
     const pendingSearch = localStorage.getItem('pendingSearch');
     if (pendingSearch) {
-      console.log('Setting search query from localStorage:', pendingSearch);
       setSearchQuery(pendingSearch);
       // Clear the pending search
       localStorage.removeItem('pendingSearch');
@@ -162,8 +161,7 @@ export default function Home() {
         params.set("search", searchQuery.trim());
       }
       
-      console.log('Fetching items with params:', params.toString());
-      console.log('Search query:', searchQuery);
+
       
       const response = await fetch(`/api/items?${params}`);
       if (!response.ok) throw new Error("Failed to fetch items");
@@ -172,7 +170,6 @@ export default function Home() {
   });
 
   const handleSearchFromHeader = (query: string) => {
-    console.log('Home: Received search query:', query);
     setSearchQuery(query);
   };
 
