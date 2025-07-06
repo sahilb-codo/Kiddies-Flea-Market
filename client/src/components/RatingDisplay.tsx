@@ -28,8 +28,7 @@ export default function RatingDisplay({
     staleTime: 0, // Always fetch fresh data
   });
 
-  // Debug logging
-  console.log('RatingDisplay - userId:', userId, 'data:', rating, 'isLoading:', isLoading, 'error:', error);
+
 
   const sizeClasses = {
     sm: "w-3 h-3",
@@ -55,8 +54,7 @@ export default function RatingDisplay({
   const averageRating = rating?.averageRating ?? 0;
   const totalReviews = rating?.totalReviews ?? 0;
   
-  // More detailed debugging
-  console.log('RatingDisplay detailed - raw rating:', rating, 'averageRating:', averageRating, 'totalReviews:', totalReviews, 'typeof totalReviews:', typeof totalReviews);
+
 
   const handleClick = () => {
     if (isClickable && onRatingClick) {
