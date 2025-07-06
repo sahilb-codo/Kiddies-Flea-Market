@@ -42,13 +42,11 @@ const categories = [
 // Cities near Thalwil (within ~20km radius)
 const nearbyLocations = [
   "Thalwil",
-  "Adliswil",
-  "Langnau am Albis",
   "Oberrieden",
-  "Horgen",
-  "Wädenswil",
-  "Kilchberg",
   "Rüschlikon",
+  "Horgen",
+  "Kilchberg",
+  "Langnau am Albis",
 ];
 
 // Size options for clothes and shoes
