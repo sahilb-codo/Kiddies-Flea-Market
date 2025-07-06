@@ -1,0 +1,94 @@
+{
+  "nav": {
+    "home": "Home",
+    "messages": "Messages",
+    "post": "Post Item",
+    "community": "Community",
+    "profile": "Profile"
+  },
+  "categories": {
+    "clothes": "Clothes",
+    "shoes": "Shoes",
+    "toys-games": "Toys & Games",
+    "baby-gear": "Baby Gear",
+    "furniture": "Furniture",
+    "books-learning": "Books & Learning",
+    "outdoor-sports": "Outdoor & Sports",
+    "party-seasonal": "Party & Seasonal",
+    "feeding-nursing": "Feeding & Nursing"
+  },
+  "common": {
+    "search": "Search",
+    "filter": "Filter",
+    "location": "Location",
+    "size": "Size",
+    "category": "Category",
+    "price": "Price",
+    "free": "Free",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "item": {
+    "title": "Title",
+    "description": "Description",
+    "condition": "Condition",
+    "age": "Age",
+    "status": "Status",
+    "available": "Available",
+    "reserved": "Reserved",
+    "sold": "Sold",
+    "message_seller": "Message Seller",
+    "save_item": "Save Item",
+    "unsave_item": "Unsave Item",
+    "mark_as_sold": "Mark as Sold",
+    "mark_as_available": "Mark as Available"
+  },
+  "forms": {
+    "required": "This field is required",
+    "min_length": "Minimum {{count}} characters",
+    "max_length": "Maximum {{count}} characters",
+    "invalid_email": "Invalid email address",
+    "invalid_phone": "Invalid phone number"
+  },
+  "profile": {
+    "settings": "Profile Settings",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "phone": "Phone Number",
+    "email": "Email Address",
+    "language": "Language",
+    "security": "Security & Password",
+    "my_listings": "My Listings",
+    "saved_items": "Saved Items",
+    "purchase_history": "Purchase History",
+    "reviews": "Reviews",
+    "logout": "Logout"
+  },
+  "messages": {
+    "no_conversations": "No conversations yet",
+    "start_conversation": "Start a conversation by messaging a seller",
+    "type_message": "Type a message...",
+    "send": "Send",
+    "seller_language": "Seller's preferred language: {{language}}"
+  },
+  "search": {
+    "search_items": "Search Items",
+    "search_placeholder": "Search for items...",
+    "no_results": "No items found",
+    "clear_search": "Clear search",
+    "searching": "Searching for '{{query}}'"
+  },
+  "languages": {
+    "english": "English",
+    "german": "Deutsch",
+    "switch_language": "Switch Language"
+  }
+}

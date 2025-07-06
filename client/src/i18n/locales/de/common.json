@@ -1,0 +1,94 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "messages": "Nachrichten",
+    "post": "Artikel einstellen",
+    "community": "Community",
+    "profile": "Profil"
+  },
+  "categories": {
+    "clothes": "Kleidung",
+    "shoes": "Schuhe",
+    "toys-games": "Spielzeug & Spiele",
+    "baby-gear": "Baby-Ausstattung",
+    "furniture": "Möbel",
+    "books-learning": "Bücher & Lernen",
+    "outdoor-sports": "Outdoor & Sport",
+    "party-seasonal": "Party & Saisonal",
+    "feeding-nursing": "Ernährung & Stillen"
+  },
+  "common": {
+    "search": "Suchen",
+    "filter": "Filter",
+    "location": "Standort",
+    "size": "Grösse",
+    "category": "Kategorie",
+    "price": "Preis",
+    "free": "Kostenlos",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "back": "Zurück",
+    "next": "Weiter",
+    "submit": "Bestätigen",
+    "loading": "Wird geladen...",
+    "error": "Fehler",
+    "success": "Erfolgreich"
+  },
+  "item": {
+    "title": "Titel",
+    "description": "Beschreibung",
+    "condition": "Zustand",
+    "age": "Alter",
+    "status": "Status",
+    "available": "Verfügbar",
+    "reserved": "Reserviert",
+    "sold": "Verkauft",
+    "message_seller": "Verkäufer kontaktieren",
+    "save_item": "Artikel speichern",
+    "unsave_item": "Artikel entfernen",
+    "mark_as_sold": "Als verkauft markieren",
+    "mark_as_available": "Als verfügbar markieren"
+  },
+  "forms": {
+    "required": "Dieses Feld ist erforderlich",
+    "min_length": "Mindestens {{count}} Zeichen",
+    "max_length": "Maximal {{count}} Zeichen",
+    "invalid_email": "Ungültige E-Mail-Adresse",
+    "invalid_phone": "Ungültige Telefonnummer"
+  },
+  "profile": {
+    "settings": "Profil-Einstellungen",
+    "first_name": "Vorname",
+    "last_name": "Nachname",
+    "phone": "Telefonnummer",
+    "email": "E-Mail-Adresse",
+    "language": "Sprache",
+    "security": "Sicherheit & Passwort",
+    "my_listings": "Meine Anzeigen",
+    "saved_items": "Gespeicherte Artikel",
+    "purchase_history": "Kaufhistorie",
+    "reviews": "Bewertungen",
+    "logout": "Abmelden"
+  },
+  "messages": {
+    "no_conversations": "Noch keine Unterhaltungen",
+    "start_conversation": "Beginnen Sie eine Unterhaltung, indem Sie einen Verkäufer kontaktieren",
+    "type_message": "Nachricht eingeben...",
+    "send": "Senden",
+    "seller_language": "Bevorzugte Sprache des Verkäufers: {{language}}"
+  },
+  "search": {
+    "search_items": "Artikel suchen",
+    "search_placeholder": "Nach Artikeln suchen...",
+    "no_results": "Keine Artikel gefunden",
+    "clear_search": "Suche löschen",
+    "searching": "Suche nach '{{query}}'"
+  },
+  "languages": {
+    "english": "English",
+    "german": "Deutsch",
+    "switch_language": "Sprache wechseln"
+  }
+}

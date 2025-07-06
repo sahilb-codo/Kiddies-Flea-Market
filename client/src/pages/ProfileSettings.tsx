@@ -3,10 +3,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -17,6 +19,7 @@ const profileSchema = z.object({
   lastName: z.string().min(1, "Last name is required"),
   phone: z.string().optional(),
   location: z.string().min(1, "Location is required"),
+  preferredLanguage: z.string().min(1, "Language is required"),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -26,6 +29,7 @@ export default function ProfileSettings() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t, i18n } = useTranslation();
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -34,6 +38,7 @@ export default function ProfileSettings() {
       lastName: (user as any)?.lastName || "",
       phone: (user as any)?.phone || "",
       location: (user as any)?.location || "Thalwil",
+      preferredLanguage: (user as any)?.preferredLanguage || "en",
     },
   });
 
@@ -191,6 +196,30 @@ export default function ProfileSettings() {
                 {form.formState.errors.location && (
                   <p className="text-red-500 text-sm mt-1">
                     {form.formState.errors.location.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="preferredLanguage">{t('profile.language')}</Label>
+                <Select
+                  value={form.watch("preferredLanguage")}
+                  onValueChange={(value) => {
+                    form.setValue("preferredLanguage", value);
+                    i18n.changeLanguage(value);
+                  }}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder={t('profile.language')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">{t('languages.english')}</SelectItem>
+                    <SelectItem value="de">{t('languages.german')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {form.formState.errors.preferredLanguage && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {form.formState.errors.preferredLanguage.message}
                   </p>
                 )}
               </div>
