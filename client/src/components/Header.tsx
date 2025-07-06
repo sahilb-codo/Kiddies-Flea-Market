@@ -16,7 +16,9 @@ export default function Header() {
     if (searchQuery.trim()) {
       // Close modal and navigate to home with search query
       setIsSearchOpen(false);
-      setLocation(`/?search=${encodeURIComponent(searchQuery.trim())}`);
+      // Store search in localStorage to pass to home page
+      localStorage.setItem('pendingSearch', searchQuery.trim());
+      setLocation("/");
       setSearchQuery("");
     }
   };
