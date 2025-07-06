@@ -137,7 +137,7 @@ export default function SavedItems() {
                     <div className="aspect-square bg-gray-100 overflow-hidden">
                       {item.images && item.images.length > 0 ? (
                         <img
-                          src={`/uploads/${item.images[0]}`}
+                          src={item.images[0]}
                           alt={item.title}
                           className="w-full h-full object-cover"
                         />
