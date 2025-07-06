@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, User, X } from "lucide-react";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -14,6 +16,7 @@ export default function Header({ onSearch }: HeaderProps) {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { t } = useTranslation();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,12 +64,12 @@ export default function Header({ onSearch }: HeaderProps) {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Search className="w-5 h-5" />
-                  Search Items
+                  {t('search.search_items')}
                 </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSearch} className="space-y-4">
                 <Input
-                  placeholder="Search for toys, clothes, shoes..."
+                  placeholder={t('search.search_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full"
@@ -74,20 +77,21 @@ export default function Header({ onSearch }: HeaderProps) {
                 />
                 <div className="flex gap-2">
                   <Button type="submit" className="flex-1 bg-primary-teal hover:bg-primary-teal/90">
-                    Search
+                    {t('common.search')}
                   </Button>
                   <Button 
                     type="button" 
                     variant="outline" 
                     onClick={() => setIsSearchOpen(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </form>
             </DialogContent>
           </Dialog>
           
+          <LanguageSwitcher />
           <Button
             variant="ghost"
             size="sm"
