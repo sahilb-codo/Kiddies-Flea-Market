@@ -70,7 +70,7 @@ export default function Profile() {
           >
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Profile</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('nav.profile')}</h1>
           <div className="w-10 h-10"></div> {/* Spacer to maintain header balance */}
         </div>
       </header>
