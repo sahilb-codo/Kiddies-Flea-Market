@@ -213,6 +213,29 @@ export default function ProfileSettings() {
             </div>
           </div>
 
+          {/* Security & Password */}
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <h2 className="text-lg font-semibold text-text-dark mb-4">Security & Password</h2>
+            <div className="space-y-3">
+              <p className="text-sm text-text-secondary">
+                Your password and account security are managed by your Replit account. 
+                To change your password or update security settings:
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.open("https://replit.com/account", "_blank")}
+                className="w-full sm:w-auto"
+              >
+                Manage Security on Replit
+              </Button>
+              <p className="text-xs text-text-secondary">
+                This includes password changes, two-factor authentication, and login activity.
+              </p>
+            </div>
+          </div>
+
           {/* Save Button */}
           <Button
             type="submit"
