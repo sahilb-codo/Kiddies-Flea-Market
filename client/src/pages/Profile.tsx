@@ -98,7 +98,7 @@ export default function Profile() {
                   ? `${(user as any).firstName} ${(user as any).lastName}`
                   : (user as any)?.email || "User"}
               </h2>
-              <p className="text-text-secondary">Member since March 2024</p>
+              <p className="text-text-secondary">{t('profile.member_since')} March 2024</p>
               <div className="mt-1">
                 <RatingDisplay userId={(user as any)?.id} />
               </div>
@@ -109,15 +109,15 @@ export default function Profile() {
           <div className="flex space-x-6">
             <div className="text-center">
               <div className="text-2xl font-bold text-text-dark">{soldItems}</div>
-              <div className="text-sm text-text-secondary">Items Sold</div>
+              <div className="text-sm text-text-secondary">{t('profile.items_sold')}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-text-dark">{savedItems.length}</div>
-              <div className="text-sm text-text-secondary">Items Saved</div>
+              <div className="text-sm text-text-secondary">{t('profile.items_saved')}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-text-dark">{activeListings}</div>
-              <div className="text-sm text-text-secondary">Active Listings</div>
+              <div className="text-sm text-text-secondary">{t('profile.active_listings')}</div>
             </div>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function Profile() {
             className="w-full border-2 border-accent-coral text-accent-coral hover:bg-accent-coral hover:text-white py-3 rounded-xl"
             onClick={() => window.location.href = "/api/logout"}
           >
-            Sign Out
+            {t('profile.sign_out')}
           </Button>
         </div>
       </div>

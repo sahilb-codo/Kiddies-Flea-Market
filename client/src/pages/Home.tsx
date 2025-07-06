@@ -34,7 +34,7 @@ export default function Home() {
   const translatedCategories = useTranslatedCategories();
 
   const categories = [
-    { id: "all", label: t('common.all_items') },
+    { id: "all", label: t('home.all_items') },
     ...translatedCategories.map(cat => ({ id: cat.value, label: cat.label }))
   ];
 
@@ -194,7 +194,7 @@ export default function Home() {
       <div className="px-4 py-3 bg-white/60 border-b border-light-gray/30">
         <div className="flex items-center space-x-2">
           <MapPin className="w-4 h-4 text-primary-teal" />
-          <span className="text-sm text-text-secondary">Showing items in</span>
+          <span className="text-sm text-text-secondary">{t('home.showing_items_in')}</span>
           <span className="text-sm font-medium text-text-dark">
             {selectedLocations.length === 1 
               ? selectedLocations[0]
@@ -204,7 +204,7 @@ export default function Home() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto flex items-center space-x-1">
-                <span>Change</span>
+                <span>{t('home.change')}</span>
                 <ChevronDown className="w-3 h-3" />
               </Button>
             </DropdownMenuTrigger>

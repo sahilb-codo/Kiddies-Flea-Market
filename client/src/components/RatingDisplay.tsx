@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 interface RatingDisplayProps {
   userId: string;
@@ -21,6 +22,7 @@ export default function RatingDisplay({
   size = "md" 
 }: RatingDisplayProps) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const { data: rating, isLoading, error } = useQuery<RatingData>({
     queryKey: [`/api/rating/${userId}`],
@@ -71,7 +73,7 @@ export default function RatingDisplay({
     >
       <Star className={`${sizeClasses[size]} fill-yellow-400 text-yellow-400`} />
       <span className={`${textSizeClasses[size]} font-medium text-text-dark`}>
-        {totalReviews > 0 ? averageRating.toFixed(1) : "New"}
+        {totalReviews > 0 ? averageRating.toFixed(1) : t('profile.new_member')}
       </span>
       {totalReviews > 0 && (
         <span className={`${textSizeClasses[size]} text-text-secondary`}>

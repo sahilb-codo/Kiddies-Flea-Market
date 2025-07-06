@@ -6,6 +6,11 @@
     "community": "Community",
     "profile": "Profil"
   },
+  "home": {
+    "showing_items_in": "Artikel anzeigen in",
+    "change": "Ändern",
+    "all_items": "Alle Artikel"
+  },
   "categories": {
     "clothes": "Kleidung",
     "shoes": "Schuhe",
@@ -75,7 +80,13 @@
     "rate_purchases": "Bewerte deine Käufe",
     "account_preferences": "Konto & Einstellungen",
     "reviews": "Bewertungen",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "member_since": "Mitglied seit",
+    "new_member": "Neu",
+    "items_sold": "Verkaufte Artikel",
+    "items_saved": "Gespeicherte Artikel",
+    "active_listings": "Aktive Anzeigen",
+    "sign_out": "Abmelden"
   },
   "messages": {
     "title": "Nachrichten",
@@ -120,6 +131,8 @@
     "select_size": "Größe auswählen",
     "size_placeholder": "z.B. Groß, 3T",
     "location": "Ort",
+    "age_range": "Altersbereich (optional)",
+    "age_range_placeholder": "z.B. 2-5 Jahre",
     "price": "Preis",
     "free_item": "Kostenloser Artikel",
     "post_button": "Einstellen"

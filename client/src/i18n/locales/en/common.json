@@ -6,6 +6,11 @@
     "community": "Community",
     "profile": "Profile"
   },
+  "home": {
+    "showing_items_in": "Showing items in",
+    "change": "Change",
+    "all_items": "All Items"
+  },
   "categories": {
     "clothes": "Clothes",
     "shoes": "Shoes",
@@ -75,7 +80,13 @@
     "rate_purchases": "Rate your purchases",
     "account_preferences": "Account & preferences",
     "reviews": "Reviews",
-    "logout": "Logout"
+    "logout": "Logout",
+    "member_since": "Member since",
+    "new_member": "New",
+    "items_sold": "Items Sold",
+    "items_saved": "Items Saved",
+    "active_listings": "Active Listings",
+    "sign_out": "Sign Out"
   },
   "messages": {
     "title": "Messages",
@@ -120,6 +131,8 @@
     "select_size": "Select size",
     "size_placeholder": "e.g., Large, 3T",
     "location": "Location",
+    "age_range": "Age Range (optional)",
+    "age_range_placeholder": "e.g., 2-5 years",
     "price": "Price",
     "free_item": "Free Item",
     "post_button": "Post"
