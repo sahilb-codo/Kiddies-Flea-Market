@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import Header from "@/components/Header";
 import BottomNavigation from "@/components/BottomNavigation";
 import ItemCard from "@/components/ItemCard";
@@ -15,6 +16,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { MapPin, Plus, ChevronDown, Check, Search, X } from "lucide-react";
 import type { Item } from "@shared/schema";
+import { useTranslatedCategories } from "@/utils/categories";
 
 // Extended type for item with seller information
 type ItemWithSeller = Item & {
@@ -26,42 +28,37 @@ type ItemWithSeller = Item & {
   };
 };
 
-const categories = [
-  { id: "all", label: "All Items" },
-  { id: "clothes", label: "Clothes" },
-  { id: "shoes", label: "Shoes" },
-  { id: "toys-games", label: "Toys & Games" },
-  { id: "baby-gear", label: "Baby Gear" },
-  { id: "furniture", label: "Furniture" },
-  { id: "books-learning", label: "Books & Learning" },
-  { id: "outdoor-sports", label: "Outdoor & Sports" },
-  { id: "party-seasonal", label: "Party & Seasonal" },
-  { id: "feeding-nursing", label: "Feeding & Nursing" },
-];
-
-// Cities near Thalwil (within ~20km radius)
-const nearbyLocations = [
-  "Thalwil",
-  "Oberrieden",
-  "Rüschlikon",
-  "Horgen",
-  "Kilchberg",
-  "Langnau am Albis",
-];
-
-// Size options for clothes and shoes
-const clothesSizes = [
-  "50", "56", "62", "68", "74", "80", "86", "92", "98", "104", "110", "116", 
-  "122", "128", "134", "140", "146", "152", "158", "164", "170", "176"
-];
-
-const shoesSizes = [
-  "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", 
-  "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
-];
-
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { t } = useTranslation();
+  const translatedCategories = useTranslatedCategories();
+
+  const categories = [
+    { id: "all", label: t('common.all_items') },
+    ...translatedCategories.map(cat => ({ id: cat.value, label: cat.label }))
+  ];
+
+  // Cities near Thalwil (within ~20km radius)
+  const nearbyLocations = [
+    "Thalwil",
+    "Oberrieden",
+    "Rüschlikon",
+    "Horgen",
+    "Kilchberg",
+    "Langnau am Albis",
+  ];
+
+  // Size options for clothes and shoes
+  const clothesSizes = [
+    "50", "56", "62", "68", "74", "80", "86", "92", "98", "104", "110", "116", 
+    "122", "128", "134", "140", "146", "152", "158", "164", "170", "176"
+  ];
+
+  const shoesSizes = [
+    "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", 
+    "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
+  ];
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
