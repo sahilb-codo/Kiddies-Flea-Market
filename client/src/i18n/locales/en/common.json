@@ -167,6 +167,8 @@
   },
   "settings": {
     "title": "Profile Settings",
+    "personal_information": "Personal Information",
+    "first_name": "First Name",
     "last_name": "Last Name",
     "phone_optional": "Phone Number (Optional)",
     "location": "Location",
