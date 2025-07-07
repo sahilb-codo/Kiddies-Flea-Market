@@ -201,6 +201,20 @@ Changelog:
   - Form prevents submission until all required fields are completed with appropriate error feedback
   - Completed German localization implementation with comprehensive form validation system ready for Swiss market
 
+- July 07, 2025. Complete mobile navigation fix and comprehensive dynamic content translations:
+  - Fixed mobile navigation overflow issue where "Profil" button was cut off on German interface
+  - Optimized navigation text for mobile: "Nachrichten" → "Chat", "Artikel einstellen" → "Einstellen"
+  - Improved responsive design with compact spacing, smaller font sizes, and proper flex distribution
+  - Completed translation system for dynamic content:
+    * Status labels (Verfügbar, Reserviert, Verkauft) throughout the app
+    * Time formatting (Gerade eben, vor Xh, vor XT) in item cards and community posts
+    * Action buttons (Als verfügbar markieren, Als reserviert markieren, Als verkauft markieren)
+    * Category names automatically translated in item cards using getCategoryLabel utility
+    * Community page timestamps and interaction text fully localized
+  - Maintained user-generated content (item titles, descriptions) in original language for authenticity
+  - Added comprehensive translation keys for all semi-dynamic interface elements
+  - Created complete German/English localization covering all UI elements while preserving authentic marketplace content
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

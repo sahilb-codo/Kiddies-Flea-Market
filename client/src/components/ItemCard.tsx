@@ -67,10 +67,10 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
     const itemDate = new Date(date);
     const diffInHours = Math.floor((now.getTime() - itemDate.getTime()) / (1000 * 60 * 60));
     
-    if (diffInHours < 1) return "Just now";
-    if (diffInHours < 24) return `${diffInHours}h ago`;
+    if (diffInHours < 1) return t('common.just_now');
+    if (diffInHours < 24) return t('common.hours_ago', { hours: diffInHours });
     const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays}d ago`;
+    return t('common.days_ago', { days: diffInDays });
   };
 
   const displayPrice = item.isFree ? "FREE" : `CHF ${item.price}`;
