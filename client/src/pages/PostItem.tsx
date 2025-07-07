@@ -34,7 +34,25 @@ const createPostItemSchema = (t: any) => z.object({
   isFree: z.boolean().default(false),
   size: z.string().optional(),
   ageRange: z.string().optional(),
-  location: z.string().default("Thalwil"),
+  location: z.string().min(1, t('validation.location_required')),
+}).refine((data) => {
+  // Price is required unless it's free
+  if (!data.isFree && (!data.price || data.price.trim() === '')) {
+    return false;
+  }
+  return true;
+}, {
+  message: t('validation.price_required'),
+  path: ['price']
+}).refine((data) => {
+  // Size is required for clothes and shoes
+  if ((data.category === 'clothes' || data.category === 'shoes') && (!data.size || data.size.trim() === '')) {
+    return false;
+  }
+  return true;
+}, {
+  message: t('validation.size_required'),
+  path: ['size']
 });
 
 type PostItemForm = z.infer<ReturnType<typeof createPostItemSchema>>;
@@ -93,23 +111,40 @@ export default function PostItem() {
     },
     onSuccess: () => {
       toast({
-        title: "Item posted successfully!",
-        description: "Your item is now live and visible to other users.",
+        title: t('post.success_title'),
+        description: t('post.success_description'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       setLocation("/");
     },
     onError: (error) => {
       toast({
-        title: "Failed to post item",
-        description: error.message,
+        title: t('errors.failed_to_post'),
+        description: t('errors.failed_to_create'),
         variant: "destructive",
       });
     },
   });
 
   const onSubmit = (data: PostItemForm) => {
-    postItemMutation.mutate({ ...data, images, isFree });
+    // Validate images
+    if (images.length === 0) {
+      toast({
+        title: t('errors.failed_to_post'),
+        description: t('validation.image_required'),
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Clean up price for database
+    const cleanedData = {
+      ...data,
+      price: data.isFree ? null : (data.price && data.price.trim() !== '' ? data.price : null),
+      isFree
+    };
+    
+    postItemMutation.mutate({ ...cleanedData, images });
   };
 
   return (

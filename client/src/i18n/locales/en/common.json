@@ -141,7 +141,9 @@
     "age_range_placeholder": "e.g., 2-5 years",
     "price": "Price",
     "free_item": "Free Item",
-    "post_button": "Post"
+    "post_button": "Post",
+    "success_title": "Item posted successfully!",
+    "success_description": "Your item is now live and visible to other users."
   },
   "listings": {
     "title": "My Listings",
@@ -194,6 +196,16 @@
     "title_required": "Title is required",
     "title_too_long": "Title too long",
     "description_too_long": "Description too long",
-    "category_required": "Category is required"
+    "category_required": "Category is required",
+    "image_required": "At least one image is required",
+    "size_required": "Size is required",
+    "price_required": "Price is required",
+    "location_required": "Location is required"
+  },
+  "errors": {
+    "failed_to_post": "Failed to post item",
+    "failed_to_create": "Failed to create item",
+    "failed_to_update": "Failed to update item",
+    "something_went_wrong": "Something went wrong"
   }
 }

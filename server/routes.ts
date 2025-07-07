@@ -145,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         sellerId: userId,
         images: imageUrls,
-        price: req.body.isFree === 'true' ? null : req.body.price,
+        price: req.body.isFree === 'true' ? null : (req.body.price && req.body.price.trim() !== '' ? req.body.price : null),
         isFree: req.body.isFree === 'true'
       };
 
@@ -224,7 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updateData = {
           ...req.body,
           images: imageUrls,
-          price: req.body.isFree === 'true' ? null : req.body.price,
+          price: req.body.isFree === 'true' ? null : (req.body.price && req.body.price.trim() !== '' ? req.body.price : null),
           isFree: req.body.isFree === 'true'
         };
       }
