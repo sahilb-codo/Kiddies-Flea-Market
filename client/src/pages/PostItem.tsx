@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/ImageUpload";
 import { X } from "lucide-react";
-import { useTranslatedCategories } from "@/utils/categories";
 
 // Size options for clothes and shoes
 const clothesSizes = [
@@ -26,15 +24,15 @@ const shoesSizes = [
   "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
 ];
 
-const createPostItemSchema = (t: any) => z.object({
-  title: z.string().min(1, t('validation.title_required')).max(100, t('validation.title_too_long')),
-  description: z.string().max(500, t('validation.description_too_long')).optional(),
-  category: z.string().min(1, t('validation.category_required')),
+const createPostItemSchema = z.object({
+  title: z.string().min(1, "Title is required").max(100, "Title is too long"),
+  description: z.string().max(500, "Description is too long").optional(),
+  category: z.string().min(1, "Category is required"),
   price: z.string().optional(),
   isFree: z.boolean().default(false),
   size: z.string().optional(),
   ageRange: z.string().optional(),
-  location: z.string().min(1, t('validation.location_required')),
+  location: z.string().min(1, "Location is required"),
 }).refine((data) => {
   // Price is required unless it's free
   if (!data.isFree && (!data.price || data.price.trim() === '')) {
@@ -42,7 +40,7 @@ const createPostItemSchema = (t: any) => z.object({
   }
   return true;
 }, {
-  message: t('validation.price_required'),
+  message: "Price is required",
   path: ['price']
 }).refine((data) => {
   // Size is required for clothes and shoes
@@ -51,27 +49,35 @@ const createPostItemSchema = (t: any) => z.object({
   }
   return true;
 }, {
-  message: t('validation.size_required'),
+  message: "Size is required for clothes and shoes",
   path: ['size']
 });
 
-type PostItemForm = z.infer<ReturnType<typeof createPostItemSchema>>;
+type PostItemForm = z.infer<typeof createPostItemSchema>;
+
+const categories = [
+  { value: "clothes", label: "Clothes" },
+  { value: "shoes", label: "Shoes" },
+  { value: "toys-games", label: "Toys & Games" },
+  { value: "baby-gear", label: "Baby Gear" },
+  { value: "furniture", label: "Furniture" },
+  { value: "books-learning", label: "Books & Learning" },
+  { value: "outdoor-sports", label: "Outdoor & Sports" },
+  { value: "party-seasonal", label: "Party & Seasonal" },
+  { value: "feeding-nursing", label: "Feeding & Nursing" },
+];
 
 export default function PostItem() {
   const [, setLocation] = useLocation();
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
-  const { t } = useTranslation();
-  const translatedCategories = useTranslatedCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [imageError, setImageError] = useState<string>("");
-
-  const postItemSchema = createPostItemSchema(t);
   
   const form = useForm<PostItemForm>({
-    resolver: zodResolver(postItemSchema),
+    resolver: zodResolver(createPostItemSchema),
     defaultValues: {
       title: "",
       description: "",
@@ -120,8 +126,8 @@ export default function PostItem() {
     },
     onError: (error) => {
       toast({
-        title: t('errors.failed_to_post'),
-        description: t('errors.failed_to_create'),
+        title: 'Failed to post item',
+        description: 'Please try again.',
         variant: "destructive",
       });
     },
@@ -142,7 +148,7 @@ export default function PostItem() {
     if (!data.isFree && (!data.price || data.price.trim() === '')) {
       form.setError("price", { 
         type: "manual", 
-        message: t('validation.price_required') 
+        message: 'Price is required' 
       });
       hasErrors = true;
     }
@@ -151,7 +157,7 @@ export default function PostItem() {
     if ((data.category === 'clothes' || data.category === 'shoes') && (!data.size || data.size.trim() === '')) {
       form.setError("size", { 
         type: "manual", 
-        message: t('validation.size_required') 
+        message: 'Size is required' 
       });
       hasErrors = true;
     }
@@ -189,7 +195,7 @@ export default function PostItem() {
             onClick={() => {
               // Check images and set error if needed
               if (images.length === 0) {
-                setImageError(t('validation.image_required'));
+                setImageError('At least one image is required');
               }
               // Always run form validation to show other errors
               form.handleSubmit(onSubmit)();
@@ -270,7 +276,7 @@ export default function PostItem() {
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
-                {translatedCategories.map((category) => (
+                {categories.map((category) => (
                   <SelectItem key={category.value} value={category.value}>
                     {category.label}
                   </SelectItem>
@@ -395,7 +401,7 @@ export default function PostItem() {
           onClick={() => {
             // Check images and set error if needed
             if (images.length === 0) {
-              setImageError(t('validation.image_required'));
+              setImageError('At least one image is required');
             }
             // Always run form validation to show other errors
             form.handleSubmit(onSubmit)();
