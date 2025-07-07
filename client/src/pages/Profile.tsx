@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare } from "lucide-react";
+import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCircle } from "lucide-react";
 import type { Item } from "@shared/schema";
 import RatingDisplay from "@/components/RatingDisplay";
 
@@ -143,8 +143,20 @@ export default function Profile() {
           ))}
         </div>
 
+        {/* Support & Help */}
+        <div className="mt-6">
+          <Button
+            variant="outline"
+            className="w-full flex items-center justify-center space-x-2 py-3 rounded-xl hover:bg-light-gray/50"
+            onClick={() => setLocation("/support")}
+          >
+            <HelpCircle className="w-5 h-5" />
+            <span>{t('support.title')}</span>
+          </Button>
+        </div>
+
         {/* Logout Button */}
-        <div className="mt-8">
+        <div className="mt-4">
           <Button
             variant="outline"
             className="w-full border-2 border-accent-coral text-accent-coral hover:bg-accent-coral hover:text-white py-3 rounded-xl"
