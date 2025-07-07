@@ -189,6 +189,18 @@ Changelog:
   - Updated location selector to remove Richterswil, Stallikon, and Uitikon per user request
   - Verified all core marketplace functionality: browsing, item details, messaging, saving items, profile management, search
 
+- July 07, 2025. Complete form validation system with German localization:
+  - Implemented comprehensive field validation for PostItem form with red error messages under each field
+  - Added required field indicators (*) for all mandatory fields: Image, Title, Category, Size (clothes/shoes), Price (unless free), Location
+  - Created dynamic validation with conditional requirements (size required only for clothes/shoes, price required unless free)
+  - Fixed server-side database errors by properly handling empty price strings (converted to null)
+  - Implemented dual validation approach: both header and form submit buttons validate images before other fields
+  - All validation error messages display in German when language is set to German
+  - Error messages clear automatically when user corrects the field
+  - Validation covers: image requirement, title/category/location mandatory fields, conditional size/price requirements
+  - Form prevents submission until all required fields are completed with appropriate error feedback
+  - Completed German localization implementation with comprehensive form validation system ready for Swiss market
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
