@@ -9,7 +9,10 @@
   "home": {
     "showing_items_in": "Showing items in",
     "change": "Change",
-    "all_items": "All Items"
+    "all_items": "All Items",
+    "all_sizes": "All Sizes",
+    "n_sizes": "{{count}} sizes",
+    "select_multiple_sizes": "Select multiple sizes:"
   },
   "categories": {
     "clothes": "Clothes",
@@ -136,5 +139,42 @@
     "price": "Price",
     "free_item": "Free Item",
     "post_button": "Post"
+  },
+  "listings": {
+    "title": "My Listings",
+    "available": "Available",
+    "reserved": "Reserved", 
+    "sold": "Sold"
+  },
+  "saved_items": {
+    "title": "Saved Items",
+    "saved_item": "saved item",
+    "saved_items": "saved items"
+  },
+  "purchase_history": {
+    "title": "Purchase History",
+    "purchase": "purchase",
+    "purchases": "purchases"
+  },
+  "reviews": {
+    "title": "Leave Reviews",
+    "leave_reviews": "Leave Reviews",
+    "no_purchases": "No purchases available for review",
+    "reviews_after_purchase": "Reviews can be left after purchasing items",
+    "help_other_parents": "Help other parents by reviewing your recent purchases",
+    "review": "Review",
+    "purchased_from": "Purchased from {{name}}"
+  },
+  "settings": {
+    "title": "Profile Settings",
+    "last_name": "Last Name",
+    "phone_optional": "Phone Number (Optional)",
+    "location": "Location",
+    "language": "Language",
+    "email": "Email"
+  },
+  "sizes": {
+    "all_sizes": "All Sizes",
+    "size": "Size"
   }
 }

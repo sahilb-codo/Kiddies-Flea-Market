@@ -9,7 +9,10 @@
   "home": {
     "showing_items_in": "Artikel anzeigen in",
     "change": "Ändern",
-    "all_items": "Alle Artikel"
+    "all_items": "Alle Artikel",
+    "all_sizes": "Alle Größen",
+    "n_sizes": "{{count}} Größen",
+    "select_multiple_sizes": "Mehrere Größen auswählen:"
   },
   "categories": {
     "clothes": "Kleidung",
@@ -136,5 +139,42 @@
     "price": "Preis",
     "free_item": "Kostenloser Artikel",
     "post_button": "Einstellen"
+  },
+  "listings": {
+    "title": "Meine Anzeigen",
+    "available": "Verfügbar",
+    "reserved": "Reserviert", 
+    "sold": "Verkauft"
+  },
+  "saved_items": {
+    "title": "Gespeicherte Artikel",
+    "saved_item": "gespeicherter Artikel",
+    "saved_items": "gespeicherte Artikel"
+  },
+  "purchase_history": {
+    "title": "Kaufhistorie",
+    "purchase": "Kauf",
+    "purchases": "Käufe"
+  },
+  "reviews": {
+    "title": "Bewertungen abgeben",
+    "leave_reviews": "Bewertungen abgeben",
+    "no_purchases": "Keine Käufe zum Bewerten verfügbar",
+    "reviews_after_purchase": "Bewertungen können nach dem Kauf abgegeben werden",
+    "help_other_parents": "Helfen Sie anderen Eltern, indem Sie Ihre letzten Käufe bewerten",
+    "review": "Bewerten",
+    "purchased_from": "Gekauft von {{name}}"
+  },
+  "settings": {
+    "title": "Profileinstellungen",
+    "last_name": "Nachname",
+    "phone_optional": "Telefonnummer (Optional)",
+    "location": "Ort",
+    "language": "Sprache",
+    "email": "E-Mail"
+  },
+  "sizes": {
+    "all_sizes": "Alle Größen",
+    "size": "Größe"
   }
 }

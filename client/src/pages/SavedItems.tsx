@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Heart, X } from "lucide-react";
@@ -9,6 +10,7 @@ export default function SavedItems() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const { data: savedItems = [], isLoading } = useQuery<Item[]>({
     queryKey: ["/api/saved-items"],
@@ -52,7 +54,7 @@ export default function SavedItems() {
             >
               <ArrowLeft className="w-5 h-5 text-text-dark" />
             </Button>
-            <h1 className="text-lg font-semibold text-text-dark">Saved Items</h1>
+            <h1 className="text-lg font-semibold text-text-dark">{t('saved_items.title')}</h1>
             <div className="w-10" />
           </div>
         </header>
@@ -84,7 +86,7 @@ export default function SavedItems() {
           >
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Saved Items</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('saved_items.title')}</h1>
           <div className="w-10" />
         </div>
       </header>
@@ -108,7 +110,7 @@ export default function SavedItems() {
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-text-dark">
-                {savedItems.length} saved item{savedItems.length !== 1 ? 's' : ''}
+                {savedItems.length} {savedItems.length === 1 ? t('saved_items.saved_item') : t('saved_items.saved_items')}
               </h2>
             </div>
             <div className="grid grid-cols-2 gap-3">
