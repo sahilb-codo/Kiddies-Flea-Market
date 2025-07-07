@@ -111,6 +111,11 @@
     "clear_search": "Clear search",
     "searching": "Searching for '{{query}}'"
   },
+  "common": {
+    "just_now": "Just now",
+    "hours_ago": "{{hours}}h ago",
+    "days_ago": "{{days}}d ago"
+  },
   "languages": {
     "english": "English",
     "german": "Deutsch",
@@ -161,7 +166,10 @@
     "title": "My Listings",
     "available": "Available",
     "reserved": "Reserved", 
-    "sold": "Sold"
+    "sold": "Sold",
+    "mark_as_available": "Mark as Available",
+    "mark_as_reserved": "Mark as Reserved",
+    "mark_as_sold": "Mark as Sold"
   },
   "saved_items": {
     "title": "Saved Items",

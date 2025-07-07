@@ -247,7 +247,7 @@ export default function MyListings() {
                                   })
                                 }
                               >
-                                Mark as Reserved
+                                {t('listings.mark_as_reserved')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() =>
@@ -257,7 +257,7 @@ export default function MyListings() {
                                   })
                                 }
                               >
-                                Mark as Sold
+                                {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
                             </>
                           )}
@@ -271,7 +271,7 @@ export default function MyListings() {
                                   })
                                 }
                               >
-                                Mark as Sold
+                                {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() =>
@@ -281,7 +281,7 @@ export default function MyListings() {
                                   })
                                 }
                               >
-                                Mark as Available
+                                {t('listings.mark_as_available')}
                               </DropdownMenuItem>
                             </>
                           )}

@@ -111,6 +111,11 @@
     "clear_search": "Suche löschen",
     "searching": "Suche nach '{{query}}'"
   },
+  "common": {
+    "just_now": "Gerade eben",
+    "hours_ago": "vor {{hours}}h",
+    "days_ago": "vor {{days}}T"
+  },
   "languages": {
     "english": "English",
     "german": "Deutsch",
@@ -161,7 +166,10 @@
     "title": "Meine Anzeigen",
     "available": "Verfügbar",
     "reserved": "Reserviert", 
-    "sold": "Verkauft"
+    "sold": "Verkauft",
+    "mark_as_available": "Als verfügbar markieren",
+    "mark_as_reserved": "Als reserviert markieren",
+    "mark_as_sold": "Als verkauft markieren"
   },
   "saved_items": {
     "title": "Gespeicherte Artikel",
