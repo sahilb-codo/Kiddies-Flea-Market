@@ -141,7 +141,9 @@
     "age_range_placeholder": "z.B. 2-5 Jahre",
     "price": "Preis",
     "free_item": "Kostenloser Artikel",
-    "post_button": "Einstellen"
+    "post_button": "Einstellen",
+    "success_title": "Artikel erfolgreich eingestellt!",
+    "success_description": "Ihr Artikel ist jetzt live und für andere Benutzer sichtbar."
   },
   "listings": {
     "title": "Meine Anzeigen",
@@ -194,6 +196,16 @@
     "title_required": "Titel ist erforderlich",
     "title_too_long": "Titel zu lang",
     "description_too_long": "Beschreibung zu lang",
-    "category_required": "Kategorie ist erforderlich"
+    "category_required": "Kategorie ist erforderlich",
+    "image_required": "Mindestens ein Bild ist erforderlich",
+    "size_required": "Größe ist erforderlich",
+    "price_required": "Preis ist erforderlich",
+    "location_required": "Standort ist erforderlich"
+  },
+  "errors": {
+    "failed_to_post": "Artikel konnte nicht eingestellt werden",
+    "failed_to_create": "Artikel konnte nicht erstellt werden",
+    "failed_to_update": "Artikel konnte nicht aktualisiert werden",
+    "something_went_wrong": "Etwas ist schief gelaufen"
   }
 }
