@@ -190,7 +190,14 @@ export default function PostItem() {
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
-            onClick={form.handleSubmit(onSubmit)}
+            onClick={() => {
+              // Check images first before form validation
+              if (images.length === 0) {
+                setImageError(t('validation.image_required'));
+                return;
+              }
+              form.handleSubmit(onSubmit)();
+            }}
             disabled={postItemMutation.isPending}
           >
             {postItemMutation.isPending ? t('common.loading') : t('post.post_button')}
@@ -386,11 +393,19 @@ export default function PostItem() {
 
         {/* Submit Button */}
         <Button
-          type="submit"
+          type="button"
           className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg mt-8"
           disabled={postItemMutation.isPending}
+          onClick={() => {
+            // Check images first before form validation
+            if (images.length === 0) {
+              setImageError(t('validation.image_required'));
+              return;
+            }
+            form.handleSubmit(onSubmit)();
+          }}
         >
-          {postItemMutation.isPending ? "Posting Item..." : t('post.post_button')}
+          {postItemMutation.isPending ? t('common.loading') : t('post.post_button')}
         </Button>
       </form>
     </div>
