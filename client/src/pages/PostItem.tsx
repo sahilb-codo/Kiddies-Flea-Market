@@ -135,7 +135,9 @@ export default function PostItem() {
     let hasErrors = false;
     
     // Validate images
+    console.log("Validating images:", images.length);
     if (images.length === 0) {
+      console.log("Setting image error");
       setImageError(t('validation.image_required'));
       hasErrors = true;
     }
@@ -199,7 +201,9 @@ export default function PostItem() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="px-4 py-6 space-y-6">
         {/* Photo Upload */}
         <div>
-          <Label className="text-sm font-medium text-text-dark mb-3 block">{t('post.upload_photos')}</Label>
+          <Label className="text-sm font-medium text-text-dark mb-3 block">
+            {t('post.upload_photos')} <span className="text-red-500">*</span>
+          </Label>
           <ImageUpload
             images={images}
             onImagesChange={(newImages) => {
@@ -218,7 +222,7 @@ export default function PostItem() {
         {/* Title */}
         <div>
           <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.item_title')}
+            {t('post.item_title')} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="title"
@@ -250,7 +254,9 @@ export default function PostItem() {
         {/* Category and Size */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label className="text-sm font-medium text-text-dark mb-2 block">{t('post.category')}</Label>
+            <Label className="text-sm font-medium text-text-dark mb-2 block">
+              {t('post.category')} <span className="text-red-500">*</span>
+            </Label>
             <Select onValueChange={(value) => {
               setSelectedCategory(value);
               form.setValue("category", value);
@@ -275,7 +281,7 @@ export default function PostItem() {
 
           <div>
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
-              {t('post.size')}
+              {t('post.size')} {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
             </Label>
             {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
               <Select onValueChange={(value) => {
@@ -311,7 +317,9 @@ export default function PostItem() {
 
         {/* Price */}
         <div>
-          <Label className="text-sm font-medium text-text-dark mb-2 block">{t('post.price')}</Label>
+          <Label className="text-sm font-medium text-text-dark mb-2 block">
+            {t('post.price')} {!isFree && <span className="text-red-500">*</span>}
+          </Label>
           <div className="flex space-x-3">
             <Input
               placeholder="CHF"
@@ -350,7 +358,7 @@ export default function PostItem() {
         {/* Location */}
         <div>
           <Label htmlFor="location" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.location')}
+            {t('post.location')} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="location"
