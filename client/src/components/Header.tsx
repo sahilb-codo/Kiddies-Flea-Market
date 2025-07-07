@@ -77,14 +77,14 @@ export default function Header({ onSearch }: HeaderProps) {
                 />
                 <div className="flex gap-2">
                   <Button type="submit" className="flex-1 bg-primary-teal hover:bg-primary-teal/90">
-                    {t('common.search')}
+                    Search
                   </Button>
                   <Button 
                     type="button" 
                     variant="outline" 
                     onClick={() => setIsSearchOpen(false)}
                   >
-                    {t('common.cancel')}
+                    Cancel
                   </Button>
                 </div>
               </form>

@@ -68,7 +68,7 @@ export default function Community() {
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-text-dark">{t('nav.community')}</h1>
+          <h1 className="text-lg font-semibold text-text-dark">Community</h1>
           <Button
             variant="ghost"
             size="sm"
@@ -110,7 +110,7 @@ export default function Community() {
                   setNewPostContent("");
                 }}
               >
-                {t('common.cancel')}
+                Cancel
               </Button>
               <Button
                 className="bg-primary-teal hover:bg-primary-teal/90 text-white"
