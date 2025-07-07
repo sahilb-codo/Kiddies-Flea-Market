@@ -112,8 +112,8 @@ export default function PostItem() {
     },
     onSuccess: () => {
       toast({
-        title: t('post.success_title'),
-        description: t('post.success_description'),
+        title: 'Item Posted!',
+        description: 'Your item has been posted successfully.',
       });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       setLocation("/");
@@ -182,7 +182,7 @@ export default function PostItem() {
           >
             Cancel
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">{t('nav.post')}</h1>
+          <h1 className="text-lg font-semibold text-text-dark">Post Item</h1>
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
@@ -205,7 +205,7 @@ export default function PostItem() {
         {/* Photo Upload */}
         <div>
           <Label className="text-sm font-medium text-text-dark mb-3 block">
-            {t('post.upload_photos')} <span className="text-red-500">*</span>
+            Upload Photos <span className="text-red-500">*</span>
           </Label>
           <ImageUpload
             images={images}
@@ -225,11 +225,11 @@ export default function PostItem() {
         {/* Title */}
         <div>
           <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.item_title')} <span className="text-red-500">*</span>
+            Item Title <span className="text-red-500">*</span>
           </Label>
           <Input
             id="title"
-            placeholder={t('post.what_selling')}
+            placeholder="What are you selling?"
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50"
             {...form.register("title")}
           />
@@ -241,11 +241,11 @@ export default function PostItem() {
         {/* Description */}
         <div>
           <Label htmlFor="description" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.description')}
+            Description
           </Label>
           <Textarea
             id="description"
-            placeholder={t('post.description_placeholder')}
+            placeholder="Describe your item..."
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50 h-24"
             {...form.register("description")}
           />
@@ -258,7 +258,7 @@ export default function PostItem() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label className="text-sm font-medium text-text-dark mb-2 block">
-              {t('post.category')} <span className="text-red-500">*</span>
+              Category <span className="text-red-500">*</span>
             </Label>
             <Select onValueChange={(value) => {
               setSelectedCategory(value);
@@ -267,7 +267,7 @@ export default function PostItem() {
               form.setValue("size", "");
             }}>
               <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                <SelectValue placeholder={t('post.select_category')} />
+                <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
                 {translatedCategories.map((category) => (
@@ -284,7 +284,7 @@ export default function PostItem() {
 
           <div>
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
-              {t('post.size')} {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
+              Size {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
             </Label>
             {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
               <Select onValueChange={(value) => {
@@ -292,7 +292,7 @@ export default function PostItem() {
                 form.clearErrors("size");
               }}>
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                  <SelectValue placeholder={t('post.select_size')} />
+                  <SelectValue placeholder="Select size" />
                 </SelectTrigger>
                 <SelectContent>
                   {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (
@@ -305,7 +305,7 @@ export default function PostItem() {
             ) : (
               <Input
                 id="size"
-                placeholder={t('post.size_placeholder')}
+                placeholder="e.g., 92, 3T"
                 className="w-full p-4 bg-white border border-light-gray rounded-xl"
                 {...form.register("size", {
                   onChange: () => form.clearErrors("size")
@@ -321,7 +321,7 @@ export default function PostItem() {
         {/* Price */}
         <div>
           <Label className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.price')} {!isFree && <span className="text-red-500">*</span>}
+            Price {!isFree && <span className="text-red-500">*</span>}
           </Label>
           <div className="flex space-x-3">
             <Input
@@ -361,7 +361,7 @@ export default function PostItem() {
         {/* Location */}
         <div>
           <Label htmlFor="location" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.location')} <span className="text-red-500">*</span>
+            Location <span className="text-red-500">*</span>
           </Label>
           <Input
             id="location"
@@ -377,11 +377,11 @@ export default function PostItem() {
         {/* Age Range */}
         <div>
           <Label htmlFor="ageRange" className="text-sm font-medium text-text-dark mb-2 block">
-            {t('post.age_range')}
+            Age Range (optional)
           </Label>
           <Input
             id="ageRange"
-            placeholder={t('post.age_range_placeholder')}
+            placeholder="e.g., 2-5 years"
             className="w-full p-4 bg-white border border-light-gray rounded-xl"
             {...form.register("ageRange")}
           />
