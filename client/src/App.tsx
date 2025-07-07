@@ -19,6 +19,7 @@ import ProfileSettings from "@/pages/ProfileSettings";
 import SavedItems from "@/pages/SavedItems";
 import PurchaseHistory from "@/pages/PurchaseHistory";
 import Reviews from "@/pages/Reviews";
+import Support from "@/pages/Support";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/saved-items" component={SavedItems} />
           <Route path="/purchase-history" component={PurchaseHistory} />
           <Route path="/reviews" component={Reviews} />
+          <Route path="/support" component={Support} />
         </>
       )}
       <Route component={NotFound} />

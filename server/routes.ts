@@ -577,6 +577,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Support request endpoint
+  app.post("/api/support", isAuthenticated, async (req: any, res) => {
+    try {
+      const { subject, category, message, userEmail, userId } = req.body;
+      
+      // Log support request for now - in production you'd integrate with your support system
+      console.log("Support request received:", {
+        userId,
+        userEmail,
+        subject,
+        category,
+        message,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Future integrations: Intercom, Zendesk, email service, Slack webhook, etc.
+      
+      res.json({ success: true, message: "Support request submitted successfully" });
+    } catch (error) {
+      console.error("Failed to submit support request:", error);
+      res.status(500).json({ message: "Failed to submit support request" });
+    }
+  });
+
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
 
