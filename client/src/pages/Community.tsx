@@ -40,8 +40,8 @@ export default function Community() {
       setShowNewPostForm(false);
       queryClient.invalidateQueries({ queryKey: ["/api/community"] });
       toast({
-        title: "Post created",
-        description: "Your post has been shared with the community",
+        title: t('community.post_created'),
+        description: t('community.post_shared'),
       });
     },
   });
@@ -51,10 +51,10 @@ export default function Community() {
     const postDate = new Date(date);
     const diffInHours = Math.floor((now.getTime() - postDate.getTime()) / (1000 * 60 * 60));
     
-    if (diffInHours < 1) return "Just now";
-    if (diffInHours < 24) return `${diffInHours}h ago`;
+    if (diffInHours < 1) return t('community.just_now');
+    if (diffInHours < 24) return t('community.hours_ago', { hours: diffInHours });
     const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays}d ago`;
+    return t('community.days_ago', { days: diffInDays });
   };
 
   const handleSubmitPost = () => {
@@ -97,7 +97,7 @@ export default function Community() {
               </div>
             </div>
             <Textarea
-              placeholder="Share something with the Thalwil community..."
+              placeholder={t('community.share_placeholder')}
               value={newPostContent}
               onChange={(e) => setNewPostContent(e.target.value)}
               className="w-full p-3 border border-light-gray rounded-xl mb-3 min-h-[80px]"
@@ -110,7 +110,7 @@ export default function Community() {
                   setNewPostContent("");
                 }}
               >
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button
                 className="bg-primary-teal hover:bg-primary-teal/90 text-white"
@@ -118,7 +118,7 @@ export default function Community() {
                 disabled={!newPostContent.trim() || createPostMutation.isPending}
               >
                 <Send className="w-4 h-4 mr-2" />
-                {createPostMutation.isPending ? "Posting..." : "Post"}
+                {createPostMutation.isPending ? t('community.posting') : t('community.post_button')}
               </Button>
             </div>
           </div>
@@ -148,15 +148,15 @@ export default function Community() {
             <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
               <Megaphone className="w-8 h-8 text-text-secondary" />
             </div>
-            <h3 className="text-lg font-semibold text-text-dark mb-2">No community posts yet</h3>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">{t('community.no_posts')}</h3>
             <p className="text-text-secondary mb-6">
-              Be the first to share something with the Thalwil community!
+              {t('community.be_first')}
             </p>
             <Button
               className="bg-primary-teal hover:bg-primary-teal/90 text-white"
               onClick={() => setShowNewPostForm(true)}
             >
-              Create First Post
+              {t('community.create_post')}
             </Button>
           </div>
         ) : (
@@ -184,12 +184,12 @@ export default function Community() {
                   <div>
                     <h3 className="font-medium text-text-dark">
                       {post.type === "announcement" 
-                        ? "Community Announcement" 
-                        : `${post.author?.firstName || 'Community'} ${post.author?.lastName || 'Member'}`.trim()
+                        ? t('community.announcement') 
+                        : `${post.author?.firstName || t('community.community')} ${post.author?.lastName || t('community.member')}`.trim()
                       }
                     </h3>
                     <span className="text-xs text-text-secondary">
-                      {post.type === "announcement" ? "Posted by Admin • " : ""}
+                      {post.type === "announcement" ? t('community.posted_by_admin') : ""}
                       {formatTime(post.createdAt!)}
                     </span>
                   </div>
@@ -204,11 +204,11 @@ export default function Community() {
                 <div className="flex items-center space-x-4">
                   <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto">
                     <ThumbsUp className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{post.likesCount || 0} likes</span>
+                    <span className="text-sm">{post.likesCount || 0} {t('community.likes')}</span>
                   </Button>
                   <Button variant="ghost" size="sm" className="text-text-secondary p-0 h-auto">
                     <MessageCircle className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{post.commentsCount || 0} comments</span>
+                    <span className="text-sm">{post.commentsCount || 0} {t('community.comments')}</span>
                   </Button>
                 </div>
               </div>

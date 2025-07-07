@@ -122,7 +122,19 @@
     "be_first": "Sei der erste, der etwas mit der Community teilt!",
     "create_post": "Beitrag erstellen",
     "share_placeholder": "Teile etwas mit der Community...",
-    "post_button": "Posten"
+    "post_button": "Posten",
+    "post_created": "Beitrag erstellt",
+    "post_shared": "Ihr Beitrag wurde mit der Community geteilt",
+    "just_now": "Gerade eben",
+    "hours_ago": "vor {{hours}}h",
+    "days_ago": "vor {{days}}T",
+    "posting": "Wird gepostet...",
+    "announcement": "Community-Ankündigung",
+    "community": "Community",
+    "member": "Mitglied",
+    "posted_by_admin": "Von Admin gepostet • ",
+    "likes": "Gefällt mir",
+    "comments": "Kommentare"
   },
   "post": {
     "title": "Artikel einstellen",
