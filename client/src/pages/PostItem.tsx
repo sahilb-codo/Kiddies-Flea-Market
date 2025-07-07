@@ -295,7 +295,7 @@ export default function PostItem() {
           className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg mt-8"
           disabled={postItemMutation.isPending}
         >
-          {postItemMutation.isPending ? "Posting Item..." : "Post Item"}
+          {postItemMutation.isPending ? "Posting Item..." : t('post.post_button')}
         </Button>
       </form>
     </div>

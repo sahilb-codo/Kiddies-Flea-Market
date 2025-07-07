@@ -271,10 +271,10 @@ export default function Home() {
                 <Button variant="outline" size="sm" className="h-8 bg-white/80 border-white/50 text-text-dark hover:bg-white">
                   <span className="mr-2">
                     {selectedSizes.length === 0 
-                      ? "All Sizes" 
+                      ? t('home.all_sizes') 
                       : selectedSizes.length === 1 
                         ? selectedSizes[0]
-                        : `${selectedSizes.length} sizes`
+                        : t('home.n_sizes', { count: selectedSizes.length })
                     }
                   </span>
                   <ChevronDown className="w-3 h-3" />
@@ -282,7 +282,7 @@ export default function Home() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-48 max-h-60 overflow-y-auto">
                 <div className="px-2 py-1.5 text-xs font-medium text-text-secondary">
-                  Select multiple sizes:
+                  {t('home.select_multiple_sizes')}
                 </div>
                 <DropdownMenuSeparator />
                 {currentSizes.map((size) => (

@@ -1,11 +1,13 @@
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, History, Package } from "lucide-react";
 import type { Item } from "@shared/schema";
 
 export default function PurchaseHistory() {
   const [, setLocation] = useLocation();
+  const { t } = useTranslation();
 
   const { data: purchaseHistory = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/purchase-history"],
@@ -24,7 +26,7 @@ export default function PurchaseHistory() {
             >
               <ArrowLeft className="w-5 h-5 text-text-dark" />
             </Button>
-            <h1 className="text-lg font-semibold text-text-dark">Purchase History</h1>
+            <h1 className="text-lg font-semibold text-text-dark">{t('purchase_history.title')}</h1>
             <div className="w-10" />
           </div>
         </header>
@@ -61,7 +63,7 @@ export default function PurchaseHistory() {
           >
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Purchase History</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('purchase_history.title')}</h1>
           <div className="w-10" />
         </div>
       </header>
@@ -85,7 +87,7 @@ export default function PurchaseHistory() {
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-text-dark">
-                {purchaseHistory.length} purchase{purchaseHistory.length !== 1 ? 's' : ''}
+                {purchaseHistory.length} {purchaseHistory.length === 1 ? t('purchase_history.purchase') : t('purchase_history.purchases')}
               </h2>
             </div>
             <div className="space-y-4">

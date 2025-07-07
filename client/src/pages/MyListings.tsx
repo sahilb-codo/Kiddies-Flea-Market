@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Edit, Trash2, Eye, MoreVertical, MapPin, Star } from "lucide-react";
@@ -18,6 +19,7 @@ export default function MyListings() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const { data: myItems = [], isLoading } = useQuery<Item[]>({
     queryKey: ["/api/my-items"],
@@ -91,11 +93,11 @@ export default function MyListings() {
   const getStatusText = (status: string | null) => {
     switch (status) {
       case "available":
-        return "Available";
+        return t('listings.available');
       case "reserved":
-        return "Reserved";
+        return t('listings.reserved');
       case "sold":
-        return "Sold";
+        return t('listings.sold');
       default:
         return "Active";
     }
@@ -122,7 +124,7 @@ export default function MyListings() {
           >
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">My Listings</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('listings.title')}</h1>
           <Button
             variant="ghost"
             size="sm"
@@ -142,19 +144,19 @@ export default function MyListings() {
               <div className="text-2xl font-bold text-text-dark">
                 {myItems.filter(item => item.status === "available").length}
               </div>
-              <div className="text-sm text-text-secondary">Available</div>
+              <div className="text-sm text-text-secondary">{t('listings.available')}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-text-dark">
                 {myItems.filter(item => item.status === "reserved").length}
               </div>
-              <div className="text-sm text-text-secondary">Reserved</div>
+              <div className="text-sm text-text-secondary">{t('listings.reserved')}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-text-dark">
                 {myItems.filter(item => item.status === "sold").length}
               </div>
-              <div className="text-sm text-text-secondary">Sold</div>
+              <div className="text-sm text-text-secondary">{t('listings.sold')}</div>
             </div>
           </div>
         </div>
