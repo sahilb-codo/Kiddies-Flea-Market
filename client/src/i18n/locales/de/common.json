@@ -12,7 +12,10 @@
     "all_items": "Alle Artikel",
     "all_sizes": "Alle Größen",
     "n_sizes": "{{count}} Größen",
-    "select_multiple_sizes": "Mehrere Größen auswählen:"
+    "select_multiple_sizes": "Mehrere Größen auswählen:",
+    "no_items": "Keine Artikel gefunden",
+    "be_first_to_post": "Seien Sie der Erste, der einen Artikel in dieser Kategorie einstellt!",
+    "post_first_item": "Ersten Artikel einstellen"
   },
   "categories": {
     "clothes": "Kleidung",
@@ -186,5 +189,11 @@
   "sizes": {
     "all_sizes": "Alle Größen",
     "size": "Größe"
+  },
+  "validation": {
+    "title_required": "Titel ist erforderlich",
+    "title_too_long": "Titel zu lang",
+    "description_too_long": "Beschreibung zu lang",
+    "category_required": "Kategorie ist erforderlich"
   }
 }
