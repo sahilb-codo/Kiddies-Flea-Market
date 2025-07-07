@@ -350,7 +350,7 @@ export default function PostItem() {
                 form.clearErrors("price");
               }}
             >
-              {t('common.free')}
+              {t('common.free') || 'Free'}
             </Button>
           </div>
           {form.formState.errors.price && (
