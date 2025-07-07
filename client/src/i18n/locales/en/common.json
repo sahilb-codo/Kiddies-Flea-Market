@@ -122,7 +122,19 @@
     "be_first": "Be the first to share something with the community!",
     "create_post": "Create Post",
     "share_placeholder": "Share something with the community...",
-    "post_button": "Post"
+    "post_button": "Post",
+    "post_created": "Post created",
+    "post_shared": "Your post has been shared with the community",
+    "just_now": "Just now",
+    "hours_ago": "{{hours}}h ago",
+    "days_ago": "{{days}}d ago",
+    "posting": "Posting...",
+    "announcement": "Community Announcement",
+    "community": "Community",
+    "member": "Member",
+    "posted_by_admin": "Posted by Admin • ",
+    "likes": "likes",
+    "comments": "comments"
   },
   "post": {
     "title": "Post Item",
