@@ -228,27 +228,26 @@ export default function ProfileSettings() {
 
           {/* Email Information */}
           <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-text-dark mb-4">Email</h2>
+            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.email')}</h2>
             <div className="space-y-2">
-              <Label>Email Address</Label>
+              <Label>{t('settings.email_address')}</Label>
               <Input
                 value={(user as any)?.email || ""}
                 disabled
                 className="bg-light-gray/30"
               />
               <p className="text-sm text-text-secondary">
-                Your email is managed by your Replit account and cannot be changed here.
+                {t('settings.email_managed_by_replit')}
               </p>
             </div>
           </div>
 
           {/* Security & Password */}
           <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-text-dark mb-4">Security & Password</h2>
+            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.security_password')}</h2>
             <div className="space-y-3">
               <p className="text-sm text-text-secondary">
-                Your password and account security are managed by your Replit account. 
-                To change your password or update security settings:
+                {t('settings.security_managed_by_replit')}
               </p>
               <Button
                 type="button"
@@ -257,10 +256,10 @@ export default function ProfileSettings() {
                 onClick={() => window.open("https://replit.com/account", "_blank")}
                 className="w-full sm:w-auto"
               >
-                Manage Security on Replit
+                {t('settings.manage_security_on_replit')}
               </Button>
               <p className="text-xs text-text-secondary">
-                This includes password changes, two-factor authentication, and login activity.
+                {t('settings.security_includes')}
               </p>
             </div>
           </div>
@@ -272,7 +271,7 @@ export default function ProfileSettings() {
             disabled={updateProfileMutation.isPending}
           >
             <Save className="w-5 h-5" />
-            <span>{updateProfileMutation.isPending ? "Saving..." : "Save Changes"}</span>
+            <span>{updateProfileMutation.isPending ? t('settings.saving') : t('settings.save_changes')}</span>
           </Button>
         </form>
       </div>

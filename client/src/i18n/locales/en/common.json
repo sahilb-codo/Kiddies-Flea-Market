@@ -173,7 +173,15 @@
     "phone_optional": "Phone Number (Optional)",
     "location": "Location",
     "language": "Language",
-    "email": "Email"
+    "email": "Email",
+    "email_address": "Email Address",
+    "email_managed_by_replit": "Your email is managed by your Replit account and cannot be changed here.",
+    "security_password": "Security & Password",
+    "security_managed_by_replit": "Your password and account security are managed by your Replit account. To change your password or update security settings:",
+    "manage_security_on_replit": "Manage Security on Replit",
+    "security_includes": "This includes password changes, two-factor authentication, and login activity.",
+    "saving": "Saving...",
+    "save_changes": "Save Changes"
   },
   "sizes": {
     "all_sizes": "All Sizes",
