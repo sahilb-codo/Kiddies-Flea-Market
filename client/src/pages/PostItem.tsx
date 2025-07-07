@@ -128,17 +128,13 @@ export default function PostItem() {
   });
 
   const onSubmit = (data: PostItemForm) => {
-    // Clear previous errors
-    setImageError("");
+    // Don't clear image error here - it's set in the onClick handlers
     
     // Manual validation for better error display
     let hasErrors = false;
     
-    // Validate images
-    console.log("Validating images:", images.length);
+    // Check if image error is already set
     if (images.length === 0) {
-      console.log("Setting image error");
-      setImageError(t('validation.image_required'));
       hasErrors = true;
     }
     
@@ -191,11 +187,11 @@ export default function PostItem() {
             variant="ghost"
             className="text-primary-teal font-medium"
             onClick={() => {
-              // Check images first before form validation
+              // Check images and set error if needed
               if (images.length === 0) {
                 setImageError(t('validation.image_required'));
-                return;
               }
+              // Always run form validation to show other errors
               form.handleSubmit(onSubmit)();
             }}
             disabled={postItemMutation.isPending}
@@ -397,11 +393,11 @@ export default function PostItem() {
           className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-4 rounded-xl text-lg mt-8"
           disabled={postItemMutation.isPending}
           onClick={() => {
-            // Check images first before form validation
+            // Check images and set error if needed
             if (images.length === 0) {
               setImageError(t('validation.image_required'));
-              return;
             }
+            // Always run form validation to show other errors
             form.handleSubmit(onSubmit)();
           }}
         >
