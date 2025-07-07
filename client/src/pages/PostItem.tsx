@@ -180,7 +180,7 @@ export default function PostItem() {
             className="text-primary-teal font-medium"
             onClick={() => setLocation("/")}
           >
-            {t('common.cancel')}
+            Cancel
           </Button>
           <h1 className="text-lg font-semibold text-text-dark">{t('nav.post')}</h1>
           <Button
@@ -196,7 +196,7 @@ export default function PostItem() {
             }}
             disabled={postItemMutation.isPending}
           >
-            {postItemMutation.isPending ? t('common.loading') : t('post.post_button')}
+            {postItemMutation.isPending ? 'Loading...' : 'Post'}
           </Button>
         </div>
       </header>
@@ -350,7 +350,7 @@ export default function PostItem() {
                 form.clearErrors("price");
               }}
             >
-              {t('common.free') || 'Free'}
+              Free
             </Button>
           </div>
           {form.formState.errors.price && (
@@ -401,7 +401,7 @@ export default function PostItem() {
             form.handleSubmit(onSubmit)();
           }}
         >
-          {postItemMutation.isPending ? t('common.loading') : t('post.post_button')}
+          {postItemMutation.isPending ? 'Loading...' : 'Post'}
         </Button>
       </form>
     </div>
