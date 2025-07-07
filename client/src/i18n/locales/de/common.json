@@ -1,8 +1,8 @@
 {
   "nav": {
-    "home": "Startseite",
-    "messages": "Nachrichten",
-    "post": "Artikel einstellen",
+    "home": "Home",
+    "messages": "Chat",
+    "post": "Einstellen",
     "community": "Community",
     "profile": "Profil"
   },
