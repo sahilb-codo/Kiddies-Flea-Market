@@ -1,28 +1,19 @@
-<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <!-- Rocking horse body -->
-  <path d="M20 35c-2 0-4 1-5 3-1 2 0 4 2 5l2 1c1 0 2 1 2 2v8c0 1 1 2 2 2h22c1 0 2-1 2-2v-8c0-1 1-2 2-2l2-1c2-1 3-3 2-5-1-2-3-3-5-3H20z" fill="#7fb3d3"/>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="16" cy="16" r="16" fill="#7BA5A3"/>
   
-  <!-- Rocking horse head -->
-  <circle cx="45" cy="28" r="8" fill="#7fb3d3"/>
+  <!-- Rocking horse simplified for favicon -->
+  <path d="M8 20c0-2 2-4 4-4h8c2 0 4 2 4 4v2c0 1-1 2-2 2H10c-1 0-2-1-2-2v-2z" fill="#FFFFFF"/>
   
-  <!-- Rocking horse mane -->
-  <path d="M42 20c-1-1-2-2-4-2-2 0-3 1-4 2-1 1-1 2 0 3 1 1 2 1 4 1s3 0 4-1c1-1 1-2 0-3z" fill="#5a9fd4"/>
+  <!-- Horse head -->
+  <circle cx="22" cy="14" r="4" fill="#FFFFFF"/>
   
-  <!-- Rocking horse ear -->
-  <ellipse cx="47" cy="22" rx="2" ry="3" fill="#5a9fd4"/>
-  
-  <!-- Rocking horse rocker base -->
-  <path d="M12 50c-4 0-8 2-8 6 0 2 2 4 6 4h40c4 0 6-2 6-4 0-4-4-6-8-6H12z" fill="#ff6b6b"/>
-  
-  <!-- Rocking horse rocker curve -->
-  <path d="M8 56c0 2 2 4 6 4h36c4 0 6-2 6-4 0-2-2-4-6-4H14c-4 0-6 2-6 4z" fill="#ff8e8e"/>
-  
-  <!-- Saddle -->
-  <ellipse cx="32" cy="32" rx="8" ry="4" fill="#ff6b6b"/>
+  <!-- Rocker base -->
+  <path d="M6 24c0-1 1-2 2-2h16c1 0 2 1 2 2s-1 2-2 2H8c-1 0-2-1-2-2z" fill="#FF6B6B"/>
   
   <!-- Eye -->
-  <circle cx="47" cy="27" r="1.5" fill="#2c3e50"/>
+  <circle cx="23" cy="13" r="1" fill="#2C3E50"/>
   
-  <!-- Nostril -->
-  <circle cx="50" cy="30" r="0.5" fill="#2c3e50"/>
+  <!-- Saddle -->
+  <ellipse cx="16" cy="16" rx="3" ry="2" fill="#FF6B6B"/>
 </svg>
