@@ -95,7 +95,7 @@ export default function ProfileSettings() {
           >
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Profile Settings</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('settings.title')}</h1>
           <div className="w-10" />
         </div>
       </header>
@@ -137,10 +137,10 @@ export default function ProfileSettings() {
 
           {/* Personal Information */}
           <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-text-dark mb-4">Personal Information</h2>
+            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.personal_information')}</h2>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="firstName">First Name</Label>
+                <Label htmlFor="firstName">{t('settings.first_name')}</Label>
                 <Input
                   id="firstName"
                   {...form.register("firstName")}
@@ -155,7 +155,7 @@ export default function ProfileSettings() {
               </div>
 
               <div>
-                <Label htmlFor="lastName">Last Name</Label>
+                <Label htmlFor="lastName">{t('settings.last_name')}</Label>
                 <Input
                   id="lastName"
                   {...form.register("lastName")}
@@ -170,7 +170,7 @@ export default function ProfileSettings() {
               </div>
 
               <div>
-                <Label htmlFor="phone">Phone Number (Optional)</Label>
+                <Label htmlFor="phone">{t('settings.phone_optional')}</Label>
                 <Input
                   id="phone"
                   type="tel"
@@ -186,7 +186,7 @@ export default function ProfileSettings() {
               </div>
 
               <div>
-                <Label htmlFor="location">Location</Label>
+                <Label htmlFor="location">{t('settings.location')}</Label>
                 <Input
                   id="location"
                   {...form.register("location")}
@@ -201,7 +201,7 @@ export default function ProfileSettings() {
               </div>
 
               <div>
-                <Label htmlFor="preferredLanguage">{t('profile.language')}</Label>
+                <Label htmlFor="preferredLanguage">{t('settings.language')}</Label>
                 <Select
                   value={form.watch("preferredLanguage")}
                   onValueChange={(value) => {
