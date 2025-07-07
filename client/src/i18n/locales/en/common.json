@@ -12,7 +12,10 @@
     "all_items": "All Items",
     "all_sizes": "All Sizes",
     "n_sizes": "{{count}} sizes",
-    "select_multiple_sizes": "Select multiple sizes:"
+    "select_multiple_sizes": "Select multiple sizes:",
+    "no_items": "No items found",
+    "be_first_to_post": "Be the first to post an item in this category!",
+    "post_first_item": "Post First Item"
   },
   "categories": {
     "clothes": "Clothes",
@@ -186,5 +189,11 @@
   "sizes": {
     "all_sizes": "All Sizes",
     "size": "Size"
+  },
+  "validation": {
+    "title_required": "Title is required",
+    "title_too_long": "Title too long",
+    "description_too_long": "Description too long",
+    "category_required": "Category is required"
   }
 }

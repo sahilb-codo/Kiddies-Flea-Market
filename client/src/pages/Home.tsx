@@ -333,15 +333,15 @@ export default function Home() {
             <div className="w-16 h-16 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-4">
               <Plus className="w-8 h-8 text-text-secondary" />
             </div>
-            <h3 className="text-lg font-semibold text-text-dark mb-2">No items found</h3>
+            <h3 className="text-lg font-semibold text-text-dark mb-2">{t('home.no_items')}</h3>
             <p className="text-text-secondary mb-6">
-              Be the first to post an item in this category!
+              {t('home.be_first_to_post')}
             </p>
             <Button
               className="bg-primary-teal hover:bg-primary-teal/90 text-white"
               onClick={() => setLocation("/post")}
             >
-              Post First Item
+              {t('home.post_first_item')}
             </Button>
           </div>
         ) : (

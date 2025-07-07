@@ -3,6 +3,7 @@ import { useLocation, useParams } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,10 +39,10 @@ const shoesSizes = [
   "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
 ];
 
-const editItemSchema = z.object({
-  title: z.string().min(1, "Title is required").max(100, "Title too long"),
-  description: z.string().max(500, "Description too long").optional(),
-  category: z.string().min(1, "Category is required"),
+const createEditItemSchema = (t: any) => z.object({
+  title: z.string().min(1, t('validation.title_required')).max(100, t('validation.title_too_long')),
+  description: z.string().max(500, t('validation.description_too_long')).optional(),
+  category: z.string().min(1, t('validation.category_required')),
   price: z.string().optional(),
   isFree: z.boolean().default(false),
   size: z.string().optional(),
@@ -49,7 +50,7 @@ const editItemSchema = z.object({
   location: z.string().default("Thalwil"),
 });
 
-type EditItemForm = z.infer<typeof editItemSchema>;
+type EditItemForm = z.infer<ReturnType<typeof createEditItemSchema>>;
 
 export default function EditItem() {
   const [, setLocation] = useLocation();
@@ -60,6 +61,7 @@ export default function EditItem() {
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const { data: item, isLoading, error } = useQuery({
     queryKey: [`/api/items/${params?.id}`],
@@ -68,6 +70,8 @@ export default function EditItem() {
 
   console.log("EditItem debug:", { params, item, isLoading, error });
 
+  const editItemSchema = createEditItemSchema(t);
+  
   const form = useForm<EditItemForm>({
     resolver: zodResolver(editItemSchema),
     defaultValues: {

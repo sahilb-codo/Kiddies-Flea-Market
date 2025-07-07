@@ -26,10 +26,10 @@ const shoesSizes = [
   "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
 ];
 
-const postItemSchema = z.object({
-  title: z.string().min(1, "Title is required").max(100, "Title too long"),
-  description: z.string().max(500, "Description too long").optional(),
-  category: z.string().min(1, "Category is required"),
+const createPostItemSchema = (t: any) => z.object({
+  title: z.string().min(1, t('validation.title_required')).max(100, t('validation.title_too_long')),
+  description: z.string().max(500, t('validation.description_too_long')).optional(),
+  category: z.string().min(1, t('validation.category_required')),
   price: z.string().optional(),
   isFree: z.boolean().default(false),
   size: z.string().optional(),
@@ -37,7 +37,7 @@ const postItemSchema = z.object({
   location: z.string().default("Thalwil"),
 });
 
-type PostItemForm = z.infer<typeof postItemSchema>;
+type PostItemForm = z.infer<ReturnType<typeof createPostItemSchema>>;
 
 export default function PostItem() {
   const [, setLocation] = useLocation();
@@ -49,6 +49,8 @@ export default function PostItem() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const postItemSchema = createPostItemSchema(t);
+  
   const form = useForm<PostItemForm>({
     resolver: zodResolver(postItemSchema),
     defaultValues: {
