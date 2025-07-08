@@ -345,6 +345,9 @@ Changelog:
   - Email forwarding works when SendGrid API key is configured, gracefully degrades without it
   - Users can submit support requests through the form and owner receives immediate email notifications
   - Backend email forwarding ready for future SendGrid setup while maintaining professional appearance
+  - Enhanced email system with dual sending: owner notification + user confirmation email
+  - User confirmation email includes request details and 24-hour response time promise
+  - Both emails sent from professional support@kiddiesfleamarket.com address
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
