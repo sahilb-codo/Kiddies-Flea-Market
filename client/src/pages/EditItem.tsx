@@ -344,7 +344,7 @@ export default function EditItem() {
                 onValueChange={(value) => form.setValue("size", value)}
               >
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                  <SelectValue placeholder="Select size" />
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent>
                   {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (

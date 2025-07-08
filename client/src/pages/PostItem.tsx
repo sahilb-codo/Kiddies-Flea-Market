@@ -301,7 +301,7 @@ export default function PostItem() {
                 form.clearErrors("size");
               }}>
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                  <SelectValue placeholder={t('post_item.size_placeholder')} />
+                  <SelectValue placeholder={t('post_item.size_select_placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (
