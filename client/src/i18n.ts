@@ -416,6 +416,12 @@ const resources = {
         delete: 'Löschen',
       },
       
+      // Language selector
+      language: {
+        english: 'English',
+        german: 'Deutsch',
+      },
+      
 
     },
   },
