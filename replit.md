@@ -359,7 +359,7 @@ Changelog:
   - Made community page more casual with "Sei der Erste" instead of formal "Seien Sie der Erste"
   - Ensured complete language separation with no mixed language content in either version
 
-- July 08, 2025. Progressive Web App (PWA) implementation:
+- July 08, 2025. Progressive Web App (PWA) implementation and deployment fixes:
   - Transformed web app into downloadable mobile app using PWA technology
   - Created comprehensive PWA manifest with app metadata (name, icons, display mode)
   - Implemented service worker for offline functionality and caching
@@ -374,6 +374,11 @@ Changelog:
   - Fixed Safari 404 deployment issues and PWA file serving
   - Removed diagnostic tools for clean production experience
   - Enhanced install button functionality with proper error handling
+  - Fixed production deployment routing (NODE_ENV vs app.get("env"))
+  - Automated PWA file copying for production builds
+  - Streamlined PWA file serving with unified servePWAFile function
+  - Fixed ES module compatibility issues in build scripts
+  - Ensured proper static file serving for both development and production environments
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles

@@ -620,57 +620,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/uploads', express.static('uploads'));
 
   // Serve PWA files - check both client/public and dist/public
-  app.get('/sw.js', (req, res) => {
-    const devPath = path.join(process.cwd(), 'client/public/sw.js');
-    const prodPath = path.join(process.cwd(), 'dist/public/sw.js');
-    
-    if (fs.existsSync(devPath)) {
-      res.sendFile(devPath);
-    } else if (fs.existsSync(prodPath)) {
-      res.sendFile(prodPath);
-    } else {
-      res.status(404).send('Service worker not found');
-    }
-  });
+  const servePWAFile = (fileName: string) => {
+    return (req: any, res: any) => {
+      const devPath = path.join(process.cwd(), 'client/public', fileName);
+      const prodPath = path.join(process.cwd(), 'dist/public', fileName);
+      
+      if (fs.existsSync(devPath)) {
+        res.sendFile(devPath);
+      } else if (fs.existsSync(prodPath)) {
+        res.sendFile(prodPath);
+      } else {
+        res.status(404).send(`${fileName} not found`);
+      }
+    };
+  };
 
-  app.get('/manifest.json', (req, res) => {
-    const devPath = path.join(process.cwd(), 'client/public/manifest.json');
-    const prodPath = path.join(process.cwd(), 'dist/public/manifest.json');
-    
-    if (fs.existsSync(devPath)) {
-      res.sendFile(devPath);
-    } else if (fs.existsSync(prodPath)) {
-      res.sendFile(prodPath);
-    } else {
-      res.status(404).send('Manifest not found');
-    }
-  });
-
-  app.get('/icon-192x192.svg', (req, res) => {
-    const devPath = path.join(process.cwd(), 'client/public/icon-192x192.svg');
-    const prodPath = path.join(process.cwd(), 'dist/public/icon-192x192.svg');
-    
-    if (fs.existsSync(devPath)) {
-      res.sendFile(devPath);
-    } else if (fs.existsSync(prodPath)) {
-      res.sendFile(prodPath);
-    } else {
-      res.status(404).send('Icon not found');
-    }
-  });
-
-  app.get('/icon-512x512.svg', (req, res) => {
-    const devPath = path.join(process.cwd(), 'client/public/icon-512x512.svg');
-    const prodPath = path.join(process.cwd(), 'dist/public/icon-512x512.svg');
-    
-    if (fs.existsSync(devPath)) {
-      res.sendFile(devPath);
-    } else if (fs.existsSync(prodPath)) {
-      res.sendFile(prodPath);
-    } else {
-      res.status(404).send('Icon not found');
-    }
-  });
+  app.get('/sw.js', servePWAFile('sw.js'));
+  app.get('/manifest.json', servePWAFile('manifest.json'));
+  app.get('/icon-192x192.svg', servePWAFile('icon-192x192.svg'));
+  app.get('/icon-512x512.svg', servePWAFile('icon-512x512.svg'));
 
   const httpServer = createServer(app);
 

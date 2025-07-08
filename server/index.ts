@@ -50,9 +50,30 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
+  if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
+    // Copy PWA files for production deployment
+    const fs = await import('fs');
+    const path = await import('path');
+    
+    const distPublicPath = path.join(process.cwd(), 'dist', 'public');
+    if (!fs.existsSync(distPublicPath)) {
+      fs.mkdirSync(distPublicPath, { recursive: true });
+    }
+    
+    // Copy PWA files from client/public to dist/public
+    const pwaFiles = ['sw.js', 'manifest.json', 'icon-192x192.svg', 'icon-512x512.svg'];
+    pwaFiles.forEach(file => {
+      const srcPath = path.join(process.cwd(), 'client', 'public', file);
+      const destPath = path.join(distPublicPath, file);
+      
+      if (fs.existsSync(srcPath)) {
+        fs.copyFileSync(srcPath, destPath);
+        console.log(`Copied ${file} to dist/public/`);
+      }
+    });
+    
     serveStatic(app);
   }
 
