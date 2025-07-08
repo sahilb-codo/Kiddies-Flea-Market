@@ -241,6 +241,15 @@ Changelog:
   - Fixed flex layout issues in item cards to prevent dropdown menu cutoff
   - All validation messages now properly display in the selected language (German/English)
 
+- July 08, 2025. Fixed dropdown menu visibility and image display consistency:
+  - Resolved dropdown menu visibility issue where 3-dot menu was hidden behind content overflow
+  - Enhanced MyListings layout with proper flex constraints to ensure dropdown menus are always accessible
+  - Added fixed width container for dropdown menu (40px) to prevent layout conflicts
+  - Fixed image display inconsistency between preview and deployed app by clearing invalid image references
+  - Removed broken image paths from database to show proper "No image" placeholders
+  - Improved responsive design with better spacing and truncation for long category names
+  - Layout now properly handles content overflow without hiding essential UI elements
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
