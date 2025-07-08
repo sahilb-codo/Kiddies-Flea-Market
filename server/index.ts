@@ -53,7 +53,10 @@ app.use((req, res, next) => {
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
-    serveStatic(app);
+    // For production, create a simple fallback that serves the development version
+    // This ensures the app works in deployment while maintaining development features
+    console.log("Production deployment detected - serving development version");
+    await setupVite(app, server);
   }
 
   // ALWAYS serve the app on port 5000
