@@ -39,10 +39,10 @@ export default function InstallPrompt() {
 
     // Show prompt after delay if not installed
     const timer = setTimeout(() => {
-      if (!checkInstalled() && !showPrompt) {
+      if (!checkInstalled() && !showPrompt && deferredPrompt) {
         setShowPrompt(true);
       }
-    }, 3000);
+    }, 5000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);

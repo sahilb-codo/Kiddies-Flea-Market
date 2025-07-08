@@ -22,6 +22,7 @@ import Reviews from "@/pages/Reviews";
 import Support from "@/pages/Support";
 import NotFound from "@/pages/not-found";
 import InstallPrompt from "@/components/InstallPrompt";
+import PWADiagnostic from "@/components/PWADiagnostic";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -70,6 +71,7 @@ function App() {
           <Toaster />
           <Router />
           <InstallPrompt />
+          <PWADiagnostic />
         </div>
       </TooltipProvider>
     </QueryClientProvider>
