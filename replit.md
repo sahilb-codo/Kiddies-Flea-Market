@@ -309,6 +309,20 @@ Changelog:
   - Updated MyListings.tsx component to use translation keys instead of hardcoded text
   - All dropdown menu items now display proper translations in both English and German
 
+- July 08, 2025. Settings page translation fix:
+  - Fixed all raw translation keys showing in Settings page (ProfileSettings.tsx)
+  - Added comprehensive translation keys for all settings sections:
+    * settings.profile_photo → "Profile Photo" / "Profilbild"
+    * settings.profile_photo_managed_by_replit → Profile photo management text
+    * settings.update_on_replit → "Update on Replit" / "Auf Replit aktualisieren"
+    * settings.personal_information → "Personal Information" / "Persönliche Informationen"
+    * settings.manage_security_on_replit → "Manage Security on Replit" / "Sicherheit auf Replit verwalten"
+    * settings.security_includes → Security features description
+    * settings.save_changes → "Save Changes" / "Änderungen speichern"
+    * settings.saving → "Saving..." / "Speichere..."
+  - Updated ProfileSettings.tsx component to use translation keys instead of hardcoded text
+  - Settings page now fully supports German/English localization
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

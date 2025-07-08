@@ -152,6 +152,14 @@ const resources = {
         first_name: 'First Name',
         last_name: 'Last Name',
         phone_optional: 'Phone (Optional)',
+        personal_information: 'Personal Information',
+        manage_security_on_replit: 'Manage Security on Replit',
+        security_includes: 'Includes password, two-factor authentication, and account recovery options.',
+        save_changes: 'Save Changes',
+        saving: 'Saving...',
+        profile_photo: 'Profile Photo',
+        profile_photo_managed_by_replit: 'Your profile photo is managed by your Replit account',
+        update_on_replit: 'Update on Replit',
       },
       
       // Languages
@@ -350,6 +358,14 @@ const resources = {
         first_name: 'Vorname',
         last_name: 'Nachname',
         phone_optional: 'Telefon (Optional)',
+        personal_information: 'Persönliche Informationen',
+        manage_security_on_replit: 'Sicherheit auf Replit verwalten',
+        security_includes: 'Umfasst Passwort, Zwei-Faktor-Authentifizierung und Kontowiederherstellungsoptionen.',
+        save_changes: 'Änderungen speichern',
+        saving: 'Speichere...',
+        profile_photo: 'Profilbild',
+        profile_photo_managed_by_replit: 'Ihr Profilbild wird von Ihrem Replit-Konto verwaltet',
+        update_on_replit: 'Auf Replit aktualisieren',
       },
       
       // Languages
