@@ -96,13 +96,13 @@ export default function Support() {
           
           <div className="space-y-3">
             <a
-              href="mailto:support@kiddiesfleamarket.com"
+              href="mailto:support@kiddiesfleamarket.ch"
               className="flex items-center space-x-3 p-3 bg-light-gray rounded-lg hover:bg-light-gray/80 transition-colors"
             >
               <Mail className="w-5 h-5 text-primary-teal" />
               <div>
                 <div className="font-medium text-text-dark">Email</div>
-                <div className="text-sm text-text-secondary">support@kiddiesfleamarket.com</div>
+                <div className="text-sm text-text-secondary">support@kiddiesfleamarket.ch</div>
               </div>
             </a>
 
