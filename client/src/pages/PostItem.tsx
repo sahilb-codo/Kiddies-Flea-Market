@@ -386,11 +386,11 @@ export default function PostItem() {
         {/* Age Range */}
         <div>
           <Label htmlFor="ageRange" className="text-sm font-medium text-text-dark mb-2 block">
-            Age Range (optional)
+            {t('post_item.age_range')}
           </Label>
           <Input
             id="ageRange"
-            placeholder="e.g., 2-5 years"
+            placeholder={t('post_item.age_range_placeholder')}
             className="w-full p-4 bg-white border border-light-gray rounded-xl"
             {...form.register("ageRange")}
           />
