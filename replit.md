@@ -334,6 +334,7 @@ Changelog:
   - Restored page name from "Support" back to "Help & Support" / "Hilfe & Support" as requested
   - Support page now displays proper translations instead of raw keys like "support.bug_report"
   - All form categories, messages, and interface elements fully localized
+  - Added comprehensive Translation System Guidelines in documentation to prevent future translation key issues
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
@@ -380,3 +381,29 @@ Changelog:
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Translation System Guidelines
+
+To prevent future translation key issues, follow these guidelines when adding new features:
+
+### Adding New Translation Keys
+1. **Always add translation keys for both English and German** when adding new interface text
+2. **Use descriptive key names** that clearly indicate the feature/section (e.g., `support.bug_report` not `bug_report`)
+3. **Test translation keys immediately** after adding them to ensure they display correctly
+4. **Group related keys** under logical sections (support, settings, listings, etc.)
+
+### Translation Key Structure
+- Use dot notation for nested keys: `section.subsection.key`
+- Keep keys consistent between English and German translations
+- Always update both `en.translation` and `de.translation` sections simultaneously
+
+### Common Translation Patterns
+- Page titles: `section.title` → "Page Title" / "Seitentitel"
+- Form labels: `section.field_name` → "Field Name" / "Feldname"
+- Button text: `section.action_name` → "Action Name" / "Aktionsname"
+- Error messages: `section.error_type` → "Error message" / "Fehlermeldung"
+
+### Quality Assurance
+- Always test new translations in both languages using the language switcher
+- Check for raw translation keys (text showing as "key.name" instead of translated text)
+- Verify translations work in both development and production environments
