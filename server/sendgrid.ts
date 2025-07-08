@@ -24,7 +24,8 @@ export async function sendSupportEmail(params: SupportEmailParams): Promise<bool
   }
 
   try {
-    const emailContent = `
+    // Email to owner (Sofie)
+    const ownerEmailContent = `
 Support Request Details:
 ========================
 
@@ -41,14 +42,44 @@ User Information:
 Submitted: ${new Date().toLocaleString()}
 `;
 
-    await mailService.send({
-      to: 'sofiemaltha@gmail.com',
-      from: 'support@kiddiesfleamarket.com', // This should be a verified sender in SendGrid
-      subject: `Support Request: ${params.subject}`,
-      text: emailContent,
-    });
+    // Email to user (confirmation)
+    const userEmailContent = `
+Hi there,
 
-    console.log('Support email sent successfully');
+Thank you for contacting Kiddies Flea Market support. We've received your message and will get back to you within 24 hours.
+
+Your Request Details:
+- Category: ${params.category}
+- Subject: ${params.subject}
+- Submitted: ${new Date().toLocaleString()}
+
+We appreciate your patience and look forward to helping you!
+
+Best regards,
+The Kiddies Flea Market Team
+`;
+
+    // Send both emails
+    const emailPromises = [
+      // Email to owner
+      mailService.send({
+        to: 'sofiemaltha@gmail.com',
+        from: 'support@kiddiesfleamarket.com',
+        subject: `Support Request: ${params.subject}`,
+        text: ownerEmailContent,
+      }),
+      // Confirmation email to user (if email provided)
+      ...(params.userEmail ? [mailService.send({
+        to: params.userEmail,
+        from: 'support@kiddiesfleamarket.com',
+        subject: 'Support Request Received - Kiddies Flea Market',
+        text: userEmailContent,
+      })] : [])
+    ];
+
+    await Promise.all(emailPromises);
+
+    console.log('Support emails sent successfully');
     return true;
   } catch (error) {
     console.error('SendGrid email error:', error);
