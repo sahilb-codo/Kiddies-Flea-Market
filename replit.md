@@ -349,6 +349,16 @@ Changelog:
   - User confirmation email includes request details and 24-hour response time promise
   - Both emails sent from professional support@kiddiesfleamarket.com address
 
+- July 08, 2025. Translation system cleanup and language separation:
+  - Fixed critical language mixing issues where German text appeared in English version
+  - Removed hardcoded German text from PostItem component (Abbrechen, Artikel einstellen, Einstellen)
+  - Restored proper translation system usage with t() functions throughout PostItem form
+  - Fixed English translations containing German text (age range placeholder)
+  - Standardized price placeholders to show "CHF" and "Free"/"Kostenlos" as requested
+  - Fixed search button translation to properly show "Suchen" in German, "Search" in English
+  - Made community page more casual with "Sei der Erste" instead of formal "Seien Sie der Erste"
+  - Ensured complete language separation with no mixed language content in either version
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
