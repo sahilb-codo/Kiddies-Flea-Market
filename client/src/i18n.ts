@@ -437,7 +437,7 @@ const resources = {
       // Community
       community: {
         no_posts: 'Noch keine Beiträge',
-        be_first: 'Seien Sie der Erste, der etwas mit der Community teilt!',
+        be_first: 'Sei der Erste, der etwas mit der Community teilt!',
         create_post: 'Beitrag erstellen',
       },
       
