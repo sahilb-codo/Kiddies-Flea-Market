@@ -11,13 +11,13 @@ try {
   console.log('PWA registration failed:', error);
 }
 
-// Show install banner after app loads
-setTimeout(() => {
-  try {
-    showInstallBanner();
-  } catch (error) {
-    console.log('Install banner failed:', error);
-  }
-}, 2000);
+// Show install banner after app loads (removed - now handled by InstallPrompt component)
+// setTimeout(() => {
+//   try {
+//     showInstallBanner();
+//   } catch (error) {
+//     console.log('Install banner failed:', error);
+//   }
+// }, 2000);
 
 createRoot(document.getElementById("root")!).render(<App />);
