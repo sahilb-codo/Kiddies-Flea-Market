@@ -440,7 +440,7 @@ const resources = {
       messages: {
         title: 'Nachrichten',
         no_messages: 'Noch keine Nachrichten',
-        start_conversation: 'Starten Sie eine Unterhaltung, indem Sie Verkäufer über Artikel kontaktieren, die Sie interessieren.',
+        start_conversation: 'Starte eine Unterhaltung, indem du Verkäufer über Artikel kontaktierst, die dich interessieren.',
         browse_items: 'Artikel durchsuchen',
       },
       
