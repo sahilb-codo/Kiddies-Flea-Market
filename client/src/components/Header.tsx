@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -13,6 +14,7 @@ interface HeaderProps {
 
 export default function Header({ onSearch }: HeaderProps) {
   const [, setLocation] = useLocation();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -62,12 +64,12 @@ export default function Header({ onSearch }: HeaderProps) {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Search className="w-5 h-5" />
-                  {t('search.search_items')}
+                  {t('search')}
                 </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSearch} className="space-y-4">
                 <Input
-                  placeholder={t('search.search_placeholder')}
+                  placeholder={t('search_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full"
