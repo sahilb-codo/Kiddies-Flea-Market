@@ -104,7 +104,7 @@ export default function ProfileSettings() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           {/* Profile Photo Section */}
           <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-text-dark mb-4">Profile Photo</h2>
+            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.profile_photo')}</h2>
             <div className="flex items-center space-x-4">
               <div className="w-20 h-20 bg-primary-teal rounded-full flex items-center justify-center">
                 {(user as any)?.profileImageUrl ? (
@@ -121,7 +121,7 @@ export default function ProfileSettings() {
               </div>
               <div>
                 <p className="text-sm text-text-secondary mb-2">
-                  Your profile photo is managed by your Replit account
+                  {t('settings.profile_photo_managed_by_replit')}
                 </p>
                 <Button
                   type="button"
@@ -129,7 +129,7 @@ export default function ProfileSettings() {
                   size="sm"
                   onClick={() => window.open("https://replit.com/account", "_blank")}
                 >
-                  Update on Replit
+                  {t('settings.update_on_replit')}
                 </Button>
               </div>
             </div>
