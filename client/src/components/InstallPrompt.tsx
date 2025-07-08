@@ -37,12 +37,12 @@ export default function InstallPrompt() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // Show prompt after delay if not installed
+    // Show prompt after delay if not installed and prompt is available
     const timer = setTimeout(() => {
       if (!checkInstalled() && !showPrompt && deferredPrompt) {
         setShowPrompt(true);
       }
-    }, 5000);
+    }, 8000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -52,12 +52,16 @@ export default function InstallPrompt() {
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const result = await deferredPrompt.userChoice;
-      if (result.outcome === 'accepted') {
-        setIsInstalled(true);
+      try {
+        deferredPrompt.prompt();
+        const result = await deferredPrompt.userChoice;
+        if (result.outcome === 'accepted') {
+          setIsInstalled(true);
+        }
+        setDeferredPrompt(null);
+      } catch (error) {
+        console.log('Install prompt error:', error);
       }
-      setDeferredPrompt(null);
     }
     setShowPrompt(false);
   };
