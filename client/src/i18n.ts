@@ -132,6 +132,14 @@ const resources = {
       listings: {
         title: 'My Listings',
         available: 'Available',
+        reserved: 'Reserved',
+        sold: 'Sold',
+        mark_as_reserved: 'Mark as Reserved',
+        mark_as_sold: 'Mark as Sold',
+        mark_as_available: 'Mark as Available',
+        view: 'View',
+        edit: 'Edit',
+        delete: 'Delete',
       },
       
       purchase_history: {
