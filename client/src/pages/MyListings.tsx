@@ -194,8 +194,8 @@ export default function MyListings() {
 
                   {/* Item Details */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1 min-w-0 pr-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-text-dark truncate">
                           {item.title}
                         </h3>
@@ -210,20 +210,20 @@ export default function MyListings() {
                         <p className="text-sm text-text-secondary mt-1 capitalize">
                           {item.category?.replace('-', ' ')} • {item.location}
                         </p>
-
                       </div>
 
                       {/* Actions Menu */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="p-2 hover:bg-light-gray/50 flex-shrink-0"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
+                      <div className="flex-shrink-0">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="p-2 hover:bg-light-gray/50"
+                            >
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             onClick={() => setLocation(`/items/${item.id}`)}
@@ -305,7 +305,8 @@ export default function MyListings() {
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
-                      </DropdownMenu>
+                        </DropdownMenu>
+                      </div>
                     </div>
                   </div>
                 </div>
