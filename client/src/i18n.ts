@@ -81,6 +81,11 @@ const resources = {
         price_required: 'Price is required',
         size_required: 'Size is required for clothes and shoes',
       },
+      
+      // Profile
+      profile: {
+        new_member: 'New',
+      },
     },
   },
   de: {
@@ -160,6 +165,11 @@ const resources = {
         location_required: 'Standort ist erforderlich',
         price_required: 'Preis ist erforderlich',
         size_required: 'Größe ist für Kleidung und Schuhe erforderlich',
+      },
+      
+      // Profile
+      profile: {
+        new_member: 'Neu',
       },
     },
   },
