@@ -118,7 +118,7 @@ const resources = {
       
       // Support
       support: {
-        title: 'Support',
+        title: 'Help & Support',
         quick_contact: 'Quick Contact',
         response_time: 'Response Time',
         response_promise: 'We respond within 24 hours',
@@ -137,6 +137,15 @@ const resources = {
         faq_messaging_answer: 'Click "Message Seller" on any item to start a conversation with the seller.',
         faq_safety: 'Is it safe to meet sellers?',
         faq_safety_answer: 'Always meet in public places and trust your instincts. Report any suspicious behavior.',
+        bug_report: 'Bug Report',
+        feature_request: 'Feature Request',
+        account_issue: 'Account Issue',
+        other: 'Other',
+        error: 'Error',
+        fill_all_fields: 'Please fill in all required fields',
+        success_title: 'Request Submitted',
+        success_message: 'Your support request has been submitted successfully',
+        submit_error: 'Failed to submit support request. Please try again.',
       },
       
       // Settings
@@ -324,7 +333,7 @@ const resources = {
       
       // Support
       support: {
-        title: 'Support',
+        title: 'Hilfe & Support',
         quick_contact: 'Schneller Kontakt',
         response_time: 'Antwortzeit',
         response_promise: 'Wir antworten innerhalb von 24 Stunden',
@@ -343,6 +352,15 @@ const resources = {
         faq_messaging_answer: 'Klicken Sie auf "Verkäufer kontaktieren" bei einem Artikel, um eine Unterhaltung zu beginnen.',
         faq_safety: 'Ist es sicher, Verkäufer zu treffen?',
         faq_safety_answer: 'Treffen Sie sich immer an öffentlichen Orten und vertrauen Sie Ihrem Bauchgefühl. Melden Sie verdächtiges Verhalten.',
+        bug_report: 'Fehlerbericht',
+        feature_request: 'Funktionswunsch',
+        account_issue: 'Kontoproblem',
+        other: 'Sonstiges',
+        error: 'Fehler',
+        fill_all_fields: 'Bitte füllen Sie alle erforderlichen Felder aus',
+        success_title: 'Anfrage eingereicht',
+        success_message: 'Ihre Support-Anfrage wurde erfolgreich eingereicht',
+        submit_error: 'Fehler beim Einreichen der Support-Anfrage. Bitte versuchen Sie es erneut.',
       },
       
       // Settings

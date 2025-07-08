@@ -323,6 +323,18 @@ Changelog:
   - Updated ProfileSettings.tsx component to use translation keys instead of hardcoded text
   - Settings page now fully supports German/English localization
 
+- July 08, 2025. Support page translation fix and name restoration:
+  - Fixed all raw translation keys showing in Support page (Support.tsx)
+  - Added missing translation keys for support form categories:
+    * support.bug_report → "Bug Report" / "Fehlerbericht"
+    * support.feature_request → "Feature Request" / "Funktionswunsch"
+    * support.account_issue → "Account Issue" / "Kontoproblem"
+    * support.other → "Other" / "Sonstiges"
+  - Added error and success message translations for form submission
+  - Restored page name from "Support" back to "Help & Support" / "Hilfe & Support" as requested
+  - Support page now displays proper translations instead of raw keys like "support.bug_report"
+  - All form categories, messages, and interface elements fully localized
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
