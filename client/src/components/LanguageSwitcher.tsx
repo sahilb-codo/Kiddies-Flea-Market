@@ -22,10 +22,9 @@ export default function LanguageSwitcher() {
         <Button 
           variant="ghost" 
           size="sm" 
-          className="flex items-center space-x-1 px-2 py-1 text-text-secondary hover:bg-light-gray/50 rounded-lg"
+          className="p-2 text-text-secondary hover:bg-light-gray/50 rounded-full"
         >
           <Globe className="w-4 h-4" />
-          <ChevronDown className="w-3 h-3" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-32">
