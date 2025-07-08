@@ -618,6 +618,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
 
+  // Serve PWA files
+  app.get('/sw.js', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'client/public/sw.js'));
+  });
+
+  app.get('/manifest.json', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'client/public/manifest.json'));
+  });
+
+  app.get('/icon-192x192.svg', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'client/public/icon-192x192.svg'));
+  });
+
+  app.get('/icon-512x512.svg', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'client/public/icon-512x512.svg'));
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time messaging

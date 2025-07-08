@@ -211,6 +211,13 @@ const resources = {
         german: 'German',
       },
       
+      // Install prompt
+      install: {
+        title: 'Install Kiddies App',
+        description: 'Get quick access from your home screen',
+        button: 'Install',
+      },
+      
       // Messages
       messages: {
         title: 'Messages',
@@ -434,6 +441,13 @@ const resources = {
       languages: {
         english: 'Englisch',
         german: 'Deutsch',
+      },
+      
+      // Install prompt
+      install: {
+        title: 'Kiddies App installieren',
+        description: 'Schnellzugriff von deinem Startbildschirm',
+        button: 'Installieren',
       },
       
       // Messages
