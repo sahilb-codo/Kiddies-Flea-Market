@@ -50,13 +50,10 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
-  if (process.env.NODE_ENV === "development") {
+  if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    // For production, create a simple fallback that serves the development version
-    // This ensures the app works in deployment while maintaining development features
-    console.log("Production deployment detected - serving development version");
-    await setupVite(app, server);
+    serveStatic(app);
   }
 
   // ALWAYS serve the app on port 5000
