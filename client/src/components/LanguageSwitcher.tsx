@@ -1,4 +1,4 @@
-import { Globe, ChevronDown } from 'lucide-react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import {
@@ -30,15 +30,17 @@ export default function LanguageSwitcher() {
       <DropdownMenuContent align="end" className="w-32">
         <DropdownMenuItem 
           onClick={() => changeLanguage('en')}
-          className={i18n.language === 'en' ? 'bg-primary-teal/10' : ''}
+          className={`flex items-center justify-between ${i18n.language === 'en' ? 'bg-primary-teal/10' : ''}`}
         >
           English
+          {i18n.language === 'en' && <Check className="w-4 h-4 text-primary-teal" />}
         </DropdownMenuItem>
         <DropdownMenuItem 
           onClick={() => changeLanguage('de')}
-          className={i18n.language === 'de' ? 'bg-primary-teal/10' : ''}
+          className={`flex items-center justify-between ${i18n.language === 'de' ? 'bg-primary-teal/10' : ''}`}
         >
           Deutsch
+          {i18n.language === 'de' && <Check className="w-4 h-4 text-primary-teal" />}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
