@@ -250,6 +250,14 @@ Changelog:
   - Improved responsive design with better spacing and truncation for long category names
   - Layout now properly handles content overflow without hiding essential UI elements
 
+- July 08, 2025. Complete application reset for clean deployment:
+  - Performed complete database reset to resolve persistent image assignment issues
+  - Deleted all items, conversations, messages, reviews, and purchase history
+  - Cleared all uploaded images from uploads directory
+  - Application now ready for fresh deployment and testing with clean data
+  - All core functionality preserved: posting items, messaging, reviews, user management
+  - Ready for user to create new test items and verify all features work correctly
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
