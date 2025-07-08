@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Plus, Users, User } from "lucide-react";
 
@@ -8,13 +9,14 @@ interface BottomNavigationProps {
 
 export default function BottomNavigation({ currentPage }: BottomNavigationProps) {
   const [, setLocation] = useLocation();
+  const { t } = useTranslation();
 
   const navItems = [
-    { id: "home", label: "Home", icon: Home, path: "/" },
-    { id: "messages", label: "Messages", icon: MessageCircle, path: "/messages" },
-    { id: "post", label: "Post", icon: Plus, path: "/post" },
-    { id: "community", label: "Community", icon: Users, path: "/community" },
-    { id: "profile", label: "Profile", icon: User, path: "/profile" },
+    { id: "home", label: t('nav.home'), icon: Home, path: "/" },
+    { id: "messages", label: t('nav.messages'), icon: MessageCircle, path: "/messages" },
+    { id: "post", label: t('nav.post'), icon: Plus, path: "/post" },
+    { id: "community", label: t('nav.community'), icon: Users, path: "/community" },
+    { id: "profile", label: t('nav.profile'), icon: User, path: "/profile" },
   ];
 
   return (
