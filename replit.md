@@ -369,8 +369,11 @@ Changelog:
   - Integrated install translations for German/English localization
   - Users can now install app directly to phone home screen for native-like experience
   - App opens in standalone mode without browser UI when installed
-  - Automatic install prompt appears after 3 seconds for eligible users
+  - Automatic install prompt appears after 8 seconds for eligible users
   - Install banner dismisses for 24 hours when closed by user
+  - Fixed Safari 404 deployment issues and PWA file serving
+  - Removed diagnostic tools for clean production experience
+  - Enhanced install button functionality with proper error handling
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
