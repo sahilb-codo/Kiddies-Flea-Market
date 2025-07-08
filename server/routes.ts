@@ -8,6 +8,7 @@ import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema } from
 import { sendSupportEmail } from "./sendgrid";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
 
 // Configure multer for image uploads
 const upload = multer({
@@ -618,21 +619,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
 
-  // Serve PWA files
+  // Serve PWA files - check both client/public and dist/public
   app.get('/sw.js', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'client/public/sw.js'));
+    const devPath = path.join(process.cwd(), 'client/public/sw.js');
+    const prodPath = path.join(process.cwd(), 'dist/public/sw.js');
+    
+    if (fs.existsSync(devPath)) {
+      res.sendFile(devPath);
+    } else if (fs.existsSync(prodPath)) {
+      res.sendFile(prodPath);
+    } else {
+      res.status(404).send('Service worker not found');
+    }
   });
 
   app.get('/manifest.json', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'client/public/manifest.json'));
+    const devPath = path.join(process.cwd(), 'client/public/manifest.json');
+    const prodPath = path.join(process.cwd(), 'dist/public/manifest.json');
+    
+    if (fs.existsSync(devPath)) {
+      res.sendFile(devPath);
+    } else if (fs.existsSync(prodPath)) {
+      res.sendFile(prodPath);
+    } else {
+      res.status(404).send('Manifest not found');
+    }
   });
 
   app.get('/icon-192x192.svg', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'client/public/icon-192x192.svg'));
+    const devPath = path.join(process.cwd(), 'client/public/icon-192x192.svg');
+    const prodPath = path.join(process.cwd(), 'dist/public/icon-192x192.svg');
+    
+    if (fs.existsSync(devPath)) {
+      res.sendFile(devPath);
+    } else if (fs.existsSync(prodPath)) {
+      res.sendFile(prodPath);
+    } else {
+      res.status(404).send('Icon not found');
+    }
   });
 
   app.get('/icon-512x512.svg', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'client/public/icon-512x512.svg'));
+    const devPath = path.join(process.cwd(), 'client/public/icon-512x512.svg');
+    const prodPath = path.join(process.cwd(), 'dist/public/icon-512x512.svg');
+    
+    if (fs.existsSync(devPath)) {
+      res.sendFile(devPath);
+    } else if (fs.existsSync(prodPath)) {
+      res.sendFile(prodPath);
+    } else {
+      res.status(404).send('Icon not found');
+    }
   });
 
   const httpServer = createServer(app);
