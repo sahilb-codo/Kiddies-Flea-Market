@@ -619,26 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
 
-  // Serve PWA files - check both client/public and dist/public
-  const servePWAFile = (fileName: string) => {
-    return (req: any, res: any) => {
-      const devPath = path.join(process.cwd(), 'client/public', fileName);
-      const prodPath = path.join(process.cwd(), 'dist/public', fileName);
-      
-      if (fs.existsSync(devPath)) {
-        res.sendFile(devPath);
-      } else if (fs.existsSync(prodPath)) {
-        res.sendFile(prodPath);
-      } else {
-        res.status(404).send(`${fileName} not found`);
-      }
-    };
-  };
 
-  app.get('/sw.js', servePWAFile('sw.js'));
-  app.get('/manifest.json', servePWAFile('manifest.json'));
-  app.get('/icon-192x192.svg', servePWAFile('icon-192x192.svg'));
-  app.get('/icon-512x512.svg', servePWAFile('icon-512x512.svg'));
 
   const httpServer = createServer(app);
 
