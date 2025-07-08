@@ -16,21 +16,19 @@ export default function LanguageSwitcher() {
     localStorage.setItem('language', lng);
   };
   
-  const getCurrentLanguageLabel = () => {
-    return i18n.language === 'en' ? 'English' : 'Deutsch';
-  };
-  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button 
           variant="ghost" 
           size="sm" 
-          className="flex items-center space-x-1 p-2 rounded-lg bg-light-gray/50 hover:bg-light-gray/70"
+          className="flex items-center space-x-1 px-2 py-1 text-text-secondary hover:bg-light-gray/50 rounded-lg"
         >
-          <Globe className="w-4 h-4 text-text-secondary" />
-          <span className="text-sm text-text-secondary">{getCurrentLanguageLabel()}</span>
-          <ChevronDown className="w-3 h-3 text-text-secondary" />
+          <Globe className="w-4 h-4" />
+          <span className="text-sm font-medium">
+            {i18n.language === 'en' ? 'English' : 'Deutsch'}
+          </span>
+          <ChevronDown className="w-3 h-3" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-32">
