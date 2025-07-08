@@ -286,6 +286,17 @@ Changelog:
   - Application translation system now 100% complete with no remaining raw keys
   - Swiss marketplace ready for German-speaking users with full localization support
 
+- July 08, 2025. Targeted My Listings page translation fix:
+  - Fixed specific translation issues in My Listings page showing raw keys
+  - Added missing translation keys: listings.title, listings.available
+  - Fixed duplicate listings key issue causing compilation warnings
+  - My Listings page now shows proper translations:
+    * "My Listings" → "Meine Anzeigen" (German)
+    * "Available" → "Verfügbar" (German)
+    * "Reserved" → "Reserviert" (German)
+    * "Sold" → "Verkauft" (German)
+  - Resolved systematic approach by focusing on one section at a time as requested
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
