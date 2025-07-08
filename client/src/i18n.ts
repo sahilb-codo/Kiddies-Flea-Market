@@ -184,6 +184,8 @@ const resources = {
       
       // Listings
       listings: {
+        title: 'My Listings',
+        available: 'Available',
         reserved: 'Reserved',
         sold: 'Sold',
       },
@@ -372,8 +374,10 @@ const resources = {
         reviews_after_purchase: 'Bewertungen werden nach abgeschlossenen Käufen verfügbar.',
       },
       
-      // Listings
+      // Listings  
       listings: {
+        title: 'Meine Anzeigen',
+        available: 'Verfügbar',
         reserved: 'Reserviert',
         sold: 'Verkauft',
       },
