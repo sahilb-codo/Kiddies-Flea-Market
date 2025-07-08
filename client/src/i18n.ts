@@ -94,6 +94,31 @@ const resources = {
         view_past_purchases: 'View past purchases',
         active: 'active',
         saved: 'saved',
+        active_listings: 'active listings',
+        leave_reviews: 'Leave Reviews',
+        rate_purchases: 'Rate your purchases',
+        settings: 'Settings',
+        account_preferences: 'Account preferences',
+        sign_out: 'Sign out',
+      },
+      
+      // Page titles
+      listings: {
+        title: 'My Listings',
+        available: 'Available',
+      },
+      
+      purchase_history: {
+        title: 'Purchase History',
+      },
+      
+      saved_items: {
+        title: 'Saved Items',
+      },
+      
+      // Support
+      support: {
+        title: 'Support',
       },
     },
   },
@@ -188,6 +213,31 @@ const resources = {
         view_past_purchases: 'Vergangene Käufe anzeigen',
         active: 'aktiv',
         saved: 'gespeichert',
+        active_listings: 'aktive Anzeigen',
+        leave_reviews: 'Bewertungen abgeben',
+        rate_purchases: 'Bewerte deine Käufe',
+        settings: 'Einstellungen',
+        account_preferences: 'Kontoeinstellungen',
+        sign_out: 'Abmelden',
+      },
+      
+      // Page titles
+      listings: {
+        title: 'Meine Anzeigen',
+        available: 'Verfügbar',
+      },
+      
+      purchase_history: {
+        title: 'Kaufhistorie',
+      },
+      
+      saved_items: {
+        title: 'Gespeicherte Artikel',
+      },
+      
+      // Support
+      support: {
+        title: 'Support',
       },
     },
   },
