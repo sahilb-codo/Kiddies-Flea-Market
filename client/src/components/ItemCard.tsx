@@ -88,12 +88,20 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
             src={item.images[0]}
             alt={item.title}
             className="w-full h-full object-cover"
+            onError={(e) => {
+              // Hide broken image and show placeholder
+              e.currentTarget.style.display = 'none';
+              const placeholder = e.currentTarget.nextElementSibling as HTMLElement;
+              if (placeholder) placeholder.style.display = 'flex';
+            }}
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-light-gray">
-            <span className="text-text-secondary">No image</span>
-          </div>
-        )}
+        ) : null}
+        <div 
+          className="w-full h-full flex items-center justify-center bg-light-gray"
+          style={{ display: item.images && item.images.length > 0 ? 'none' : 'flex' }}
+        >
+          <span className="text-text-secondary">No image</span>
+        </div>
         
         {/* Heart button overlay - only show for other users' items */}
         {!isOwner && (
