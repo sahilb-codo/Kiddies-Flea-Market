@@ -229,13 +229,13 @@ export default function MyListings() {
                             onClick={() => setLocation(`/items/${item.id}`)}
                           >
                             <Eye className="w-4 h-4 mr-2" />
-                            View
+                            {t('listings.view')}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => setLocation(`/edit-item/${item.id}`)}
                           >
                             <Edit className="w-4 h-4 mr-2" />
-                            Edit
+                            {t('listings.edit')}
                           </DropdownMenuItem>
                           {item.status === "available" && (
                             <>
@@ -294,7 +294,7 @@ export default function MyListings() {
                                 })
                               }
                             >
-                              Mark as Available
+                              {t('listings.mark_as_available')}
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem
@@ -302,7 +302,7 @@ export default function MyListings() {
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
-                            Delete
+                            {t('listings.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                         </DropdownMenu>

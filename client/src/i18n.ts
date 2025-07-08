@@ -188,6 +188,12 @@ const resources = {
         available: 'Available',
         reserved: 'Reserved',
         sold: 'Sold',
+        mark_as_reserved: 'Mark as Reserved',
+        mark_as_sold: 'Mark as Sold',
+        mark_as_available: 'Mark as Available',
+        view: 'View',
+        edit: 'Edit',
+        delete: 'Delete',
       },
       
 
@@ -380,6 +386,12 @@ const resources = {
         available: 'Verfügbar',
         reserved: 'Reserviert',
         sold: 'Verkauft',
+        mark_as_reserved: 'Als reserviert markieren',
+        mark_as_sold: 'Als verkauft markieren',
+        mark_as_available: 'Als verfügbar markieren',
+        view: 'Ansehen',
+        edit: 'Bearbeiten',
+        delete: 'Löschen',
       },
       
 

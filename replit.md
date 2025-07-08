@@ -297,6 +297,18 @@ Changelog:
     * "Sold" → "Verkauft" (German)
   - Resolved systematic approach by focusing on one section at a time as requested
 
+- July 08, 2025. My Listings dropdown menu translation fix:
+  - Fixed dropdown menu actions showing raw translation keys like "listings.mark_as_reserved"
+  - Added translation keys for all dropdown menu actions:
+    * listings.view → "View" / "Ansehen"
+    * listings.edit → "Edit" / "Bearbeiten"
+    * listings.delete → "Delete" / "Löschen"
+    * listings.mark_as_reserved → "Mark as Reserved" / "Als reserviert markieren"
+    * listings.mark_as_sold → "Mark as Sold" / "Als verkauft markieren"
+    * listings.mark_as_available → "Mark as Available" / "Als verfügbar markieren"
+  - Updated MyListings.tsx component to use translation keys instead of hardcoded text
+  - All dropdown menu items now display proper translations in both English and German
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
