@@ -56,16 +56,16 @@ const createPostItemSchema = (t: any) => z.object({
 
 type PostItemForm = z.infer<ReturnType<typeof createPostItemSchema>>;
 
-const categories = [
-  { value: "clothes", label: "Clothes" },
-  { value: "shoes", label: "Shoes" },
-  { value: "toys-games", label: "Toys & Games" },
-  { value: "baby-gear", label: "Baby Gear" },
-  { value: "furniture", label: "Furniture" },
-  { value: "books-learning", label: "Books & Learning" },
-  { value: "outdoor-sports", label: "Outdoor & Sports" },
-  { value: "party-seasonal", label: "Party & Seasonal" },
-  { value: "feeding-nursing", label: "Feeding & Nursing" },
+const getCategories = (t: any) => [
+  { value: "clothes", label: t('categories.clothes') },
+  { value: "shoes", label: t('categories.shoes') },
+  { value: "toys-games", label: t('categories.toys-games') },
+  { value: "baby-gear", label: t('categories.baby-gear') },
+  { value: "furniture", label: t('categories.furniture') },
+  { value: "books-learning", label: t('categories.books-learning') },
+  { value: "outdoor-sports", label: t('categories.outdoor-sports') },
+  { value: "party-seasonal", label: t('categories.party-seasonal') },
+  { value: "feeding-nursing", label: t('categories.feeding-nursing') },
 ];
 
 export default function PostItem() {
@@ -77,6 +77,7 @@ export default function PostItem() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [imageError, setImageError] = useState<string>("");
+  const categories = getCategories(t);
   
   const form = useForm<PostItemForm>({
     resolver: zodResolver(createPostItemSchema(t)),
@@ -150,7 +151,7 @@ export default function PostItem() {
     if (!data.isFree && (!data.price || data.price.trim() === '')) {
       form.setError("price", { 
         type: "manual", 
-        message: 'Price is required' 
+        message: t('validation.price_required') 
       });
       hasErrors = true;
     }
@@ -159,7 +160,7 @@ export default function PostItem() {
     if ((data.category === 'clothes' || data.category === 'shoes') && (!data.size || data.size.trim() === '')) {
       form.setError("size", { 
         type: "manual", 
-        message: 'Size is required' 
+        message: t('validation.size_required') 
       });
       hasErrors = true;
     }
@@ -188,23 +189,23 @@ export default function PostItem() {
             className="text-primary-teal font-medium"
             onClick={() => setLocation("/")}
           >
-            Cancel
+            {t('actions.cancel')}
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">Post Item</h1>
+          <h1 className="text-lg font-semibold text-text-dark">{t('post_item.title')}</h1>
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
             onClick={() => {
               // Check images and set error if needed
               if (images.length === 0) {
-                setImageError('At least one image is required');
+                setImageError(t('post_item.image_required'));
               }
               // Always run form validation to show other errors
               form.handleSubmit(onSubmit)();
             }}
             disabled={postItemMutation.isPending}
           >
-            {postItemMutation.isPending ? 'Loading...' : 'Post'}
+            {postItemMutation.isPending ? t('post_item.posting') : t('post_item.post_item')}
           </Button>
         </div>
       </header>
@@ -213,7 +214,7 @@ export default function PostItem() {
         {/* Photo Upload */}
         <div>
           <Label className="text-sm font-medium text-text-dark mb-3 block">
-            Upload Photos <span className="text-red-500">*</span>
+            {t('post_item.upload_images')} <span className="text-red-500">*</span>
           </Label>
           <ImageUpload
             images={images}
@@ -233,11 +234,11 @@ export default function PostItem() {
         {/* Title */}
         <div>
           <Label htmlFor="title" className="text-sm font-medium text-text-dark mb-2 block">
-            Item Title <span className="text-red-500">*</span>
+            {t('post_item.item_title')} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="title"
-            placeholder="What are you selling?"
+            placeholder={t('post_item.title_placeholder')}
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50"
             {...form.register("title")}
           />
@@ -249,11 +250,11 @@ export default function PostItem() {
         {/* Description */}
         <div>
           <Label htmlFor="description" className="text-sm font-medium text-text-dark mb-2 block">
-            Description
+            {t('post_item.description')}
           </Label>
           <Textarea
             id="description"
-            placeholder="Describe your item..."
+            placeholder={t('post_item.description_placeholder')}
             className="w-full p-4 bg-white border border-light-gray rounded-xl focus:ring-2 focus:ring-primary-teal/50 h-24"
             {...form.register("description")}
           />
@@ -266,7 +267,7 @@ export default function PostItem() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label className="text-sm font-medium text-text-dark mb-2 block">
-              Category <span className="text-red-500">*</span>
+              {t('post_item.category')} <span className="text-red-500">*</span>
             </Label>
             <Select onValueChange={(value) => {
               setSelectedCategory(value);
@@ -275,7 +276,7 @@ export default function PostItem() {
               form.setValue("size", "");
             }}>
               <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                <SelectValue placeholder="Select category" />
+                <SelectValue placeholder={t('post_item.select_category')} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -292,7 +293,7 @@ export default function PostItem() {
 
           <div>
             <Label htmlFor="size" className="text-sm font-medium text-text-dark mb-2 block">
-              Size {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
+              {t('post_item.size')} {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
             </Label>
             {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
               <Select onValueChange={(value) => {
@@ -300,7 +301,7 @@ export default function PostItem() {
                 form.clearErrors("size");
               }}>
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
-                  <SelectValue placeholder="Select size" />
+                  <SelectValue placeholder={t('post_item.size_placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(selectedCategory === "clothes" ? clothesSizes : shoesSizes).map((size) => (
@@ -313,7 +314,7 @@ export default function PostItem() {
             ) : (
               <Input
                 id="size"
-                placeholder="e.g., 92, 3T"
+                placeholder={t('post_item.size_placeholder')}
                 className="w-full p-4 bg-white border border-light-gray rounded-xl"
                 {...form.register("size", {
                   onChange: () => form.clearErrors("size")
@@ -329,11 +330,11 @@ export default function PostItem() {
         {/* Price */}
         <div>
           <Label className="text-sm font-medium text-text-dark mb-2 block">
-            Price {!isFree && <span className="text-red-500">*</span>}
+            {t('post_item.price')} {!isFree && <span className="text-red-500">*</span>}
           </Label>
           <div className="flex space-x-3">
             <Input
-              placeholder="CHF"
+              placeholder={t('post_item.price_placeholder')}
               type="number"
               step="0.01"
               disabled={isFree}
@@ -358,7 +359,7 @@ export default function PostItem() {
                 form.clearErrors("price");
               }}
             >
-              Free
+              {t('post_item.free_item')}
             </Button>
           </div>
           {form.formState.errors.price && (
@@ -369,7 +370,7 @@ export default function PostItem() {
         {/* Location */}
         <div>
           <Label htmlFor="location" className="text-sm font-medium text-text-dark mb-2 block">
-            Location <span className="text-red-500">*</span>
+            {t('post_item.location')} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="location"
@@ -403,13 +404,13 @@ export default function PostItem() {
           onClick={() => {
             // Check images and set error if needed
             if (images.length === 0) {
-              setImageError('At least one image is required');
+              setImageError(t('post_item.image_required'));
             }
             // Always run form validation to show other errors
             form.handleSubmit(onSubmit)();
           }}
         >
-          {postItemMutation.isPending ? 'Loading...' : 'Post'}
+          {postItemMutation.isPending ? t('post_item.posting') : t('post_item.post_item')}
         </Button>
       </form>
     </div>

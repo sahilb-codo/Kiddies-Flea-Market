@@ -102,6 +102,29 @@ const resources = {
         sign_out: 'Sign out',
       },
       
+      // Post Item Form
+      post_item: {
+        title: 'Post Item',
+        image_required: 'Image is required',
+        upload_images: 'Upload Images',
+        add_photos: 'Add photos of your item',
+        item_title: 'Item Title',
+        title_placeholder: 'Enter item title',
+        description: 'Description',
+        description_placeholder: 'Describe your item (optional)',
+        category: 'Category',
+        select_category: 'Select a category',
+        price: 'Price',
+        price_placeholder: 'Enter price in CHF',
+        free_item: 'Free item',
+        size: 'Size',
+        size_placeholder: 'e.g., 92, 3T',
+        location: 'Location',
+        select_location: 'Select location',
+        post_item: 'Post Item',
+        posting: 'Posting...',
+      },
+
       // Page titles
       listings: {
         title: 'My Listings',
@@ -305,6 +328,29 @@ const resources = {
         sign_out: 'Abmelden',
       },
       
+      // Post Item Form
+      post_item: {
+        title: 'Artikel einstellen',
+        image_required: 'Bild ist erforderlich',
+        upload_images: 'Bilder hochladen',
+        add_photos: 'Fügen Sie Fotos Ihres Artikels hinzu',
+        item_title: 'Artikel-Titel',
+        title_placeholder: 'Artikel-Titel eingeben',
+        description: 'Beschreibung',
+        description_placeholder: 'Beschreiben Sie Ihren Artikel (optional)',
+        category: 'Kategorie',
+        select_category: 'Kategorie auswählen',
+        price: 'Preis',
+        price_placeholder: 'Preis in CHF eingeben',
+        free_item: 'Kostenloser Artikel',
+        size: 'Größe',
+        size_placeholder: 'z.B. 92, 3T',
+        location: 'Standort',
+        select_location: 'Standort auswählen',
+        post_item: 'Artikel einstellen',
+        posting: 'Wird eingestellt...',
+      },
+
       // Page titles
       listings: {
         title: 'Meine Anzeigen',
