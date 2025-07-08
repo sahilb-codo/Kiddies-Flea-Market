@@ -21,6 +21,7 @@ import PurchaseHistory from "@/pages/PurchaseHistory";
 import Reviews from "@/pages/Reviews";
 import Support from "@/pages/Support";
 import NotFound from "@/pages/not-found";
+import InstallPrompt from "@/components/InstallPrompt";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -68,6 +69,7 @@ function App() {
         <div className="app-container bg-bg-cream">
           <Toaster />
           <Router />
+          <InstallPrompt />
         </div>
       </TooltipProvider>
     </QueryClientProvider>
