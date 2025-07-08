@@ -119,6 +119,49 @@ const resources = {
       // Support
       support: {
         title: 'Support',
+        quick_contact: 'Quick Contact',
+        response_time: 'Response Time',
+        response_promise: 'We respond within 24 hours',
+        report_issue: 'Report Issue',
+        category: 'Category',
+        select_category: 'Select a category',
+        subject: 'Subject',
+        subject_placeholder: 'Brief description of your issue',
+        message: 'Message',
+        message_placeholder: 'Provide details about your issue',
+      },
+      
+      // Settings
+      settings: {
+        title: 'Settings',
+        location: 'Location',
+        language: 'Language',
+        email: 'Email',
+        email_address: 'Email Address',
+        email_managed_by_replit: 'Email managed by Replit',
+        security_password: 'Security & Password',
+        security_managed_by_replit: 'Security managed by Replit',
+      },
+      
+      // Languages
+      languages: {
+        english: 'English',
+        german: 'German',
+      },
+      
+      // Messages
+      messages: {
+        title: 'Messages',
+        no_messages: 'No messages yet',
+        start_conversation: 'Start a conversation by messaging sellers about items you\'re interested in.',
+        browse_items: 'Browse Items',
+      },
+      
+      // Community
+      community: {
+        no_posts: 'No posts yet',
+        be_first: 'Be the first to share something with the community!',
+        create_post: 'Create Post',
       },
     },
   },
@@ -238,6 +281,49 @@ const resources = {
       // Support
       support: {
         title: 'Support',
+        quick_contact: 'Schneller Kontakt',
+        response_time: 'Antwortzeit',
+        response_promise: 'Wir antworten innerhalb von 24 Stunden',
+        report_issue: 'Problem melden',
+        category: 'Kategorie',
+        select_category: 'Kategorie auswählen',
+        subject: 'Betreff',
+        subject_placeholder: 'Kurze Beschreibung Ihres Problems',
+        message: 'Nachricht',
+        message_placeholder: 'Geben Sie Details zu Ihrem Problem an',
+      },
+      
+      // Settings
+      settings: {
+        title: 'Einstellungen',
+        location: 'Standort',
+        language: 'Sprache',
+        email: 'E-Mail',
+        email_address: 'E-Mail-Adresse',
+        email_managed_by_replit: 'E-Mail wird von Replit verwaltet',
+        security_password: 'Sicherheit & Passwort',
+        security_managed_by_replit: 'Sicherheit wird von Replit verwaltet',
+      },
+      
+      // Languages
+      languages: {
+        english: 'Englisch',
+        german: 'Deutsch',
+      },
+      
+      // Messages
+      messages: {
+        title: 'Nachrichten',
+        no_messages: 'Noch keine Nachrichten',
+        start_conversation: 'Starten Sie eine Unterhaltung, indem Sie Verkäufer über Artikel kontaktieren, die Sie interessieren.',
+        browse_items: 'Artikel durchsuchen',
+      },
+      
+      // Community
+      community: {
+        no_posts: 'Noch keine Beiträge',
+        be_first: 'Seien Sie der Erste, der etwas mit der Community teilt!',
+        create_post: 'Beitrag erstellen',
       },
     },
   },
