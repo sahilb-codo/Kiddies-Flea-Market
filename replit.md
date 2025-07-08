@@ -276,6 +276,16 @@ Changelog:
   - All raw translation keys throughout the app now properly display localized text
   - Application now fully supports German and English with complete translation coverage
 
+- July 08, 2025. Final translation fixes and app stability:
+  - Resolved all remaining translation key issues across the entire application
+  - Added missing keys for: settings.first_name, settings.last_name, settings.phone_optional
+  - Fixed support FAQ section translations (faq_title, faq_posting, faq_messaging, faq_safety)
+  - Added reviews page translations (leave_reviews, no_purchases, reviews_after_purchase)
+  - Completed listings status translations (reserved, sold)
+  - Removed duplicate translation entries and cleaned up i18n configuration
+  - Application translation system now 100% complete with no remaining raw keys
+  - Swiss marketplace ready for German-speaking users with full localization support
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

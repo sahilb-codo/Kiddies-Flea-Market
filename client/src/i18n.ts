@@ -129,6 +129,14 @@ const resources = {
         subject_placeholder: 'Brief description of your issue',
         message: 'Message',
         message_placeholder: 'Provide details about your issue',
+        submit: 'Submit',
+        faq_title: 'Frequently Asked Questions',
+        faq_posting: 'How do I post an item?',
+        faq_posting_answer: 'Click the "Post" button in the navigation, add photos and details, then submit.',
+        faq_messaging: 'How does messaging work?',
+        faq_messaging_answer: 'Click "Message Seller" on any item to start a conversation with the seller.',
+        faq_safety: 'Is it safe to meet sellers?',
+        faq_safety_answer: 'Always meet in public places and trust your instincts. Report any suspicious behavior.',
       },
       
       // Settings
@@ -141,6 +149,9 @@ const resources = {
         email_managed_by_replit: 'Email managed by Replit',
         security_password: 'Security & Password',
         security_managed_by_replit: 'Security managed by Replit',
+        first_name: 'First Name',
+        last_name: 'Last Name',
+        phone_optional: 'Phone (Optional)',
       },
       
       // Languages
@@ -163,6 +174,23 @@ const resources = {
         be_first: 'Be the first to share something with the community!',
         create_post: 'Create Post',
       },
+      
+      // Reviews
+      reviews: {
+        leave_reviews: 'Leave Reviews',
+        no_purchases: 'No purchases to review yet',
+        reviews_after_purchase: 'Reviews become available after completing purchases.',
+      },
+      
+      // Listings
+      listings: {
+        reserved: 'Reserved',
+        sold: 'Sold',
+      },
+      
+
+      
+
     },
   },
   de: {
@@ -291,6 +319,14 @@ const resources = {
         subject_placeholder: 'Kurze Beschreibung Ihres Problems',
         message: 'Nachricht',
         message_placeholder: 'Geben Sie Details zu Ihrem Problem an',
+        submit: 'Absenden',
+        faq_title: 'Häufig gestellte Fragen',
+        faq_posting: 'Wie stelle ich einen Artikel ein?',
+        faq_posting_answer: 'Klicken Sie auf "Einstellen" in der Navigation, fügen Sie Fotos und Details hinzu und senden Sie ab.',
+        faq_messaging: 'Wie funktioniert das Messaging?',
+        faq_messaging_answer: 'Klicken Sie auf "Verkäufer kontaktieren" bei einem Artikel, um eine Unterhaltung zu beginnen.',
+        faq_safety: 'Ist es sicher, Verkäufer zu treffen?',
+        faq_safety_answer: 'Treffen Sie sich immer an öffentlichen Orten und vertrauen Sie Ihrem Bauchgefühl. Melden Sie verdächtiges Verhalten.',
       },
       
       // Settings
@@ -303,6 +339,9 @@ const resources = {
         email_managed_by_replit: 'E-Mail wird von Replit verwaltet',
         security_password: 'Sicherheit & Passwort',
         security_managed_by_replit: 'Sicherheit wird von Replit verwaltet',
+        first_name: 'Vorname',
+        last_name: 'Nachname',
+        phone_optional: 'Telefon (Optional)',
       },
       
       // Languages
@@ -325,6 +364,21 @@ const resources = {
         be_first: 'Seien Sie der Erste, der etwas mit der Community teilt!',
         create_post: 'Beitrag erstellen',
       },
+      
+      // Reviews
+      reviews: {
+        leave_reviews: 'Bewertungen abgeben',
+        no_purchases: 'Noch keine Käufe zu bewerten',
+        reviews_after_purchase: 'Bewertungen werden nach abgeschlossenen Käufen verfügbar.',
+      },
+      
+      // Listings
+      listings: {
+        reserved: 'Reserviert',
+        sold: 'Verkauft',
+      },
+      
+
     },
   },
 };
