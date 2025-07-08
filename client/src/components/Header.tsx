@@ -46,7 +46,7 @@ export default function Header({ onSearch }: HeaderProps) {
             alt="Kiddies Flea Market" 
             className="h-12 w-12 object-contain"
           />
-          <h1 className="text-lg font-semibold text-primary-teal">Kiddies Flea Market</h1>
+          <h1 className="text-base sm:text-lg font-semibold text-primary-teal whitespace-nowrap">Kiddies Flea Market</h1>
         </div>
         
         <div className="flex items-center space-x-3">
