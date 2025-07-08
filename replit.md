@@ -336,6 +336,15 @@ Changelog:
   - All form categories, messages, and interface elements fully localized
   - Added comprehensive Translation System Guidelines in documentation to prevent future translation key issues
 
+- July 08, 2025. Email forwarding system implementation:
+  - Created SendGrid email service integration for support form submissions
+  - Added sendgrid.ts module with email sending functionality
+  - Updated support API route to automatically forward form submissions to sofiemaltha@gmail.com
+  - Changed contact email display from generic support@kiddiesfleamarket.com to sofiemaltha@gmail.com
+  - Support form now sends structured emails with category, subject, message, and user information
+  - Email forwarding works when SendGrid API key is configured, gracefully degrades without it
+  - Users can submit support requests through the form and owner receives immediate email notifications
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

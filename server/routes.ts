@@ -5,6 +5,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema } from "@shared/schema";
+import { sendSupportEmail } from "./sendgrid";
 import multer from "multer";
 import path from "path";
 
@@ -582,7 +583,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { subject, category, message, userEmail, userId } = req.body;
       
-      // Log support request for now - in production you'd integrate with your support system
+      // Log support request
       console.log("Support request received:", {
         userId,
         userEmail,
@@ -592,7 +593,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date().toISOString()
       });
       
-      // Future integrations: Intercom, Zendesk, email service, Slack webhook, etc.
+      // Send email to Sofie
+      const emailSent = await sendSupportEmail({
+        category,
+        subject,
+        message,
+        userEmail,
+        userId
+      });
+      
+      if (emailSent) {
+        console.log("Support email sent successfully to sofiemaltha@gmail.com");
+      } else {
+        console.warn("Failed to send support email - continuing without email");
+      }
       
       res.json({ success: true, message: "Support request submitted successfully" });
     } catch (error) {
