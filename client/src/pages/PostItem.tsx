@@ -189,9 +189,9 @@ export default function PostItem() {
             className="text-primary-teal font-medium"
             onClick={() => setLocation("/")}
           >
-            {t('actions.cancel')}
+            Abbrechen
           </Button>
-          <h1 className="text-lg font-semibold text-text-dark">{t('post_item.title')}</h1>
+          <h1 className="text-lg font-semibold text-text-dark">Artikel einstellen</h1>
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
@@ -205,7 +205,7 @@ export default function PostItem() {
             }}
             disabled={postItemMutation.isPending}
           >
-            {postItemMutation.isPending ? t('post_item.posting') : t('post_item.post_item')}
+            Einstellen
           </Button>
         </div>
       </header>
