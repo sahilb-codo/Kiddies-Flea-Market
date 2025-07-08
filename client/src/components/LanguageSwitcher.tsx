@@ -25,9 +25,6 @@ export default function LanguageSwitcher() {
           className="flex items-center space-x-1 px-2 py-1 text-text-secondary hover:bg-light-gray/50 rounded-lg"
         >
           <Globe className="w-4 h-4" />
-          <span className="text-sm font-medium">
-            {i18n.language === 'en' ? 'English' : 'Deutsch'}
-          </span>
           <ChevronDown className="w-3 h-3" />
         </Button>
       </DropdownMenuTrigger>
