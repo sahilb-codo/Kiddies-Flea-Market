@@ -231,6 +231,16 @@ Changelog:
     * Created imageCleanup utility for future maintenance of image-database consistency
   - Application now fully functional with proper image handling and no data corruption
 
+- July 08, 2025. UI and validation improvements:
+  - Implemented 50-character title limit for better mobile layout and UI consistency
+  - Fixed MyListings page layout to ensure action dropdown menus remain accessible even with long titles
+  - Updated both PostItem and EditItem forms to use the new title length limit
+  - Added comprehensive validation translation system with German/English error messages
+  - Enhanced form validation with proper i18n support for all error messages
+  - Updated PostItem and EditItem schemas to use translated validation messages
+  - Fixed flex layout issues in item cards to prevent dropdown menu cutoff
+  - All validation messages now properly display in the selected language (German/English)
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
