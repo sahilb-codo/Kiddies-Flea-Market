@@ -85,6 +85,15 @@ const resources = {
       // Profile
       profile: {
         new_member: 'New',
+        member_since: 'Member since',
+        items_sold: 'Items sold',
+        items_saved: 'Items saved',
+        my_listings: 'My Listings',
+        saved_items: 'Saved Items',
+        purchase_history: 'Purchase History',
+        view_past_purchases: 'View past purchases',
+        active: 'active',
+        saved: 'saved',
       },
     },
   },
@@ -170,6 +179,15 @@ const resources = {
       // Profile
       profile: {
         new_member: 'Neu',
+        member_since: 'Mitglied seit',
+        items_sold: 'Verkaufte Artikel',
+        items_saved: 'Gespeicherte Artikel',
+        my_listings: 'Meine Anzeigen',
+        saved_items: 'Gespeicherte Artikel',
+        purchase_history: 'Kaufhistorie',
+        view_past_purchases: 'Vergangene Käufe anzeigen',
+        active: 'aktiv',
+        saved: 'gespeichert',
       },
     },
   },

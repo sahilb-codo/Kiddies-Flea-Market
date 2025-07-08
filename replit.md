@@ -258,6 +258,14 @@ Changelog:
   - All core functionality preserved: posting items, messaging, reviews, user management
   - Ready for user to create new test items and verify all features work correctly
 
+- July 08, 2025. Fixed translation display and image handling issues:
+  - Resolved recurring image display problems by clearing broken image references from database
+  - Added comprehensive profile translation keys to prevent raw key display (profile.member_since, profile.items_sold, etc.)
+  - Fixed "profile.new_member" translation issue with proper German ("Neu") and English ("New") translations
+  - Enhanced ItemCard component with robust image fallback handling for missing images
+  - All profile page elements now properly display translated text instead of raw translation keys
+  - Image handling now gracefully shows "No image" placeholder when upload files are missing
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
