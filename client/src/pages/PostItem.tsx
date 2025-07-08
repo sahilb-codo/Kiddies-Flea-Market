@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,15 +25,15 @@ const shoesSizes = [
   "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"
 ];
 
-const createPostItemSchema = z.object({
-  title: z.string().min(1, "Title is required").max(100, "Title is too long"),
-  description: z.string().max(500, "Description is too long").optional(),
-  category: z.string().min(1, "Category is required"),
+const createPostItemSchema = (t: any) => z.object({
+  title: z.string().min(1, t('validation.title_required')).max(50, t('validation.title_too_long')),
+  description: z.string().max(500, t('validation.description_too_long')).optional(),
+  category: z.string().min(1, t('validation.category_required')),
   price: z.string().optional(),
   isFree: z.boolean().default(false),
   size: z.string().optional(),
   ageRange: z.string().optional(),
-  location: z.string().min(1, "Location is required"),
+  location: z.string().min(1, t('validation.location_required')),
 }).refine((data) => {
   // Price is required unless it's free
   if (!data.isFree && (!data.price || data.price.trim() === '')) {
@@ -40,7 +41,7 @@ const createPostItemSchema = z.object({
   }
   return true;
 }, {
-  message: "Price is required",
+  message: t('validation.price_required'),
   path: ['price']
 }).refine((data) => {
   // Size is required for clothes and shoes
@@ -49,11 +50,11 @@ const createPostItemSchema = z.object({
   }
   return true;
 }, {
-  message: "Size is required for clothes and shoes",
+  message: t('validation.size_required'),
   path: ['size']
 });
 
-type PostItemForm = z.infer<typeof createPostItemSchema>;
+type PostItemForm = z.infer<ReturnType<typeof createPostItemSchema>>;
 
 const categories = [
   { value: "clothes", label: "Clothes" },
@@ -73,11 +74,12 @@ export default function PostItem() {
   const [isFree, setIsFree] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const { toast } = useToast();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [imageError, setImageError] = useState<string>("");
   
   const form = useForm<PostItemForm>({
-    resolver: zodResolver(createPostItemSchema),
+    resolver: zodResolver(createPostItemSchema(t)),
     defaultValues: {
       title: "",
       description: "",

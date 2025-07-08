@@ -40,7 +40,7 @@ const shoesSizes = [
 ];
 
 const createEditItemSchema = (t: any) => z.object({
-  title: z.string().min(1, t('validation.title_required')).max(100, t('validation.title_too_long')),
+  title: z.string().min(1, t('validation.title_required')).max(50, t('validation.title_too_long')),
   description: z.string().max(500, t('validation.description_too_long')).optional(),
   category: z.string().min(1, t('validation.category_required')),
   price: z.string().optional(),

@@ -70,6 +70,17 @@ const resources = {
         submit: 'Submit',
         close: 'Close',
       },
+      
+      // Validation messages
+      validation: {
+        title_required: 'Title is required',
+        title_too_long: 'Title must be 50 characters or less',
+        description_too_long: 'Description must be 500 characters or less',
+        category_required: 'Category is required',
+        location_required: 'Location is required',
+        price_required: 'Price is required',
+        size_required: 'Size is required for clothes and shoes',
+      },
     },
   },
   de: {
@@ -138,6 +149,17 @@ const resources = {
         cancel: 'Abbrechen',
         submit: 'Absenden',
         close: 'Schließen',
+      },
+      
+      // Validation messages
+      validation: {
+        title_required: 'Titel ist erforderlich',
+        title_too_long: 'Titel darf maximal 50 Zeichen lang sein',
+        description_too_long: 'Beschreibung darf maximal 500 Zeichen lang sein',
+        category_required: 'Kategorie ist erforderlich',
+        location_required: 'Standort ist erforderlich',
+        price_required: 'Preis ist erforderlich',
+        size_required: 'Größe ist für Kleidung und Schuhe erforderlich',
       },
     },
   },
