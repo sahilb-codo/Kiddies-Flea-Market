@@ -359,34 +359,17 @@ Changelog:
   - Made community page more casual with "Sei der Erste" instead of formal "Seien Sie der Erste"
   - Ensured complete language separation with no mixed language content in either version
 
-- July 08, 2025. PWA implementation and deployment fixes (rolled back due to deployment issues):
+- July 08, 2025. PWA implementation and rollback to stable version:
   - Initially implemented comprehensive PWA system with manifest, service worker, and install prompts
   - Discovered deployment configuration conflicts causing 404 errors on production
-  - Rolled back PWA features to restore stable deployment
-  - Fixed critical deployment bug: server environment detection using app.get("env") vs process.env.NODE_ENV
-  - Corrected production deployment routing to ensure proper static file serving
-  - Implemented deployment fallback: production uses development Vite server to ensure functionality
-  - Build process issues (timeout with Lucide icons) resolved by serving development version in production
-  - This ensures Swiss marketplace app works correctly in deployed environment with full feature set
-  - Transformed web app into downloadable mobile app using PWA technology
-  - Created comprehensive PWA manifest with app metadata (name, icons, display mode)
-  - Implemented service worker for offline functionality and caching
-  - Added custom app icons (192x192 and 512x512) with marketplace branding
-  - Created InstallPrompt component with smart install banner
-  - Added PWA meta tags for iOS and Android compatibility
-  - Integrated install translations for German/English localization
-  - Users can now install app directly to phone home screen for native-like experience
-  - App opens in standalone mode without browser UI when installed
-  - Automatic install prompt appears after 8 seconds for eligible users
-  - Install banner dismisses for 24 hours when closed by user
-  - Fixed Safari 404 deployment issues and PWA file serving
-  - Removed diagnostic tools for clean production experience
-  - Enhanced install button functionality with proper error handling
-  - Fixed production deployment routing (NODE_ENV vs app.get("env"))
-  - Automated PWA file copying for production builds
-  - Streamlined PWA file serving with unified servePWAFile function
-  - Fixed ES module compatibility issues in build scripts
-  - Ensured proper static file serving for both development and production environments
+  - Multiple attempts to fix deployment issues (environment detection, file serving, build process)
+  - Build process complications with Lucide React icons causing timeouts
+  - **DECISION: Complete rollback to stable pre-PWA version**
+  - Removed all PWA-related files: InstallPrompt, PWADiagnostic, pwa.ts, manifest.json, service worker
+  - Cleaned up HTML meta tags related to PWA functionality
+  - Reverted server configuration to original stable state
+  - App now back to reliable web application without PWA features
+  - All core marketplace functionality preserved: German/English localization, messaging, reviews, item management
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
