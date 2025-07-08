@@ -194,9 +194,9 @@ export default function MyListings() {
 
                   {/* Item Details */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0 max-w-[calc(100%-40px)]">
-                        <h3 className="font-semibold text-text-dark truncate">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-text-dark truncate pr-2">
                           {item.title}
                         </h3>
                         <div className="flex items-center space-x-2 mt-1">
@@ -213,13 +213,13 @@ export default function MyListings() {
                       </div>
 
                       {/* Actions Menu */}
-                      <div className="flex-shrink-0 w-8 flex justify-end">
+                      <div className="flex-shrink-0 ml-auto">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="p-2 hover:bg-light-gray/50 h-8 w-8"
+                              className="p-2 hover:bg-light-gray/50"
                             >
                               <MoreVertical className="w-4 h-4" />
                             </Button>
