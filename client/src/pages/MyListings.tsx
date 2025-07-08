@@ -194,8 +194,8 @@ export default function MyListings() {
 
                   {/* Item Details */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0 max-w-[calc(100%-40px)]">
                         <h3 className="font-semibold text-text-dark truncate">
                           {item.title}
                         </h3>
@@ -207,19 +207,19 @@ export default function MyListings() {
                             {item.isFree ? "FREE" : `CHF ${item.price}`}
                           </span>
                         </div>
-                        <p className="text-sm text-text-secondary mt-1 capitalize">
+                        <p className="text-sm text-text-secondary mt-1 capitalize truncate">
                           {item.category?.replace('-', ' ')} • {item.location}
                         </p>
                       </div>
 
                       {/* Actions Menu */}
-                      <div className="flex-shrink-0">
+                      <div className="flex-shrink-0 w-8 flex justify-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="p-2 hover:bg-light-gray/50"
+                              className="p-2 hover:bg-light-gray/50 h-8 w-8"
                             >
                               <MoreVertical className="w-4 h-4" />
                             </Button>
