@@ -16,16 +16,8 @@ if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
 }
 
-// Preserve uploads directory during deployment
-const uploadsDir = path.resolve('uploads');
-const distUploadsDir = path.resolve('dist/uploads');
-
-if (fs.existsSync(uploadsDir)) {
-  console.log('Preserving uploads directory...');
-  // Copy entire uploads directory to dist
-  execSync(`cp -r ${uploadsDir} ${distUploadsDir}`, { stdio: 'inherit' });
-  console.log('Uploads directory preserved for deployment');
-}
+// Images are now stored in client/public/uploads and automatically included in build
+console.log('Images are stored in client/public/uploads and included in build by default');
 
 // Copy the actual client files to dist/public
 console.log('Copying client files...');
