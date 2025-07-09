@@ -6,13 +6,14 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema } from "@shared/schema";
 import { sendSupportEmail } from "./sendgrid";
+import { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured } from "./cloudinary";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-// Configure multer for image uploads - store in client/public for deployment persistence
+// Configure multer for image uploads - use memory storage for Cloudinary
 const upload = multer({
-  dest: "client/public/uploads/",
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit
     files: 5, // Maximum 5 files
@@ -140,8 +141,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const files = req.files as Express.Multer.File[];
       
-      // Process uploaded images
-      const imageUrls = files?.map(file => `/uploads/${file.filename}`) || [];
+      // Process uploaded images with Cloudinary
+      const imageUrls: string[] = [];
+      
+      if (files && files.length > 0) {
+        if (isCloudinaryConfigured()) {
+          // Upload to Cloudinary
+          for (const file of files) {
+            try {
+              const result = await uploadToCloudinary(
+                file.buffer,
+                `${Date.now()}-${file.originalname}`,
+                'kiddies-flea-market'
+              );
+              imageUrls.push(result.secure_url);
+            } catch (error) {
+              console.error('Error uploading to Cloudinary:', error);
+              return res.status(500).json({ message: "Failed to upload image to cloud storage" });
+            }
+          }
+        } else {
+          // Fallback to local storage if Cloudinary not configured
+          const uploadDir = "client/public/uploads/";
+          if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+          }
+          
+          for (const file of files) {
+            const filename = `${Date.now()}-${file.originalname}`;
+            const filepath = path.join(uploadDir, filename);
+            fs.writeFileSync(filepath, file.buffer);
+            imageUrls.push(`/uploads/${filename}`);
+          }
+        }
+      }
       
       const itemData = {
         ...req.body,
@@ -208,8 +241,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Add new uploaded images
         if (files && files.length > 0) {
-          const newImageUrls = files.map(file => `/uploads/${file.filename}`);
-          imageUrls = [...imageUrls, ...newImageUrls];
+          if (isCloudinaryConfigured()) {
+            // Upload to Cloudinary
+            for (const file of files) {
+              try {
+                const result = await uploadToCloudinary(
+                  file.buffer,
+                  `${Date.now()}-${file.originalname}`,
+                  'kiddies-flea-market'
+                );
+                imageUrls.push(result.secure_url);
+              } catch (error) {
+                console.error('Error uploading to Cloudinary:', error);
+                return res.status(500).json({ message: "Failed to upload image to cloud storage" });
+              }
+            }
+          } else {
+            // Fallback to local storage
+            const uploadDir = "client/public/uploads/";
+            if (!fs.existsSync(uploadDir)) {
+              fs.mkdirSync(uploadDir, { recursive: true });
+            }
+            
+            for (const file of files) {
+              const filename = `${Date.now()}-${file.originalname}`;
+              const filepath = path.join(uploadDir, filename);
+              fs.writeFileSync(filepath, file.buffer);
+              imageUrls.push(`/uploads/${filename}`);
+            }
+          }
         }
       }
 
@@ -613,6 +673,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to submit support request:", error);
       res.status(500).json({ message: "Failed to submit support request" });
+    }
+  });
+
+  // Test Cloudinary endpoint
+  app.get('/api/test-cloudinary', async (req, res) => {
+    try {
+      const isConfigured = isCloudinaryConfigured();
+      res.json({ 
+        cloudinaryConfigured: isConfigured,
+        message: isConfigured ? 'Cloudinary is configured and ready' : 'Cloudinary not configured'
+      });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
   });
 
