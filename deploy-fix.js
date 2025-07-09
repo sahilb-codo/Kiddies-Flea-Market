@@ -19,6 +19,10 @@ if (!fs.existsSync(publicDir)) {
 // Images are now stored in client/public/uploads and automatically included in build
 console.log('Images are stored in client/public/uploads and included in build by default');
 
+// For production deployment, we need to set up environment separation
+console.log('Setting up production environment...');
+execSync('NODE_ENV=production node environment-setup.js', { stdio: 'inherit' });
+
 // Copy the actual client files to dist/public
 console.log('Copying client files...');
 try {

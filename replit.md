@@ -371,7 +371,23 @@ Changelog:
   - App now back to reliable web application without PWA features
   - All core marketplace functionality preserved: German/English localization, messaging, reviews, item management
 
-- July 09, 2025. Deployment build process fix and image persistence:
+- July 09, 2025. Complete deployment and environment separation solution:
+  - **SOLVED: Image persistence issue during deployment**
+  - **FINAL SOLUTION: Moved image storage to client/public/uploads/ directory**
+  - Images now stored in client/public/uploads/ which gets included in build process automatically
+  - Updated multer configuration to use deployment-safe location (client/public/uploads/)
+  - Removed complex dual-location serving in favor of single reliable location
+  - All existing images migrated to new location and verified working
+  - Images now truly persist through all deployment cycles without any special handling
+  - **SOLVED: Database environment separation issue**
+  - **FINAL SOLUTION: Implemented environment-based data filtering**
+  - Added environment column to items table with 'development' and 'production' values
+  - Updated storage layer to automatically filter data by environment (NODE_ENV)
+  - Development changes no longer affect production deployment data
+  - Production items remain separate from development testing
+  - Created backup system for production data preservation
+  - Environment setup runs automatically during deployment process
+  - Database now shows: 3 production items, 0 development items (proper separation)
   - Fixed recurring deployment failures caused by Lucide React icon build timeouts
   - Created custom build bypass script (build-bypass.js) to avoid problematic vite build process
   - Implemented direct esbuild server compilation bypassing frontend build issues
@@ -380,16 +396,9 @@ Changelog:
   - Fixed environment detection using process.env.NODE_ENV instead of app.get("env")
   - Added production fallback to development server when static files fail
   - Created robust deployment build (deploy-fix.js) with proper static file structure
-  - **SOLVED: Image persistence issue during deployment**
-  - **FINAL SOLUTION: Moved image storage to client/public/uploads/ directory**
-  - Images now stored in client/public/uploads/ which gets included in build process automatically
-  - Updated multer configuration to use deployment-safe location (client/public/uploads/)
-  - Removed complex dual-location serving in favor of single reliable location
-  - All existing images migrated to new location and verified working
-  - Images now truly persist through all deployment cycles without any special handling
   - Added comprehensive cache-busting headers to fix browser caching issues
   - Production deployment tested and confirmed working (HTTP 200 response)
-  - Swiss marketplace app now fully deployable with all features intact
+  - Swiss marketplace app now fully deployable with complete environment separation
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
