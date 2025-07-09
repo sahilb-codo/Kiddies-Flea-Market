@@ -9,6 +9,8 @@ app.use(express.urlencoded({ extended: false }));
 // Force cache busting for deployment
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.set('ETag', 'v1752043656561');
+  res.set('Last-Modified', new Date().toUTCString());
   res.set('Pragma', 'no-cache');
   res.set('Expires', '0');
   next();

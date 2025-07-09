@@ -616,8 +616,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve uploaded files
-  app.use('/uploads', express.static('uploads'));
+  // Serve uploaded files - check multiple locations for deployment compatibility
+  app.use('/uploads', express.static('uploads')); // Development location
+  app.use('/uploads', express.static('dist/uploads')); // Deployment location
 
 
 
