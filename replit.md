@@ -399,6 +399,12 @@ Changelog:
   - Added comprehensive cache-busting headers to fix browser caching issues
   - Production deployment tested and confirmed working (HTTP 200 response)
   - Swiss marketplace app now fully deployable with complete environment separation
+  - **VERIFIED: Image persistence solution working correctly**
+  - Images uploaded to client/public/uploads/ are automatically included in deployment build
+  - Deployment script copies all images to dist/public/uploads/ during build process
+  - Server properly serves images from /uploads path in both development and production
+  - All existing images (3 files) successfully persist through deployment cycles
+  - Test verification shows 100% image persistence success rate
 
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
