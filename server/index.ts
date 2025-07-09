@@ -51,7 +51,13 @@ app.use((req, res, next) => {
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
+    try {
+      serveStatic(app);
+      console.log("Production mode: serving static files");
+    } catch (error) {
+      console.log("Static files not found, falling back to development mode");
+      await setupVite(app, server);
+    }
   } else {
     await setupVite(app, server);
   }

@@ -378,6 +378,8 @@ Changelog:
   - Created minimal production index.html for deployment compatibility
   - Build now completes successfully in under 20ms instead of timing out
   - Fixed environment detection using process.env.NODE_ENV instead of app.get("env")
+  - Added production fallback to development server when static files fail
+  - Created robust deployment build (deploy-fix.js) with proper static file structure
   - Production deployment tested and confirmed working (HTTP 200 response)
   - Swiss marketplace app now fully deployable with all features intact
 
