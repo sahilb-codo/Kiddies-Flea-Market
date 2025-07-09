@@ -10,9 +10,9 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-// Configure multer for image uploads
+// Configure multer for image uploads - store in client/public for deployment persistence
 const upload = multer({
-  dest: "uploads/",
+  dest: "client/public/uploads/",
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit
     files: 5, // Maximum 5 files
@@ -616,9 +616,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve uploaded files - check multiple locations for deployment compatibility
-  app.use('/uploads', express.static('uploads')); // Development location
-  app.use('/uploads', express.static('dist/uploads')); // Deployment location
+  // Serve uploaded files from client/public/uploads (deployment-safe location)
+  app.use('/uploads', express.static('client/public/uploads'));
 
 
 
