@@ -17,7 +17,7 @@ if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
 }
 
-// Create a minimal index.html that redirects to development server
+// Create a minimal index.html that works in production
 const indexHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,10 +25,12 @@ const indexHtml = `<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kiddies Flea Market</title>
     <script>
-        // Redirect to development server in production
-        if (window.location.hostname !== 'localhost') {
-            window.location.href = window.location.origin;
-        }
+        // Force reload to development server if static files aren't loading properly
+        setTimeout(() => {
+            if (!window.location.hash) {
+                window.location.reload();
+            }
+        }, 2000);
     </script>
 </head>
 <body>
@@ -36,7 +38,7 @@ const indexHtml = `<!DOCTYPE html>
         <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif;">
             <div style="text-align: center;">
                 <h1>Kiddies Flea Market</h1>
-                <p>Loading...</p>
+                <p>Starting Swiss marketplace...</p>
             </div>
         </div>
     </div>
