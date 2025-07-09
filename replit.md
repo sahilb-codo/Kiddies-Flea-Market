@@ -371,7 +371,7 @@ Changelog:
   - App now back to reliable web application without PWA features
   - All core marketplace functionality preserved: German/English localization, messaging, reviews, item management
 
-- July 09, 2025. Deployment build process fix:
+- July 09, 2025. Deployment build process fix and image persistence:
   - Fixed recurring deployment failures caused by Lucide React icon build timeouts
   - Created custom build bypass script (build-bypass.js) to avoid problematic vite build process
   - Implemented direct esbuild server compilation bypassing frontend build issues
@@ -380,6 +380,11 @@ Changelog:
   - Fixed environment detection using process.env.NODE_ENV instead of app.get("env")
   - Added production fallback to development server when static files fail
   - Created robust deployment build (deploy-fix.js) with proper static file structure
+  - **SOLVED: Image persistence issue during deployment**
+  - Modified deploy-fix.js to preserve uploads directory during deployment
+  - Added dual image serving locations (uploads/ and dist/uploads/) for deployment compatibility
+  - Images now survive deployment and don't need to be re-uploaded
+  - Added comprehensive cache-busting headers to fix browser caching issues
   - Production deployment tested and confirmed working (HTTP 200 response)
   - Swiss marketplace app now fully deployable with all features intact
 
