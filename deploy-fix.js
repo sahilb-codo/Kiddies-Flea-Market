@@ -64,6 +64,28 @@ try {
   `;
   fs.writeFileSync(path.resolve(assetsDir, 'index.js'), basicJS);
   
+  // Ensure uploads directory exists and is copied to dist
+  console.log('Ensuring uploads directory in dist...');
+  const uploadsDir = path.resolve('client/public/uploads');
+  const distUploadsDir = path.resolve(publicDir, 'uploads');
+  
+  if (!fs.existsSync(distUploadsDir)) {
+    fs.mkdirSync(distUploadsDir, { recursive: true });
+  }
+  
+  // Copy existing uploads if they exist
+  if (fs.existsSync(uploadsDir)) {
+    const uploadFiles = fs.readdirSync(uploadsDir);
+    uploadFiles.forEach(file => {
+      const srcFile = path.join(uploadsDir, file);
+      const destFile = path.join(distUploadsDir, file);
+      if (fs.statSync(srcFile).isFile()) {
+        fs.copyFileSync(srcFile, destFile);
+      }
+    });
+    console.log(`Copied ${uploadFiles.length} upload files to dist`);
+  }
+  
   console.log('Client files copied successfully');
 } catch (error) {
   console.error('Error copying client files:', error);
