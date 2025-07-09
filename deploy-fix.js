@@ -37,13 +37,21 @@ try {
   `;
   fs.writeFileSync(path.resolve(assetsDir, 'index.css'), basicCSS);
   
-  // Create basic JS file that redirects to development server
+  // Create basic JS file that handles cache busting
   const basicJS = `
-    console.log('Deployment mode - redirecting to development server');
-    // Force development server mode
+    console.log('Deployment mode - cache busting active');
+    // Clear any cached data and force reload
+    if ('caches' in window) {
+      caches.keys().then(function(names) {
+        names.forEach(function(name) {
+          caches.delete(name);
+        });
+      });
+    }
+    // Force development server mode with cache bust
     if (window.location.hostname !== 'localhost') {
       setTimeout(() => {
-        window.location.reload();
+        window.location.href = window.location.origin + '?v=' + Date.now();
       }, 1000);
     }
   `;
