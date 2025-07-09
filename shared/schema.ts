@@ -55,6 +55,7 @@ export const items = pgTable("items", {
   images: text("images").array(),
   sellerId: varchar("seller_id").notNull().references(() => users.id),
   status: varchar("status").default("available"), // available, reserved, sold
+  environment: varchar("environment").default("development"), // development, production
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

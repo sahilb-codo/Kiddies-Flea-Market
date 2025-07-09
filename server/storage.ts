@@ -20,8 +20,15 @@ import {
   type Review,
   type InsertReview,
 } from "@shared/schema";
-import { db } from "./db";
+import { db, dbConfig } from "./db";
 import { eq, desc, and, or, sql, inArray, ilike } from "drizzle-orm";
+
+// Environment filtering helper
+const getEnvironmentFilter = () => {
+  const environment = dbConfig.environment;
+  console.log(`Database operations using environment: ${environment}`);
+  return environment;
+};
 
 export interface IStorage {
   // User operations - mandatory for Replit Auth
@@ -158,6 +165,11 @@ export class DatabaseStorage implements IStorage {
     }).from(items).leftJoin(users, eq(items.sellerId, users.id));
     
     const conditions = [];
+    
+    // Always filter by environment to separate development and production data
+    const environment = getEnvironmentFilter();
+    conditions.push(eq(items.environment, environment));
+    
     if (filters?.category) {
       conditions.push(eq(items.category, filters.category));
     }
@@ -256,12 +268,15 @@ export class DatabaseStorage implements IStorage {
       })
       .from(items)
       .leftJoin(users, eq(items.sellerId, users.id))
-      .where(eq(items.id, id));
+      .where(and(eq(items.id, id), eq(items.environment, getEnvironmentFilter())));
     return result;
   }
 
   async createItem(item: InsertItem): Promise<Item> {
-    const [newItem] = await db.insert(items).values(item).returning();
+    // Add environment to new items
+    const environment = getEnvironmentFilter();
+    const itemWithEnv = { ...item, environment };
+    const [newItem] = await db.insert(items).values(itemWithEnv).returning();
     return newItem;
   }
 
