@@ -148,6 +148,8 @@ const resources = {
       
       saved_items: {
         title: 'Saved Items',
+        saved_item: 'saved item',
+        saved_items: 'saved items',
       },
       
       // Support
@@ -380,6 +382,8 @@ const resources = {
       
       saved_items: {
         title: 'Gespeicherte Artikel',
+        saved_item: 'gespeicherter Artikel',
+        saved_items: 'gespeicherte Artikel',
       },
       
       // Support

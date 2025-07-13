@@ -254,9 +254,13 @@ export default function ItemDetails() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <img
-                src={user?.profileImageUrl || "/default-avatar.png"}
+                src={user?.profileImageUrl || "/default-avatar.svg"}
                 alt={`${user?.firstName} ${user?.lastName}`}
                 className="w-12 h-12 rounded-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = "/default-avatar.svg";
+                }}
               />
               <div>
                 <p className="font-medium text-text-dark">
@@ -278,9 +282,13 @@ export default function ItemDetails() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <img
-                src={item.seller.profileImageUrl || "/default-avatar.png"}
+                src={item.seller.profileImageUrl || "/default-avatar.svg"}
                 alt={`${item.seller.firstName} ${item.seller.lastName}`}
                 className="w-12 h-12 rounded-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = "/default-avatar.svg";
+                }}
               />
               <div>
                 <p className="font-medium text-text-dark">
