@@ -100,7 +100,11 @@ export default function Messages() {
               >
                 <div className="flex items-center space-x-3">
                   <img
-                    src={conversation.seller.profileImageUrl || "/default-avatar.png"}
+                    src={conversation.seller.profileImageUrl || "/default-avatar.svg"}
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = "/default-avatar.svg";
+                    }}
                     alt={`${conversation.seller.firstName} ${conversation.seller.lastName}`}
                     className="w-12 h-12 rounded-full object-cover"
                   />

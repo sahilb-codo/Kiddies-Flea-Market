@@ -85,11 +85,17 @@ export default function Profile() {
                   src={(user as any).profileImageUrl}
                   alt="Profile"
                   className="w-full h-full rounded-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "/default-avatar.svg";
+                  }}
                 />
               ) : (
-                <span className="text-white font-bold text-2xl">
-                  {(user as any)?.firstName?.charAt(0) || (user as any)?.id?.substring(0, 2).toUpperCase()}
-                </span>
+                <img
+                  src="/default-avatar.svg"
+                  alt="Profile"
+                  className="w-full h-full rounded-full object-cover"
+                />
               )}
             </div>
             <div>

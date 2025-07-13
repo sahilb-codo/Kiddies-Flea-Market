@@ -173,13 +173,17 @@ export default function Community() {
                       src={post.author.profileImageUrl}
                       alt={`${post.author.firstName} ${post.author.lastName}`}
                       className="w-10 h-10 rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = "/default-avatar.svg";
+                      }}
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-primary-teal flex items-center justify-center">
-                      <span className="text-white font-semibold text-sm">
-                        {post.author?.firstName?.charAt(0) || post.authorId.substring(0, 2).toUpperCase()}
-                      </span>
-                    </div>
+                    <img
+                      src="/default-avatar.svg"
+                      alt={`${post.author?.firstName} ${post.author?.lastName}`}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
                   )}
                   <div>
                     <h3 className="font-medium text-text-dark">
