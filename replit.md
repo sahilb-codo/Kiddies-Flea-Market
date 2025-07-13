@@ -427,6 +427,17 @@ Changelog:
   - Test endpoint confirms Cloudinary is properly configured and responsive
   - Swiss marketplace app now production-ready for multiple users with reliable image storage
 
+- July 10, 2025. Production deployment bug fixes:
+  - **Fixed profile picture display issue** - users showing question marks instead of profile images
+  - Added default avatar fallback system with SVG placeholder for missing profile images
+  - Updated ItemDetails component with proper error handling for broken profile image URLs
+  - **Fixed Saved Items page translation issue** - removed raw "saved_items.saved_item" text display
+  - Added missing translation keys for saved_items.saved_item and saved_items.saved_items in both English and German
+  - **Fixed 404 error when clicking saved items** - corrected routing mismatch
+  - Updated SavedItems page navigation from /item/:id to /items/:id to match App.tsx routing configuration
+  - All saved items now properly navigate to item details page without 404 errors
+  - Production deployment now fully functional with proper error handling and user experience
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

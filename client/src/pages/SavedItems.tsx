@@ -133,7 +133,7 @@ export default function SavedItems() {
                   {/* Card content */}
                   <div 
                     className="cursor-pointer"
-                    onClick={() => setLocation(`/item/${item.id}`)}
+                    onClick={() => setLocation(`/items/${item.id}`)}
                   >
                     {/* Image */}
                     <div className="aspect-square bg-gray-100 overflow-hidden">
