@@ -438,6 +438,22 @@ Changelog:
   - All saved items now properly navigate to item details page without 404 errors
   - Production deployment now fully functional with proper error handling and user experience
 
+- July 13, 2025. Buyer Selection System Implementation:
+  - **SOLVED: Accurate purchase tracking for multiple interested buyers**
+  - **IMPLEMENTED: Buyer selection dialog when marking items as sold**
+  - Created BuyerSelectionDialog component with radio button selection interface
+  - Added /api/items/:id/potential-buyers endpoint to fetch users who messaged about an item
+  - Enhanced updateItemStatusMutation to accept buyerId parameter for accurate purchase records
+  - Updated My Listings dropdown menus to open buyer selection dialog when marking as "sold"
+  - System now shows list of users who messaged about the item with profile pictures and names
+  - Seller can select the actual buyer from dropdown before confirming "sold" status
+  - Purchase history now accurately reflects who actually purchased each item
+  - Maintains backwards compatibility with automatic buyer detection for existing items
+  - **PRODUCTION READY: Accurate purchase tracking for Swiss marketplace**
+  - Added comprehensive German/English translations for buyer selection interface
+  - Dialog shows "No interested buyers" message if no one has messaged about the item
+  - Enhanced data integrity by ensuring purchase records link to correct buyers
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface

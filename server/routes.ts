@@ -121,6 +121,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/items/:id/potential-buyers', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      
+      // Check if user owns the item
+      const item = await storage.getItem(itemId);
+      if (!item || item.sellerId !== userId) {
+        return res.status(403).json({ message: "Not authorized to view buyers for this item" });
+      }
+
+      // Get all conversations for this item
+      const conversations = await storage.getConversations(userId);
+      const itemConversations = conversations.filter(conv => conv.itemId === itemId);
+      
+      // Extract unique buyers
+      const buyers = itemConversations.map(conv => ({
+        id: conv.buyerId,
+        name: `${conv.buyer.firstName} ${conv.buyer.lastName}`,
+        profileImageUrl: conv.buyer.profileImageUrl,
+        conversationId: conv.id,
+      }));
+      
+      // Remove duplicates by buyer ID
+      const uniqueBuyers = buyers.filter((buyer, index, self) => 
+        index === self.findIndex(b => b.id === buyer.id)
+      );
+      
+      res.json(uniqueBuyers);
+    } catch (error) {
+      console.error("Error fetching potential buyers:", error);
+      res.status(500).json({ message: "Failed to fetch potential buyers" });
+    }
+  });
+
   app.post('/api/items', isAuthenticated, (req: any, res: any, next: any) => {
     upload.array('images', 5)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -299,18 +334,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If item is being marked as sold, create a purchase record
       if (updateData.status === 'sold' && item.status !== 'sold') {
         try {
-          // Find the most recent conversation for this item to determine the buyer
-          const conversations = await storage.getConversations(userId);
-          const itemConversation = conversations.find(conv => conv.itemId === id);
-          
-          if (itemConversation) {
+          // Check if a specific buyer was selected
+          if (req.body.buyerId) {
             await storage.createPurchaseRecord({
-              buyerId: itemConversation.buyerId,
+              buyerId: req.body.buyerId,
               itemId: id,
               sellerId: userId,
               price: updatedItem?.price || item.price,
               isFree: updatedItem?.isFree || item.isFree,
             });
+          } else {
+            // Fallback to most recent conversation (for backwards compatibility)
+            const conversations = await storage.getConversations(userId);
+            const itemConversation = conversations.find(conv => conv.itemId === id);
+            
+            if (itemConversation) {
+              await storage.createPurchaseRecord({
+                buyerId: itemConversation.buyerId,
+                itemId: id,
+                sellerId: userId,
+                price: updatedItem?.price || item.price,
+                isFree: updatedItem?.isFree || item.isFree,
+              });
+            }
           }
         } catch (error) {
           console.error("Error creating purchase record:", error);
