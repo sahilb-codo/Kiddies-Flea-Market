@@ -159,7 +159,11 @@ export default function ConversationDetail() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <img
-            src={otherUser.profileImageUrl || "/default-avatar.png"}
+            src={otherUser.profileImageUrl || "/default-avatar.svg"}
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = "/default-avatar.svg";
+            }}
             alt={`${otherUser.firstName} ${otherUser.lastName}`}
             className="w-10 h-10 rounded-full object-cover"
           />

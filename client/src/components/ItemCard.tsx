@@ -172,9 +172,13 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-light-gray">
           <div className="flex items-center space-x-2">
             <img
-              src={item.seller.profileImageUrl || "/default-avatar.png"}
+              src={item.seller.profileImageUrl || "/default-avatar.svg"}
               alt={`${item.seller.firstName} ${item.seller.lastName}`}
               className="w-6 h-6 rounded-full object-cover"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = "/default-avatar.svg";
+              }}
             />
             <div className="flex flex-col">
               <span className="text-sm text-text-dark">
