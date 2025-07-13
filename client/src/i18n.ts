@@ -140,6 +140,9 @@ const resources = {
         view: 'View',
         edit: 'Edit',
         delete: 'Delete',
+        select_buyer: 'Select Buyer',
+        select_buyer_description: 'Who did you sell this item to?',
+        no_interested_buyers: 'No one has messaged you about this item yet.',
       },
       
       purchase_history: {
@@ -488,6 +491,9 @@ const resources = {
         view: 'Ansehen',
         edit: 'Bearbeiten',
         delete: 'Löschen',
+        select_buyer: 'Käufer auswählen',
+        select_buyer_description: 'An wen hast du diesen Artikel verkauft?',
+        no_interested_buyers: 'Noch niemand hat dir zu diesem Artikel geschrieben.',
       },
       
       // Language selector

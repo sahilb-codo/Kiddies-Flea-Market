@@ -1,6 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Edit, Trash2, Eye, MoreVertical, MapPin, Star } from "lucide-react";
@@ -14,12 +15,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import BuyerSelectionDialog from "@/components/BuyerSelectionDialog";
 
 export default function MyListings() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const [buyerDialogOpen, setBuyerDialogOpen] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
 
   const { data: myItems = [], isLoading } = useQuery<Item[]>({
     queryKey: ["/api/my-items"],
@@ -51,11 +55,11 @@ export default function MyListings() {
   });
 
   const updateItemStatusMutation = useMutation({
-    mutationFn: async ({ itemId, status }: { itemId: number; status: string }) => {
+    mutationFn: async ({ itemId, status, buyerId }: { itemId: number; status: string; buyerId?: string }) => {
       const response = await fetch(`/api/items/${itemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, buyerId }),
       });
       if (!response.ok) throw new Error("Failed to update item status");
       return response.json();
@@ -76,6 +80,22 @@ export default function MyListings() {
       });
     },
   });
+
+  const handleMarkAsSold = (itemId: number) => {
+    setSelectedItemId(itemId);
+    setBuyerDialogOpen(true);
+  };
+
+  const handleBuyerSelection = (buyerId: string) => {
+    if (selectedItemId) {
+      updateItemStatusMutation.mutate({ 
+        itemId: selectedItemId, 
+        status: 'sold', 
+        buyerId 
+      });
+      setSelectedItemId(null);
+    }
+  };
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
@@ -250,12 +270,7 @@ export default function MyListings() {
                                 {t('listings.mark_as_reserved')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={() =>
-                                  updateItemStatusMutation.mutate({
-                                    itemId: item.id,
-                                    status: "sold",
-                                  })
-                                }
+                                onClick={() => handleMarkAsSold(item.id)}
                               >
                                 {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
@@ -264,12 +279,7 @@ export default function MyListings() {
                           {item.status === "reserved" && (
                             <>
                               <DropdownMenuItem
-                                onClick={() =>
-                                  updateItemStatusMutation.mutate({
-                                    itemId: item.id,
-                                    status: "sold",
-                                  })
-                                }
+                                onClick={() => handleMarkAsSold(item.id)}
                               >
                                 {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
@@ -315,6 +325,14 @@ export default function MyListings() {
           </div>
         )}
       </div>
+      
+      {/* Buyer Selection Dialog */}
+      <BuyerSelectionDialog
+        open={buyerDialogOpen}
+        onOpenChange={setBuyerDialogOpen}
+        itemId={selectedItemId || 0}
+        onSelectBuyer={handleBuyerSelection}
+      />
     </div>
   );
 }
