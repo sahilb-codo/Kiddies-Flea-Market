@@ -262,11 +262,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Upload to Cloudinary
           for (const file of files) {
             try {
-              const result = await uploadToCloudinary(
-                file.buffer,
-                `${Date.now()}-${file.originalname}`,
-                'kiddies-flea-market'
-              );
+              const result = await uploadToCloudinary(file.buffer, {
+                folder: 'kiddies-flea-market',
+                public_id: `${Date.now()}-${file.originalname.split('.')[0]}`
+              });
               imageUrls.push(result.secure_url);
             } catch (error) {
               console.error('Error uploading to Cloudinary:', error);
@@ -358,11 +357,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Upload to Cloudinary
             for (const file of files) {
               try {
-                const result = await uploadToCloudinary(
-                  file.buffer,
-                  `${Date.now()}-${file.originalname}`,
-                  'kiddies-flea-market'
-                );
+                const result = await uploadToCloudinary(file.buffer, {
+                  folder: 'kiddies-flea-market',
+                  public_id: `${Date.now()}-${file.originalname.split('.')[0]}`
+                });
                 imageUrls.push(result.secure_url);
               } catch (error) {
                 console.error('Error uploading to Cloudinary:', error);
