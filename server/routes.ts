@@ -47,15 +47,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName, phone, location } = req.body;
+      const { firstName, lastName, phone, location, email } = req.body;
       
-      console.log("Profile update request:", { userId, firstName, lastName, phone, location });
+      console.log("Profile update request:", { userId, firstName, lastName, phone, location, email });
       
       const updatedUser = await storage.updateUserProfile(userId, {
         firstName,
         lastName,
         phone,
         location,
+        email,
       });
       
       console.log("Profile updated successfully:", updatedUser);

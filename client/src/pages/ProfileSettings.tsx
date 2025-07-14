@@ -20,6 +20,7 @@ const profileSchema = z.object({
   phone: z.string().optional(),
   location: z.string().min(1, "Location is required"),
   preferredLanguage: z.string().min(1, "Language is required"),
+  email: z.string().email("Please enter a valid email address"),
 });
 
 const passwordSchema = z.object({
@@ -55,6 +56,7 @@ export default function ProfileSettings() {
       phone: (user as any)?.phone || "",
       location: (user as any)?.location || "Thalwil",
       preferredLanguage: (user as any)?.preferredLanguage || "en",
+      email: (user as any)?.email || "",
     },
   });
 
@@ -348,14 +350,21 @@ export default function ProfileSettings() {
           <div className="bg-white rounded-2xl shadow-sm p-6">
             <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.email')}</h2>
             <div className="space-y-2">
-              <Label>{t('settings.email_address')}</Label>
+              <Label htmlFor="email">{t('settings.email_address')}</Label>
               <Input
-                value={(user as any)?.email || ""}
-                disabled
-                className="bg-light-gray/30"
+                id="email"
+                type="email"
+                {...form.register("email")}
+                className="mt-1"
+                placeholder="your.email@example.com"
               />
+              {form.formState.errors.email && (
+                <p className="text-red-500 text-sm mt-1">
+                  {form.formState.errors.email.message}
+                </p>
+              )}
               <p className="text-sm text-text-secondary">
-                {t('settings.email_note')}
+                {t('settings.email_editable_note')}
               </p>
             </div>
           </div>
@@ -376,7 +385,7 @@ export default function ProfileSettings() {
             </div>
             
             {showPasswordChange && (
-              <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
+              <div className="space-y-4">
                 <div>
                   <Label htmlFor="currentPassword">{t('settings.current_password')}</Label>
                   <div className="relative">
@@ -444,13 +453,14 @@ export default function ProfileSettings() {
                 </div>
 
                 <Button
-                  type="submit"
+                  type="button"
+                  onClick={passwordForm.handleSubmit(onPasswordSubmit)}
                   className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white"
                   disabled={changePasswordMutation.isPending}
                 >
                   {changePasswordMutation.isPending ? t('settings.changing_password') : t('settings.change_password')}
                 </Button>
-              </form>
+              </div>
             )}
             
             {!showPasswordChange && (
