@@ -67,6 +67,8 @@ export interface IStorage {
   // Message operations
   getMessages(conversationId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
+  markMessagesAsRead(conversationId: number, userId: string): Promise<void>;
+  getUnreadMessageCount(userId: string): Promise<number>;
 
   // Community operations
   getCommunityPosts(): Promise<CommunityPost[]>;
@@ -480,6 +482,56 @@ export class DatabaseStorage implements IStorage {
       .where(eq(conversations.id, message.conversationId));
 
     return newMessage;
+  }
+
+  async markMessagesAsRead(conversationId: number, userId: string): Promise<void> {
+    // Mark all messages in conversation as read that are not sent by the current user
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          sql`${messages.senderId} != ${userId}`,
+          eq(messages.isRead, false)
+        )
+      );
+  }
+
+  async getUnreadMessageCount(userId: string): Promise<number> {
+    const environment = getEnvironmentFilter();
+    
+    // Get all conversations for this user
+    const userConversations = await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .leftJoin(items, eq(conversations.itemId, items.id))
+      .where(
+        and(
+          or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
+          eq(items.environment, environment)
+        )
+      );
+    
+    if (userConversations.length === 0) {
+      return 0;
+    }
+    
+    const conversationIds = userConversations.map(c => c.id);
+    
+    // Count unread messages in these conversations that are not sent by the current user
+    const [result] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(messages)
+      .where(
+        and(
+          inArray(messages.conversationId, conversationIds),
+          sql`${messages.senderId} != ${userId}`,
+          eq(messages.isRead, false)
+        )
+      );
+    
+    return result.count;
   }
 
   // Community operations

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,25 @@ export default function ConversationDetail() {
     },
   });
 
+  // Mark messages as read when conversation is opened
+  useEffect(() => {
+    if (conversationId && user) {
+      const markAsRead = async () => {
+        try {
+          await fetch(`/api/conversations/${conversationId}/messages/read`, {
+            method: "PATCH",
+            credentials: "include",
+          });
+          // Invalidate unread count to update the badge
+          queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+        } catch (error) {
+          console.error("Failed to mark messages as read:", error);
+        }
+      };
+      markAsRead();
+    }
+  }, [conversationId, user]);
+
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
       const response = await fetch(`/api/conversations/${conversationId}/messages`, {
@@ -86,6 +105,7 @@ export default function ConversationDetail() {
     onSuccess: (newMessage) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
       setNewMessage("");
       
       // Send WebSocket message for real-time updates
