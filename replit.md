@@ -454,6 +454,19 @@ Changelog:
   - Dialog shows "No interested buyers" message if no one has messaged about the item
   - Enhanced data integrity by ensuring purchase records link to correct buyers
 
+- July 14, 2025. Profile Settings UX Improvement:
+  - **SOLVED: Confusing Replit redirect issue in profile settings**
+  - **FIXED: Users no longer redirected to Replit signup/billing pages**
+  - Removed all external redirect buttons from ProfileSettings page
+  - Updated profile photo section with friendly explanatory text instead of external links
+  - Simplified email section to explain automatic account management
+  - Removed confusing "Security & Password" section that redirected to Replit
+  - Updated all German and English translation keys to remove Replit references
+  - **RESULT: Clean, native profile management within marketplace app**
+  - Users can now update name, phone, location, and language preferences directly
+  - Professional interface that matches marketplace branding without external confusion
+  - Ready for deployment to fix live user experience issues
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
