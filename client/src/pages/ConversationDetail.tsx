@@ -182,16 +182,29 @@ export default function ConversationDetail() {
       <div className="flex-1 p-4 space-y-4 overflow-y-auto">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
+          const messageUser = isCurrentUser ? currentUser : otherUser;
+          
           return (
             <div
               key={message.id || `message-${Date.now()}`}
-              className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}
+              className={`flex ${isCurrentUser ? "justify-end" : "justify-start"} items-end space-x-2`}
             >
+              {!isCurrentUser && (
+                <img
+                  src={messageUser?.profileImageUrl || "/default-avatar.svg"}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "/default-avatar.svg";
+                  }}
+                  alt={`${messageUser?.firstName} ${messageUser?.lastName}`}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              )}
               <div
                 className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
                   isCurrentUser
                     ? "bg-primary-teal text-white"
-                    : "bg-white text-text-dark"
+                    : "bg-white text-text-dark shadow-sm"
                 }`}
               >
                 <p className="text-sm">{message.content}</p>
@@ -203,6 +216,17 @@ export default function ConversationDetail() {
                   {formatTime(message.createdAt || new Date())}
                 </p>
               </div>
+              {isCurrentUser && (
+                <img
+                  src={messageUser?.profileImageUrl || "/default-avatar.svg"}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "/default-avatar.svg";
+                  }}
+                  alt={`${messageUser?.firstName} ${messageUser?.lastName}`}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              )}
             </div>
           );
         })}
