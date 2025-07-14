@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { Users, MessageCircle } from "lucide-react";
 import type { Conversation } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
 // Extended type for conversation with seller and item information
 type ConversationWithDetails = Conversation & {
@@ -19,11 +20,18 @@ type ConversationWithDetails = Conversation & {
     lastName: string | null;
     profileImageUrl: string | null;
   };
+  buyer: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
 };
 
 export default function Messages() {
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const { data: conversations = [], isLoading } = useQuery<ConversationWithDetails[]>({
     queryKey: ["/api/conversations"],
@@ -99,19 +107,29 @@ export default function Messages() {
                 }}
               >
                 <div className="flex items-center space-x-3">
-                  <img
-                    src={conversation.seller.profileImageUrl || "/default-avatar.svg"}
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = "/default-avatar.svg";
-                    }}
-                    alt={`${conversation.seller.firstName} ${conversation.seller.lastName}`}
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
+                  {(() => {
+                    // Show the OTHER person's profile picture
+                    const otherUser = conversation.sellerId === user?.id ? conversation.buyer : conversation.seller;
+                    return (
+                      <img
+                        src={otherUser?.profileImageUrl || "/default-avatar.svg"}
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "/default-avatar.svg";
+                        }}
+                        alt={`${otherUser?.firstName} ${otherUser?.lastName}`}
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                    );
+                  })()}
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="font-medium text-text-dark">
-                        {conversation.seller.firstName} {conversation.seller.lastName}
+                        {(() => {
+                          // Show the OTHER person's name
+                          const otherUser = conversation.sellerId === user?.id ? conversation.buyer : conversation.seller;
+                          return `${otherUser?.firstName} ${otherUser?.lastName}`;
+                        })()}
                       </h3>
                       <span className="text-xs text-text-secondary">
                         {formatTime(conversation.lastMessageAt || conversation.createdAt!)}

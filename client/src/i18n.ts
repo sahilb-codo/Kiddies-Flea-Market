@@ -71,6 +71,11 @@ const resources = {
         close: 'Close',
       },
       
+      // Common text
+      common: {
+        cancel: 'Cancel',
+      },
+      
       // Validation messages
       validation: {
         title_required: 'Title is required',
@@ -341,6 +346,11 @@ const resources = {
         cancel: 'Abbrechen',
         submit: 'Absenden',
         close: 'Schließen',
+      },
+      
+      // Common text
+      common: {
+        cancel: 'Abbrechen',
       },
       
       // Validation messages

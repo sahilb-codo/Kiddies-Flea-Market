@@ -296,6 +296,9 @@ export class DatabaseStorage implements IStorage {
 
   // Conversation operations
   async getConversations(userId: string): Promise<any[]> {
+    const sellerUser = users.as('sellerUser');
+    const buyerUser = users.as('buyerUser');
+    
     return await db
       .select({
         id: conversations.id,
@@ -311,15 +314,22 @@ export class DatabaseStorage implements IStorage {
           images: items.images,
         },
         seller: {
-          id: users.id,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          profileImageUrl: users.profileImageUrl,
+          id: sellerUser.id,
+          firstName: sellerUser.firstName,
+          lastName: sellerUser.lastName,
+          profileImageUrl: sellerUser.profileImageUrl,
+        },
+        buyer: {
+          id: buyerUser.id,
+          firstName: buyerUser.firstName,
+          lastName: buyerUser.lastName,
+          profileImageUrl: buyerUser.profileImageUrl,
         }
       })
       .from(conversations)
       .leftJoin(items, eq(conversations.itemId, items.id))
-      .leftJoin(users, eq(conversations.sellerId, users.id))
+      .leftJoin(sellerUser, eq(conversations.sellerId, sellerUser.id))
+      .leftJoin(buyerUser, eq(conversations.buyerId, buyerUser.id))
       .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
       .orderBy(desc(conversations.lastMessageAt));
   }
