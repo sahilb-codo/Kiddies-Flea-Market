@@ -82,6 +82,22 @@ const resources = {
         size_required: 'Size is required for clothes and shoes',
       },
       
+      // Auth
+      auth: {
+        welcome_title: 'Welcome to Kiddies Flea Market',
+        welcome_subtitle: 'Join Thalwil parents in buying, selling, and sharing kids items',
+        feature_community: 'Local Community',
+        feature_community_desc: 'Connect with parents in your neighborhood',
+        feature_messaging: 'Direct Messaging',
+        feature_messaging_desc: 'Chat directly with buyers and sellers',
+        feature_security: 'Secure & Safe',
+        feature_security_desc: 'Verified accounts and secure transactions',
+        secure_signin: 'Secure Sign-in',
+        secure_signin_desc: 'We use a secure authentication system to protect your account. You\'ll be redirected to our secure login page.',
+        get_started: 'Get Started',
+        terms_privacy: 'By continuing, you agree to our terms of service and privacy policy.',
+      },
+
       // Profile
       profile: {
         new_member: 'New',
@@ -338,6 +354,22 @@ const resources = {
         size_required: 'Größe ist für Kleidung und Schuhe erforderlich',
       },
       
+      // Auth
+      auth: {
+        welcome_title: 'Willkommen bei Kiddies Flea Market',
+        welcome_subtitle: 'Schließen Sie sich Thalwiler Eltern beim Kaufen, Verkaufen und Teilen von Kinderartikeln an',
+        feature_community: 'Lokale Gemeinschaft',
+        feature_community_desc: 'Vernetzen Sie sich mit Eltern in Ihrer Nachbarschaft',
+        feature_messaging: 'Direktnachrichten',
+        feature_messaging_desc: 'Chatten Sie direkt mit Käufern und Verkäufern',
+        feature_security: 'Sicher & Geschützt',
+        feature_security_desc: 'Verifizierte Konten und sichere Transaktionen',
+        secure_signin: 'Sichere Anmeldung',
+        secure_signin_desc: 'Wir verwenden ein sicheres Authentifizierungssystem zum Schutz Ihres Kontos. Sie werden zu unserer sicheren Anmeldeseite weitergeleitet.',
+        get_started: 'Loslegen',
+        terms_privacy: 'Durch Fortfahren stimmen Sie unseren Nutzungsbedingungen und Datenschutzrichtlinien zu.',
+      },
+
       // Profile
       profile: {
         new_member: 'Neu',
