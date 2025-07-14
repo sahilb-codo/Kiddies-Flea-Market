@@ -127,16 +127,11 @@ export default function ProfileSettings() {
               </div>
               <div>
                 <p className="text-sm text-text-secondary mb-2">
-                  {t('settings.profile_photo_managed_by_replit')}
+                  {t('settings.profile_photo_note')}
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => window.open("https://replit.com/account", "_blank")}
-                >
-                  {t('settings.update_on_replit')}
-                </Button>
+                <p className="text-xs text-text-secondary">
+                  {t('settings.profile_photo_auto_sync')}
+                </p>
               </div>
             </div>
           </div>
@@ -243,29 +238,7 @@ export default function ProfileSettings() {
                 className="bg-light-gray/30"
               />
               <p className="text-sm text-text-secondary">
-                {t('settings.email_managed_by_replit')}
-              </p>
-            </div>
-          </div>
-
-          {/* Security & Password */}
-          <div className="bg-white rounded-2xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.security_password')}</h2>
-            <div className="space-y-3">
-              <p className="text-sm text-text-secondary">
-                {t('settings.security_managed_by_replit')}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => window.open("https://replit.com/account", "_blank")}
-                className="w-full sm:w-auto"
-              >
-                {t('settings.manage_security_on_replit')}
-              </Button>
-              <p className="text-xs text-text-secondary">
-                {t('settings.security_includes')}
+                {t('settings.email_note')}
               </p>
             </div>
           </div>
