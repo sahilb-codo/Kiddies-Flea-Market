@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Plus, Users, User } from "lucide-react";
 
@@ -11,9 +12,17 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
 
+  // Get unread message count
+  const { data: unreadData } = useQuery({
+    queryKey: ["/api/unread-count"],
+    refetchInterval: 5000, // Refresh every 5 seconds
+  });
+
+  const unreadCount = unreadData?.count || 0;
+
   const navItems = [
     { id: "home", label: t('nav.home'), icon: Home, path: "/" },
-    { id: "messages", label: t('nav.messages'), icon: MessageCircle, path: "/messages" },
+    { id: "messages", label: t('nav.messages'), icon: MessageCircle, path: "/messages", badge: unreadCount },
     { id: "post", label: t('nav.post'), icon: Plus, path: "/post" },
     { id: "community", label: t('nav.community'), icon: Users, path: "/community" },
     { id: "profile", label: t('nav.profile'), icon: User, path: "/profile" },
@@ -28,12 +37,19 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
             <Button
               key={item.id}
               variant="ghost"
-              className={`flex flex-col items-center justify-center space-y-0.5 p-0.5 h-auto min-w-0 flex-1 max-w-[20%] ${
+              className={`flex flex-col items-center justify-center space-y-0.5 p-0.5 h-auto min-w-0 flex-1 max-w-[20%] relative ${
                 isActive ? "text-primary-teal" : "text-text-secondary"
               }`}
               onClick={() => setLocation(item.path)}
             >
-              <item.icon className="w-5 h-5 mb-0.5" />
+              <div className="relative">
+                <item.icon className="w-5 h-5 mb-0.5" />
+                {item.badge && item.badge > 0 && (
+                  <div className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </div>
+                )}
+              </div>
               <span className="text-[10px] font-medium leading-tight text-center px-0.5">{item.label}</span>
             </Button>
           );
