@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Camera, Edit2, Eye, EyeOff } from "lucide-react";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -22,7 +22,17 @@ const profileSchema = z.object({
   preferredLanguage: z.string().min(1, "Language is required"),
 });
 
+const passwordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+  confirmPassword: z.string().min(1, "Please confirm your new password"),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
 type ProfileFormData = z.infer<typeof profileSchema>;
+type PasswordFormData = z.infer<typeof passwordSchema>;
 
 export default function ProfileSettings() {
   const [, setLocation] = useLocation();
@@ -30,6 +40,12 @@ export default function ProfileSettings() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
+  const [profileImage, setProfileImage] = useState<File | null>(null);
+  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(null);
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -42,8 +58,59 @@ export default function ProfileSettings() {
     },
   });
 
+  const passwordForm = useForm<PasswordFormData>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+          title: "Error",
+          description: "Profile picture must be less than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setProfileImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setProfileImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const uploadProfilePicture = async (file: File) => {
+    const formData = new FormData();
+    formData.append("profileImage", file);
+    
+    const response = await fetch("/api/profile/upload-picture", {
+      method: "POST",
+      body: formData,
+    });
+    
+    if (!response.ok) {
+      throw new Error("Failed to upload profile picture");
+    }
+    
+    return response.json();
+  };
+
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormData) => {
+      // First upload profile picture if changed
+      if (profileImage) {
+        await uploadProfilePicture(profileImage);
+      }
+      
       return await apiRequest("/api/profile", "PUT", data);
     },
     onSuccess: () => {
@@ -52,6 +119,8 @@ export default function ProfileSettings() {
         description: "Your profile has been updated successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      setProfileImage(null);
+      setProfileImagePreview(null);
       setLocation("/profile");
     },
     onError: (error) => {
@@ -78,8 +147,34 @@ export default function ProfileSettings() {
     },
   });
 
+  const changePasswordMutation = useMutation({
+    mutationFn: async (data: PasswordFormData) => {
+      return await apiRequest("/api/profile/change-password", "POST", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Password Changed",
+        description: "Your password has been changed successfully.",
+      });
+      passwordForm.reset();
+      setShowPasswordChange(false);
+    },
+    onError: (error) => {
+      console.error("Password change error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to change password. Please check your current password.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: ProfileFormData) => {
     updateProfileMutation.mutate(data);
+  };
+
+  const onPasswordSubmit = (data: PasswordFormData) => {
+    changePasswordMutation.mutate(data);
   };
 
   return (
@@ -106,31 +201,53 @@ export default function ProfileSettings() {
           <div className="bg-white rounded-2xl shadow-sm p-6">
             <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.profile_photo')}</h2>
             <div className="flex items-center space-x-4">
-              <div className="w-20 h-20 bg-primary-teal rounded-full flex items-center justify-center">
-                {(user as any)?.profileImageUrl ? (
-                  <img
-                    src={(user as any).profileImageUrl}
-                    alt="Profile"
-                    className="w-full h-full rounded-full object-cover"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = "/default-avatar.svg";
-                    }}
-                  />
-                ) : (
-                  <img
-                    src="/default-avatar.svg"
-                    alt="Profile"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                )}
+              <div className="relative">
+                <div className="w-20 h-20 bg-primary-teal rounded-full flex items-center justify-center overflow-hidden">
+                  {profileImagePreview ? (
+                    <img
+                      src={profileImagePreview}
+                      alt="Profile Preview"
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  ) : (user as any)?.profileImageUrl ? (
+                    <img
+                      src={(user as any).profileImageUrl}
+                      alt="Profile"
+                      className="w-full h-full rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = "/default-avatar.svg";
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src="/default-avatar.svg"
+                      alt="Profile"
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute -bottom-1 -right-1 w-8 h-8 bg-primary-teal rounded-full flex items-center justify-center text-white hover:bg-primary-teal/90 transition-colors"
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
               </div>
               <div>
                 <p className="text-sm text-text-secondary mb-2">
-                  {t('settings.profile_photo_note')}
+                  {t('settings.profile_photo_upload')}
                 </p>
                 <p className="text-xs text-text-secondary">
-                  {t('settings.profile_photo_auto_sync')}
+                  {t('settings.profile_photo_formats')}
                 </p>
               </div>
             </div>
@@ -241,6 +358,106 @@ export default function ProfileSettings() {
                 {t('settings.email_note')}
               </p>
             </div>
+          </div>
+
+          {/* Password Change Section */}
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-text-dark">{t('settings.password')}</h2>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowPasswordChange(!showPasswordChange)}
+              >
+                <Edit2 className="w-4 h-4 mr-2" />
+                {showPasswordChange ? t('settings.cancel') : t('settings.change_password')}
+              </Button>
+            </div>
+            
+            {showPasswordChange && (
+              <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
+                <div>
+                  <Label htmlFor="currentPassword">{t('settings.current_password')}</Label>
+                  <div className="relative">
+                    <Input
+                      id="currentPassword"
+                      type={showCurrentPassword ? "text" : "password"}
+                      {...passwordForm.register("currentPassword")}
+                      className="mt-1 pr-10"
+                      placeholder={t('settings.current_password_placeholder')}
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-dark"
+                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    >
+                      {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {passwordForm.formState.errors.currentPassword && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {passwordForm.formState.errors.currentPassword.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="newPassword">{t('settings.new_password')}</Label>
+                  <div className="relative">
+                    <Input
+                      id="newPassword"
+                      type={showNewPassword ? "text" : "password"}
+                      {...passwordForm.register("newPassword")}
+                      className="mt-1 pr-10"
+                      placeholder={t('settings.new_password_placeholder')}
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-dark"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                    >
+                      {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {passwordForm.formState.errors.newPassword && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {passwordForm.formState.errors.newPassword.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="confirmPassword">{t('settings.confirm_password')}</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    {...passwordForm.register("confirmPassword")}
+                    className="mt-1"
+                    placeholder={t('settings.confirm_password_placeholder')}
+                  />
+                  {passwordForm.formState.errors.confirmPassword && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {passwordForm.formState.errors.confirmPassword.message}
+                    </p>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white"
+                  disabled={changePasswordMutation.isPending}
+                >
+                  {changePasswordMutation.isPending ? t('settings.changing_password') : t('settings.change_password')}
+                </Button>
+              </form>
+            )}
+            
+            {!showPasswordChange && (
+              <p className="text-sm text-text-secondary">
+                {t('settings.password_note')}
+              </p>
+            )}
           </div>
 
           {/* Save Button */}
