@@ -331,7 +331,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(sellerUser, eq(conversations.sellerId, sellerUser.id))
       .leftJoin(buyerUser, eq(conversations.buyerId, buyerUser.id))
       .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
-      .orderBy(desc(conversations.lastMessageAt));
+      .orderBy(desc(sql`COALESCE(${conversations.lastMessageAt}, ${conversations.createdAt})`));
   }
 
   async getConversation(id: number): Promise<Conversation | undefined> {
@@ -444,7 +444,10 @@ export class DatabaseStorage implements IStorage {
   }): Promise<Conversation> {
     const [newConversation] = await db
       .insert(conversations)
-      .values(conversation)
+      .values({
+        ...conversation,
+        lastMessageAt: new Date(), // Set initial timestamp so it appears in Messages
+      })
       .returning();
     return newConversation;
   }
