@@ -298,6 +298,7 @@ export class DatabaseStorage implements IStorage {
   async getConversations(userId: string): Promise<any[]> {
     const sellerUser = users.as('sellerUser');
     const buyerUser = users.as('buyerUser');
+    const environment = getEnvironmentFilter();
     
     return await db
       .select({
@@ -330,7 +331,10 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(items, eq(conversations.itemId, items.id))
       .leftJoin(sellerUser, eq(conversations.sellerId, sellerUser.id))
       .leftJoin(buyerUser, eq(conversations.buyerId, buyerUser.id))
-      .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
+      .where(and(
+        or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
+        eq(items.environment, environment)
+      ))
       .orderBy(desc(sql`COALESCE(${conversations.lastMessageAt}, ${conversations.createdAt})`));
   }
 
@@ -343,6 +347,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationWithDetails(id: number): Promise<any> {
+    const environment = getEnvironmentFilter();
+    
     // Get conversation with item details
     const [conversation] = await db
       .select({
@@ -360,7 +366,10 @@ export class DatabaseStorage implements IStorage {
       })
       .from(conversations)
       .leftJoin(items, eq(conversations.itemId, items.id))
-      .where(eq(conversations.id, id));
+      .where(and(
+        eq(conversations.id, id),
+        eq(items.environment, environment)
+      ));
     
     if (!conversation) return null;
     
