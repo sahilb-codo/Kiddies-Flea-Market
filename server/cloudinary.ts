@@ -19,16 +19,21 @@ export interface CloudinaryUploadResult {
 
 export async function uploadToCloudinary(
   buffer: Buffer,
-  filename: string,
-  folder: string = 'kiddies-flea-market'
+  options: {
+    folder?: string;
+    public_id?: string;
+    overwrite?: boolean;
+    transformation?: any[];
+  } = {}
 ): Promise<CloudinaryUploadResult> {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
-        folder: folder,
-        public_id: filename.split('.')[0], // Use filename without extension
+        folder: options.folder || 'kiddies-flea-market',
+        public_id: options.public_id,
+        overwrite: options.overwrite || false,
         resource_type: 'image',
-        transformation: [
+        transformation: options.transformation || [
           { width: 800, height: 800, crop: 'limit' }, // Limit size for performance
           { quality: 'auto' }, // Automatic quality optimization
           { fetch_format: 'auto' } // Automatic format optimization
