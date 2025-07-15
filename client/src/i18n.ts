@@ -273,6 +273,9 @@ const resources = {
         leave_reviews: 'Leave Reviews',
         no_purchases: 'No purchases to review yet',
         reviews_after_purchase: 'Reviews become available after completing purchases.',
+        help_other_parents: 'Help other parents by sharing your experience with these purchases.',
+        purchased_from: 'Purchased from {{name}}',
+        review: 'Review',
       },
       
 
@@ -537,6 +540,9 @@ const resources = {
         leave_reviews: 'Bewertungen abgeben',
         no_purchases: 'Noch keine Käufe zu bewerten',
         reviews_after_purchase: 'Bewertungen werden nach abgeschlossenen Käufen verfügbar.',
+        help_other_parents: 'Helfen Sie anderen Eltern, indem Sie Ihre Erfahrungen mit diesen Käufen teilen.',
+        purchased_from: 'Gekauft von {{name}}',
+        review: 'Bewerten',
       },
       
       // Listings  
