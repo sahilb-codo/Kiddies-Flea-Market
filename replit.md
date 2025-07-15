@@ -487,6 +487,19 @@ Changelog:
   - Automatic read marking when conversations are opened
   - Works seamlessly with existing conversation and WebSocket systems
 
+- July 15, 2025. Item Status Management Simplification:
+  - **PROBLEM: Confusing status management from item details page**
+  - **Root Cause**: Status buttons on item details page caused inconsistency with My Listings page
+  - **SOLUTION: Removed status change buttons from item details page**
+  - **Simplified Interface**: Item details now shows only "Edit Item" button for owners
+  - **Centralized Management**: All status changes (Available → Reserved → Sold) handled through My Listings page
+  - **Fixed Buyer Selection**: Enhanced `/api/items/:id/potential-buyers` endpoint with proper database joins
+  - **Production Data**: Confirmed actual conversations exist with proper user data (Sofie Biehle)
+  - **RESULT: Cleaner, more intuitive status management system**
+  - Eliminates confusion between item details and My Listings functionality
+  - All status changes now consistently managed from seller's My Listings page
+  - Buyer selection dialog properly displays actual user names and profiles
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
