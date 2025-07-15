@@ -298,8 +298,6 @@ export class DatabaseStorage implements IStorage {
 
   // Conversation operations
   async getConversations(userId: string): Promise<any[]> {
-    const sellerUser = users.as('sellerUser');
-    const buyerUser = users.as('buyerUser');
     const environment = getEnvironmentFilter();
     
     return await db
@@ -310,29 +308,21 @@ export class DatabaseStorage implements IStorage {
         sellerId: conversations.sellerId,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
-        // updatedAt: conversations.updatedAt,
         item: {
           id: items.id,
           title: items.title,
           images: items.images,
         },
-        seller: {
-          id: sellerUser.id,
-          firstName: sellerUser.firstName,
-          lastName: sellerUser.lastName,
-          profileImageUrl: sellerUser.profileImageUrl,
-        },
-        buyer: {
-          id: buyerUser.id,
-          firstName: buyerUser.firstName,
-          lastName: buyerUser.lastName,
-          profileImageUrl: buyerUser.profileImageUrl,
-        }
+        // We'll get user details with a simpler approach
+        sellerName: sql<string>`seller_user.first_name || ' ' || seller_user.last_name`.as('seller_name'),
+        sellerImage: sql<string>`seller_user.profile_image_url`.as('seller_image'),
+        buyerName: sql<string>`buyer_user.first_name || ' ' || buyer_user.last_name`.as('buyer_name'),
+        buyerImage: sql<string>`buyer_user.profile_image_url`.as('buyer_image'),
       })
       .from(conversations)
       .leftJoin(items, eq(conversations.itemId, items.id))
-      .leftJoin(sellerUser, eq(conversations.sellerId, sellerUser.id))
-      .leftJoin(buyerUser, eq(conversations.buyerId, buyerUser.id))
+      .leftJoin(sql`users seller_user`, eq(conversations.sellerId, sql`seller_user.id`))
+      .leftJoin(sql`users buyer_user`, eq(conversations.buyerId, sql`buyer_user.id`))
       .where(and(
         or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
         eq(items.environment, environment)
