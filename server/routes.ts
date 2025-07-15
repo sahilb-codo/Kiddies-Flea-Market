@@ -4,9 +4,11 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema } from "@shared/schema";
+import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema, users, items, conversations } from "@shared/schema";
 import { sendSupportEmail } from "./sendgrid";
 import { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured } from "./cloudinary";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -210,15 +212,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Not authorized to view buyers for this item" });
       }
 
-      // Get all conversations for this item
-      const conversations = await storage.getConversations(userId);
-      const itemConversations = conversations.filter(conv => conv.itemId === itemId);
+      // Get conversations for this specific item by querying the database directly
+      const environment = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+      const conversationData = await db
+        .select({
+          id: conversations.id,
+          buyerId: conversations.buyerId,
+          buyerFirstName: users.firstName,
+          buyerLastName: users.lastName,
+          buyerProfileImageUrl: users.profileImageUrl,
+        })
+        .from(conversations)
+        .leftJoin(items, eq(conversations.itemId, items.id))
+        .leftJoin(users, eq(conversations.buyerId, users.id))
+        .where(and(
+          eq(conversations.itemId, itemId),
+          eq(conversations.sellerId, userId),
+          eq(items.environment, environment)
+        ));
       
-      // Extract unique buyers
-      const buyers = itemConversations.map(conv => ({
+      // Transform to expected format and remove duplicates
+      const buyers = conversationData.map(conv => ({
         id: conv.buyerId,
-        name: `${conv.buyer.firstName} ${conv.buyer.lastName}`,
-        profileImageUrl: conv.buyer.profileImageUrl,
+        name: `${conv.buyerFirstName || 'User'} ${conv.buyerLastName || ''}`.trim(),
+        profileImageUrl: conv.buyerProfileImageUrl,
         conversationId: conv.id,
       }));
       
