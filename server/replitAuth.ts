@@ -57,12 +57,17 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
+  // Get existing user to preserve manually updated profile data
+  const existingUser = await storage.getUser(claims["sub"]);
+  
   await storage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
+    // Only update names if they don't exist locally (preserve manual changes)
+    firstName: existingUser?.firstName || claims["first_name"],
+    lastName: existingUser?.lastName || claims["last_name"],
+    // Only update profile image if user hasn't uploaded their own
+    profileImageUrl: existingUser?.profileImageUrl || claims["profile_image_url"],
   });
 }
 

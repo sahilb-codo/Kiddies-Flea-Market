@@ -309,7 +309,7 @@ export default function ItemDetails() {
       {/* Action Buttons */}
       <div className="flex-shrink-0 bg-white border-t border-light-gray/50 p-4 pb-6 min-h-[120px]">
         {/* Buyer actions */}
-        {!isOwner && (
+        {user && !isOwner && (
           <div className="flex items-center justify-center space-x-4">
             <Button
               variant="outline"
@@ -337,6 +337,19 @@ export default function ItemDetails() {
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               Message Seller
+            </Button>
+          </div>
+        )}
+        
+        {/* Show login prompt if user is not authenticated */}
+        {!user && (
+          <div className="text-center">
+            <Button
+              variant="outline"
+              onClick={() => window.location.href = "/api/login"}
+              className="px-6 py-3"
+            >
+              Login to Message Seller
             </Button>
           </div>
         )}
