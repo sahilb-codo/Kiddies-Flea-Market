@@ -300,7 +300,8 @@ export class DatabaseStorage implements IStorage {
   async getConversations(userId: string): Promise<any[]> {
     const environment = getEnvironmentFilter();
     
-    return await db
+    // Get conversations with item details
+    const conversationsWithItems = await db
       .select({
         id: conversations.id,
         itemId: conversations.itemId,
@@ -313,21 +314,42 @@ export class DatabaseStorage implements IStorage {
           title: items.title,
           images: items.images,
         },
-        // We'll get user details with a simpler approach
-        sellerName: sql<string>`seller_user.first_name || ' ' || seller_user.last_name`.as('seller_name'),
-        sellerImage: sql<string>`seller_user.profile_image_url`.as('seller_image'),
-        buyerName: sql<string>`buyer_user.first_name || ' ' || buyer_user.last_name`.as('buyer_name'),
-        buyerImage: sql<string>`buyer_user.profile_image_url`.as('buyer_image'),
       })
       .from(conversations)
       .leftJoin(items, eq(conversations.itemId, items.id))
-      .leftJoin(sql`users seller_user`, eq(conversations.sellerId, sql`seller_user.id`))
-      .leftJoin(sql`users buyer_user`, eq(conversations.buyerId, sql`buyer_user.id`))
       .where(and(
         or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
         eq(items.environment, environment)
       ))
       .orderBy(desc(sql`COALESCE(${conversations.lastMessageAt}, ${conversations.createdAt})`));
+
+    // Get all unique user IDs from conversations
+    const userIds = new Set<string>();
+    conversationsWithItems.forEach(conv => {
+      userIds.add(conv.buyerId);
+      userIds.add(conv.sellerId);
+    });
+
+    // Get user details for all users
+    const userDetails = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      })
+      .from(users)
+      .where(inArray(users.id, Array.from(userIds)));
+
+    // Create user lookup map
+    const userMap = new Map(userDetails.map(user => [user.id, user]));
+
+    // Combine conversation data with user details
+    return conversationsWithItems.map(conv => ({
+      ...conv,
+      seller: userMap.get(conv.sellerId) || { id: conv.sellerId, firstName: null, lastName: null, profileImageUrl: null },
+      buyer: userMap.get(conv.buyerId) || { id: conv.buyerId, firstName: null, lastName: null, profileImageUrl: null },
+    }));
   }
 
   async getConversation(id: number): Promise<Conversation | undefined> {
