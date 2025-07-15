@@ -37,7 +37,7 @@ export default function BuyerSelectionDialog({
   const [selectedBuyerId, setSelectedBuyerId] = useState<string>("");
 
   const { data: buyers = [], isLoading } = useQuery<Buyer[]>({
-    queryKey: ["/api/items", itemId, "potential-buyers"],
+    queryKey: [`/api/items/${itemId}/potential-buyers`],
     enabled: open && !!itemId,
   });
 
