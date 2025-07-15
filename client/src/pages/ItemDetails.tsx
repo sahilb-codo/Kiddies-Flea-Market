@@ -356,31 +356,13 @@ export default function ItemDetails() {
 
         {/* Owner actions */}
         {isOwner && (
-          <div className="flex flex-col items-center space-y-3">
+          <div className="flex justify-center">
             <Button 
               className="px-8 py-3 bg-light-gray text-text-dark hover:bg-light-gray/80 rounded-xl"
               onClick={() => setLocation(`/edit-item/${item.id}`)}
             >
               Edit Item
             </Button>
-            <div className="flex space-x-3">
-              <Button
-                variant="outline"
-                className="px-6 py-3 border-primary-teal text-primary-teal hover:bg-primary-teal/10 rounded-xl"
-                onClick={() => updateStatusMutation.mutate(item.status === "reserved" ? "available" : "reserved")}
-                disabled={updateStatusMutation.isPending}
-              >
-                {item.status === "reserved" ? "Mark as Available" : "Mark as Reserved"}
-              </Button>
-              <Button
-                variant="outline"
-                className="px-6 py-3 border-accent-coral text-accent-coral hover:bg-accent-coral/10 rounded-xl"
-                onClick={() => updateStatusMutation.mutate("sold")}
-                disabled={updateStatusMutation.isPending}
-              >
-                Mark as Sold
-              </Button>
-            </div>
           </div>
         )}
       </div>
