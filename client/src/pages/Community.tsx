@@ -110,7 +110,7 @@ export default function Community() {
                   setNewPostContent("");
                 }}
               >
-                Cancel
+                {t('community.cancel')}
               </Button>
               <Button
                 className="bg-primary-teal hover:bg-primary-teal/90 text-white"
