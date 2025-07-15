@@ -34,6 +34,7 @@ export default function ItemDetails() {
 
   const { data: savedItems = [] } = useQuery<Item[]>({
     queryKey: ["/api/saved-items"],
+    enabled: !!user, // Only fetch when user is available
   });
 
   const isItemSaved = savedItems.some(savedItem => savedItem.id === item?.id);
@@ -308,62 +309,67 @@ export default function ItemDetails() {
 
       {/* Action Buttons */}
       <div className="flex-shrink-0 bg-white border-t border-light-gray/50 p-4 pb-6 min-h-[120px]">
-        {/* Buyer actions */}
-        {user && !isOwner && (
-          <div className="flex items-center justify-center space-x-4">
-            <Button
-              variant="outline"
-              className={`w-14 h-14 p-0 rounded-full border-2 ${
-                isItemSaved 
-                  ? "bg-white/90 hover:bg-white border-accent-coral" 
-                  : "bg-white/70 hover:bg-white/90 border-gray-300"
-              }`}
-              onClick={() => toggleSaveMutation.mutate(item.id)}
-              disabled={toggleSaveMutation.isPending}
-            >
-              <Heart 
-                className={`w-6 h-6 ${
-                  isItemSaved 
-                    ? "text-accent-coral" 
-                    : "text-text-secondary"
-                }`}
-                fill={isItemSaved ? "currentColor" : "none"}
-              />
-            </Button>
-            <Button
-              className="bg-primary-teal hover:bg-primary-teal/90 text-white py-4 px-6 rounded-xl text-lg font-medium"
-              onClick={() => startConversationMutation.mutate(item.id)}
-              disabled={startConversationMutation.isPending}
-            >
-              <MessageCircle className="w-5 h-5 mr-2" />
-              Message Seller
-            </Button>
-          </div>
-        )}
-        
-        {/* Show login prompt if user is not authenticated */}
-        {!user && (
-          <div className="text-center">
-            <Button
-              variant="outline"
-              onClick={() => window.location.href = "/api/login"}
-              className="px-6 py-3"
-            >
-              Login to Message Seller
-            </Button>
-          </div>
-        )}
+        {/* Show buttons immediately when item is loaded, don't wait for user */}
+        {item && (
+          <>
+            {/* Buyer actions - show immediately if not owner */}
+            {user !== null && !isOwner && (
+              <div className="flex items-center justify-center space-x-4">
+                <Button
+                  variant="outline"
+                  className={`w-14 h-14 p-0 rounded-full border-2 ${
+                    isItemSaved 
+                      ? "bg-white/90 hover:bg-white border-accent-coral" 
+                      : "bg-white/70 hover:bg-white/90 border-gray-300"
+                  }`}
+                  onClick={() => toggleSaveMutation.mutate(item.id)}
+                  disabled={toggleSaveMutation.isPending}
+                >
+                  <Heart 
+                    className={`w-6 h-6 ${
+                      isItemSaved 
+                        ? "text-accent-coral" 
+                        : "text-text-secondary"
+                    }`}
+                    fill={isItemSaved ? "currentColor" : "none"}
+                  />
+                </Button>
+                <Button
+                  className="bg-primary-teal hover:bg-primary-teal/90 text-white py-4 px-6 rounded-xl text-lg font-medium"
+                  onClick={() => startConversationMutation.mutate(item.id)}
+                  disabled={startConversationMutation.isPending}
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Message Seller
+                </Button>
+              </div>
+            )}
+            
+            {/* Show login prompt if user is not authenticated */}
+            {user === null && (
+              <div className="text-center">
+                <Button
+                  variant="outline"
+                  onClick={() => window.location.href = "/api/login"}
+                  className="px-6 py-3"
+                >
+                  Login to Message Seller
+                </Button>
+              </div>
+            )}
 
-        {/* Owner actions */}
-        {isOwner && (
-          <div className="flex justify-center">
-            <Button 
-              className="px-8 py-3 bg-light-gray text-text-dark hover:bg-light-gray/80 rounded-xl"
-              onClick={() => setLocation(`/edit-item/${item.id}`)}
-            >
-              Edit Item
-            </Button>
-          </div>
+            {/* Owner actions - show immediately if owner */}
+            {user !== null && isOwner && (
+              <div className="flex justify-center">
+                <Button 
+                  className="px-8 py-3 bg-light-gray text-text-dark hover:bg-light-gray/80 rounded-xl"
+                  onClick={() => setLocation(`/edit-item/${item.id}`)}
+                >
+                  Edit Item
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
