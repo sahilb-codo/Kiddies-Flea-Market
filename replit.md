@@ -470,6 +470,23 @@ Changelog:
   - Image uploads automatically optimized (200x200 for profiles) and stored in Cloudinary
   - Complete native user experience maintaining marketplace branding throughout
 
+- July 15, 2025. Complete WhatsApp-Style Messaging System with Unread Notifications:
+  - **IMPLEMENTED: Full messaging system with WhatsApp-style unread notifications**
+  - **Database Schema**: Added `is_read` boolean field to messages table with default false
+  - **Unread Count API**: Created `/api/unread-count` endpoint with environment filtering
+  - **Auto-Mark Read**: Messages automatically marked as read when conversation is opened
+  - **Red Badge Notification**: WhatsApp-style red badge showing unread message count on Messages tab
+  - **Real-time Updates**: Unread count refreshes every 5 seconds automatically
+  - **Environment Safety**: Unread count properly filtered by development/production environment
+  - **Fixed Database Queries**: Resolved `users.as` function error in conversation queries
+  - **Fresh Message System**: Cleared all existing messages/conversations for clean implementation
+  - **Complete Workflow**: Badge appears → user opens conversation → badge disappears → works for both buyers/sellers
+  - **RESULT: Production-ready messaging system with real-time notifications**
+  - Users get instant notification when new messages arrive
+  - Badge shows exact unread count (like WhatsApp: 1, 2, 3, etc.)
+  - Automatic read marking when conversations are opened
+  - Works seamlessly with existing conversation and WebSocket systems
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
