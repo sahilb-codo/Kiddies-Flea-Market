@@ -97,9 +97,14 @@ export default function PurchaseHistory() {
                     <div className="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden">
                       {purchase.item?.images && purchase.item.images.length > 0 ? (
                         <img
-                          src={`/uploads/${purchase.item.images[0]}`}
+                          src={purchase.item.images[0].startsWith('http') ? purchase.item.images[0] : `/uploads/${purchase.item.images[0]}`}
                           alt={purchase.item.title}
                           className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.parentElement!.innerHTML = '<div class="w-full h-full flex items-center justify-center bg-gray-100"><div class="w-8 h-8 text-gray-400">📦</div></div>';
+                          }}
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gray-100">

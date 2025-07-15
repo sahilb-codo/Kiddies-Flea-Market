@@ -168,6 +168,8 @@ const resources = {
       
       purchase_history: {
         title: 'Purchase History',
+        purchase: 'purchase',
+        purchases: 'purchases',
       },
       
       saved_items: {
@@ -430,6 +432,8 @@ const resources = {
       
       purchase_history: {
         title: 'Kaufhistorie',
+        purchase: 'Kauf',
+        purchases: 'Käufe',
       },
       
       saved_items: {

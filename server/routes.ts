@@ -424,31 +424,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updatedItem = await storage.updateItem(id, updateData);
       
-      // If item is being marked as sold, create a purchase record
+      // If item is being marked as sold, create a purchase record (prevent duplicates)
       if (updateData.status === 'sold' && item.status !== 'sold') {
         try {
-          // Check if a specific buyer was selected
-          if (req.body.buyerId) {
-            await storage.createPurchaseRecord({
-              buyerId: req.body.buyerId,
-              itemId: id,
-              sellerId: userId,
-              price: updatedItem?.price || item.price,
-              isFree: updatedItem?.isFree || item.isFree,
-            });
-          } else {
-            // Fallback to most recent conversation (for backwards compatibility)
-            const conversations = await storage.getConversations(userId);
-            const itemConversation = conversations.find(conv => conv.itemId === id);
-            
-            if (itemConversation) {
+          // Check if a purchase record already exists for this item (by any buyer)
+          const allPurchases = await storage.getPurchaseHistory(req.body.buyerId || 'unknown');
+          const hasExistingPurchase = allPurchases.some(p => p.itemId === id);
+          
+          if (!hasExistingPurchase) {
+            // Check if a specific buyer was selected
+            if (req.body.buyerId) {
               await storage.createPurchaseRecord({
-                buyerId: itemConversation.buyerId,
+                buyerId: req.body.buyerId,
                 itemId: id,
                 sellerId: userId,
                 price: updatedItem?.price || item.price,
                 isFree: updatedItem?.isFree || item.isFree,
               });
+            } else {
+              // Fallback to most recent conversation (for backwards compatibility)
+              const conversations = await storage.getConversations(userId);
+              const itemConversation = conversations.find(conv => conv.itemId === id);
+              
+              if (itemConversation) {
+                await storage.createPurchaseRecord({
+                  buyerId: itemConversation.buyerId,
+                  itemId: id,
+                  sellerId: userId,
+                  price: updatedItem?.price || item.price,
+                  isFree: updatedItem?.isFree || item.isFree,
+                });
+              }
             }
           }
         } catch (error) {
