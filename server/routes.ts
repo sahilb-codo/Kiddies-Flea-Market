@@ -695,6 +695,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/community/:postId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const postId = parseInt(req.params.postId);
+      
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Invalid post ID" });
+      }
+
+      const success = await storage.deleteCommunityPost(postId, userId);
+      
+      if (!success) {
+        return res.status(403).json({ message: "Unauthorized to delete this post" });
+      }
+
+      res.json({ message: "Post deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting community post:", error);
+      res.status(500).json({ message: "Failed to delete community post" });
+    }
+  });
+
   // Saved items routes
   app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
     try {

@@ -73,6 +73,7 @@ export interface IStorage {
   // Community operations
   getCommunityPosts(): Promise<CommunityPost[]>;
   createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
+  deleteCommunityPost(postId: number, userId: string): Promise<boolean>;
 
   // Saved items operations
   getSavedItems(userId: string): Promise<Item[]>;
@@ -575,6 +576,20 @@ export class DatabaseStorage implements IStorage {
   async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
     const [newPost] = await db.insert(communityPosts).values(post).returning();
     return newPost;
+  }
+
+  async deleteCommunityPost(postId: number, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(communityPosts)
+      .where(
+        and(
+          eq(communityPosts.id, postId),
+          eq(communityPosts.authorId, userId) // Only allow deletion by the author
+        )
+      )
+      .returning();
+    
+    return result.length > 0;
   }
 
   // Saved items operations

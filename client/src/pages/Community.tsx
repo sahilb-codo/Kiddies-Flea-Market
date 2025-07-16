@@ -4,7 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import BottomNavigation from "@/components/BottomNavigation";
-import { Plus, Megaphone, ThumbsUp, MessageCircle, Send } from "lucide-react";
+import { Plus, Megaphone, ThumbsUp, MessageCircle, Send, MoreHorizontal, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import type { CommunityPost } from "@shared/schema";
@@ -42,6 +48,24 @@ export default function Community() {
       toast({
         title: t('community.post_created'),
         description: t('community.post_shared'),
+      });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: async (postId: number) => {
+      const response = await fetch(`/api/community/${postId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to delete post");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/community"] });
+      toast({
+        title: t('community.post_deleted'),
+        description: t('community.post_deleted_success'),
       });
     },
   });
@@ -185,7 +209,7 @@ export default function Community() {
                       className="w-10 h-10 rounded-full object-cover"
                     />
                   )}
-                  <div>
+                  <div className="flex-1">
                     <h3 className="font-medium text-text-dark">
                       {post.type === "announcement" 
                         ? t('community.announcement') 
@@ -197,6 +221,27 @@ export default function Community() {
                       {formatTime(post.createdAt!)}
                     </span>
                   </div>
+                  
+                  {/* Show delete button only for post author */}
+                  {user?.id === post.authorId && post.type !== "announcement" && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                          <MoreHorizontal className="h-4 w-4 text-text-secondary" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem 
+                          onClick={() => deletePostMutation.mutate(post.id)}
+                          className="text-red-600 hover:text-red-700"
+                          disabled={deletePostMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          {t('community.delete_post')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
 
                 {post.title && (
