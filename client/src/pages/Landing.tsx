@@ -17,7 +17,7 @@ export default function Landing() {
           <h1 className="text-2xl font-bold text-primary-teal">Kiddies Flea Market</h1>
         </div>
         <p className="text-lg text-text-secondary max-w-md mx-auto">
-          The local marketplace for kids' items in Thalwil
+          The Swiss marketplace for kids' items in your neighborhood
         </p>
       </header>
 
@@ -33,7 +33,7 @@ export default function Landing() {
                 <div>
                   <h3 className="font-semibold text-text-dark">Local Focus</h3>
                   <p className="text-sm text-text-secondary">
-                    Find items in your Thalwil neighborhood
+                    Find items in your neighborhood
                   </p>
                 </div>
               </div>
@@ -84,7 +84,7 @@ export default function Landing() {
             Get Started
           </Button>
           <p className="text-xs text-text-secondary text-center">
-            Join the Thalwil kids' items community today
+            Join the local kids' items community today
           </p>
         </div>
       </div>

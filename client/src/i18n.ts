@@ -90,7 +90,7 @@ const resources = {
       // Auth
       auth: {
         welcome_title: 'Welcome to Kiddies Flea Market',
-        welcome_subtitle: 'Join Thalwil parents in buying, selling, and sharing kids items',
+        welcome_subtitle: 'Join local parents in buying, selling, and sharing kids items',
         feature_community: 'Local Community',
         feature_community_desc: 'Connect with parents in your neighborhood',
         feature_messaging: 'Direct Messaging',
@@ -390,7 +390,7 @@ const resources = {
       // Auth
       auth: {
         welcome_title: 'Willkommen bei Kiddies Flea Market',
-        welcome_subtitle: 'Schließen Sie sich Thalwiler Eltern beim Kaufen, Verkaufen und Teilen von Kinderartikeln an',
+        welcome_subtitle: 'Schließen Sie sich lokalen Eltern beim Kaufen, Verkaufen und Teilen von Kinderartikeln an',
         feature_community: 'Lokale Gemeinschaft',
         feature_community_desc: 'Vernetzen Sie sich mit Eltern in Ihrer Nachbarschaft',
         feature_messaging: 'Direktnachrichten',
