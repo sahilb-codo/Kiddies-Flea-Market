@@ -33,6 +33,7 @@ export default function ConversationDetail() {
   const { id: conversationId } = useParams();
   const [, setLocation] = useLocation();
   const [newMessage, setNewMessage] = useState("");
+  const [showReactionMenu, setShowReactionMenu] = useState<number | null>(null);
   const { user } = useAuth();
   const { sendMessage } = useWebSocket();
 
@@ -91,6 +92,18 @@ export default function ConversationDetail() {
     }
   }, [conversationId, user]);
 
+  // Close reaction menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showReactionMenu !== null) {
+        setShowReactionMenu(null);
+      }
+    };
+    
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [showReactionMenu]);
+
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
       const response = await fetch(`/api/conversations/${conversationId}/messages`, {
@@ -124,11 +137,11 @@ export default function ConversationDetail() {
   };
 
   const reactionMutation = useMutation({
-    mutationFn: async (messageId: number) => {
+    mutationFn: async ({ messageId, reaction }: { messageId: number; reaction: string }) => {
       const response = await fetch(`/api/messages/${messageId}/reactions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reaction: "❤️" }),
+        body: JSON.stringify({ reaction }),
         credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to toggle reaction");
@@ -136,11 +149,32 @@ export default function ConversationDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages-with-reactions"] });
+      setShowReactionMenu(null);
     },
   });
 
-  const handleReaction = (messageId: number) => {
-    reactionMutation.mutate(messageId);
+  const handleReaction = (messageId: number, reaction: string) => {
+    reactionMutation.mutate({ messageId, reaction });
+  };
+
+  const handleLongPress = (messageId: number) => {
+    setShowReactionMenu(messageId);
+  };
+
+  // Function to aggregate reactions by emoji
+  const aggregateReactions = (reactions: any[]) => {
+    if (!reactions || reactions.length === 0) return [];
+    
+    const aggregated = reactions.reduce((acc: any, reaction: any) => {
+      if (!acc[reaction.reaction]) {
+        acc[reaction.reaction] = { reaction: reaction.reaction, count: 0, users: [] };
+      }
+      acc[reaction.reaction].count++;
+      acc[reaction.reaction].users.push(reaction.userId);
+      return acc;
+    }, {});
+    
+    return Object.values(aggregated);
   };
 
   const formatTime = (date: string | Date) => {
@@ -242,12 +276,46 @@ export default function ConversationDetail() {
               )}
               <div className="relative">
                 <div
-                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl cursor-pointer ${
+                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl cursor-pointer select-none ${
                     isCurrentUser
                       ? "bg-primary-teal text-white"
                       : "bg-white text-text-dark shadow-sm"
                   }`}
-                  onDoubleClick={() => handleReaction(message.id)}
+                  onTouchStart={(e) => {
+                    // Handle touch for mobile
+                    const touchTimer = setTimeout(() => {
+                      handleLongPress(message.id);
+                    }, 500);
+                    e.currentTarget.dataset.touchTimer = touchTimer.toString();
+                  }}
+                  onTouchEnd={(e) => {
+                    // Clear touch timer
+                    const touchTimer = e.currentTarget.dataset.touchTimer;
+                    if (touchTimer) {
+                      clearTimeout(parseInt(touchTimer));
+                    }
+                  }}
+                  onMouseDown={(e) => {
+                    // Handle mouse for desktop
+                    const mouseTimer = setTimeout(() => {
+                      handleLongPress(message.id);
+                    }, 500);
+                    e.currentTarget.dataset.mouseTimer = mouseTimer.toString();
+                  }}
+                  onMouseUp={(e) => {
+                    // Clear mouse timer
+                    const mouseTimer = e.currentTarget.dataset.mouseTimer;
+                    if (mouseTimer) {
+                      clearTimeout(parseInt(mouseTimer));
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    // Clear mouse timer if mouse leaves
+                    const mouseTimer = e.currentTarget.dataset.mouseTimer;
+                    if (mouseTimer) {
+                      clearTimeout(parseInt(mouseTimer));
+                    }
+                  }}
                 >
                   <p className="text-sm">{message.content}</p>
                   <p
@@ -264,7 +332,7 @@ export default function ConversationDetail() {
                   <div className={`absolute -bottom-3 ${
                     isCurrentUser ? "right-0" : "left-0"
                   } flex items-center space-x-1`}>
-                    {message.reactions.map((reaction: any, index: number) => (
+                    {aggregateReactions(message.reactions).map((reaction: any, index: number) => (
                       <div
                         key={index}
                         className="bg-white shadow-sm rounded-full px-2 py-1 text-xs flex items-center space-x-1 border border-gray-200"
@@ -273,6 +341,23 @@ export default function ConversationDetail() {
                         <span className="text-gray-500 text-xs">{reaction.count}</span>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {/* WhatsApp-style reaction menu */}
+                {showReactionMenu === message.id && (
+                  <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-white rounded-full shadow-lg border border-gray-200 px-3 py-2 z-50">
+                    <div className="flex items-center space-x-3">
+                      {['❤️', '😂', '😮', '😢', '😡', '👍'].map((emoji) => (
+                        <button
+                          key={emoji}
+                          className="text-xl hover:scale-125 transition-transform"
+                          onClick={() => handleReaction(message.id, emoji)}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
