@@ -164,7 +164,7 @@ export default function ItemDetails() {
       </header>
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto pb-20">
         {/* Image Section */}
         <div className="relative">
         {item.images && item.images.length > 0 ? (

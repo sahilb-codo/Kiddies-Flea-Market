@@ -166,9 +166,9 @@ export default function ConversationDetail() {
   const otherUser = currentUser && conversation.sellerId === currentUser.id ? conversation.buyer : conversation.seller;
 
   return (
-    <div className="min-h-screen bg-bg-cream flex flex-col">
+    <div className="h-screen flex flex-col bg-bg-cream overflow-hidden">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+      <header className="bg-white/80 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 z-50">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -198,7 +198,7 @@ export default function ConversationDetail() {
         </div>
       </header>
 
-      {/* Messages */}
+      {/* Messages - Scrollable area */}
       <div className="flex-1 p-4 space-y-4 overflow-y-auto">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
@@ -252,8 +252,8 @@ export default function ConversationDetail() {
         })}
       </div>
 
-      {/* Message Input */}
-      <div className="p-4 bg-white border-t border-light-gray/50">
+      {/* Message Input - Sticky at bottom */}
+      <div className="flex-shrink-0 p-4 bg-white border-t border-light-gray/50">
         <div className="flex space-x-3">
           <Input
             value={newMessage}
