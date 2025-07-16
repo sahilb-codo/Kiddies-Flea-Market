@@ -27,6 +27,7 @@ type ConversationWithDetails = Conversation & {
     lastName: string | null;
     profileImageUrl: string | null;
   };
+  unreadCount: number;
 };
 
 export default function Messages() {
@@ -130,13 +131,20 @@ export default function Messages() {
                   })()}
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <h3 className="font-medium text-text-dark">
-                        {(() => {
-                          // Show the OTHER person's name
-                          const otherUser = conversation.sellerId === user?.id ? conversation.buyer : conversation.seller;
-                          return `${otherUser?.firstName} ${otherUser?.lastName}`;
-                        })()}
-                      </h3>
+                      <div className="flex items-center space-x-2">
+                        <h3 className="font-medium text-text-dark">
+                          {(() => {
+                            // Show the OTHER person's name
+                            const otherUser = conversation.sellerId === user?.id ? conversation.buyer : conversation.seller;
+                            return `${otherUser?.firstName} ${otherUser?.lastName}`;
+                          })()}
+                        </h3>
+                        {conversation.unreadCount > 0 && (
+                          <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full min-w-[20px] text-center">
+                            {conversation.unreadCount}
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs text-text-secondary">
                         {formatTime(conversation.lastMessageAt || conversation.createdAt!)}
                       </span>
@@ -145,7 +153,6 @@ export default function Messages() {
                       {conversation.item.title}
                     </p>
                   </div>
-                  <div className="w-2 h-2 bg-accent-coral rounded-full" />
                 </div>
               </div>
             ))}

@@ -667,6 +667,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Message reaction routes
+  app.post('/api/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const messageId = parseInt(req.params.messageId);
+      const userId = req.user.claims.sub;
+      const { reaction } = req.body;
+
+      await storage.toggleMessageReaction(messageId, userId, reaction || "❤️");
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error toggling message reaction:", error);
+      res.status(500).json({ message: "Failed to toggle message reaction" });
+    }
+  });
+
+  app.get('/api/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const messageId = parseInt(req.params.messageId);
+      const reactions = await storage.getMessageReactions(messageId);
+      res.json(reactions);
+    } catch (error) {
+      console.error("Error fetching message reactions:", error);
+      res.status(500).json({ message: "Failed to fetch message reactions" });
+    }
+  });
+
+  // Updated messages with reactions route
+  app.get('/api/conversations/:id/messages-with-reactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const messages = await storage.getMessagesWithReactions(conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages with reactions:", error);
+      res.status(500).json({ message: "Failed to fetch messages with reactions" });
+    }
+  });
+
   // Community routes
   app.get('/api/community', async (req, res) => {
     try {
