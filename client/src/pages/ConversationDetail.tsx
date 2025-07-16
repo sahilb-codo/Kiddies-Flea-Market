@@ -199,7 +199,7 @@ export default function ConversationDetail() {
       </header>
 
       {/* Messages - Scrollable area */}
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
           const messageUser = isCurrentUser ? currentUser : otherUser;
@@ -252,8 +252,8 @@ export default function ConversationDetail() {
         })}
       </div>
 
-      {/* Message Input - Sticky at bottom */}
-      <div className="flex-shrink-0 p-4 bg-white border-t border-light-gray/50">
+      {/* Message Input - Fixed at bottom for mobile */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-light-gray/50 z-50 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
         <div className="flex space-x-3">
           <Input
             value={newMessage}
