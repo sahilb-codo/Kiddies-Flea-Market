@@ -500,6 +500,46 @@ Changelog:
   - All status changes now consistently managed from seller's My Listings page
   - Buyer selection dialog properly displays actual user names and profiles
 
+- July 16, 2025. Community Post Deletion Feature Implementation:
+  - **IMPLEMENTED: Complete community post deletion system**
+  - **Backend Security**: DELETE route `/api/community/:postId` with authentication and authorization
+  - **Authorization Logic**: Only post authors can delete their own posts (database-level security check)
+  - **Protected Content**: Announcement posts cannot be deleted by regular users
+  - **Frontend UX**: Three-dot menu (⋯) appears only for post authors with red delete option
+  - **Real-time Updates**: Immediate UI refresh after successful deletion with success toast
+  - **Full Localization**: German/English translations for all delete-related messages
+  - **Error Handling**: Proper validation for invalid post IDs and unauthorized attempts
+  - **RESULT: Complete post management system for community feature**
+  - Users can safely delete posts they regret through intuitive dropdown interface
+  - Maintains data integrity while providing necessary content management capabilities
+
+## Profile Deletion Best Practices (Future Implementation)
+
+Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:
+
+### Two-Tier Deletion System
+1. **Account Deactivation (Soft Delete)**: 30-day reversible deactivation with data preservation
+2. **Account Deletion (Hard Delete)**: Permanent removal after grace period with data anonymization
+
+### Data Handling Strategy
+- **Keep for Legal/Business**: Purchase history, review data, message threads (affects other users)
+- **Safe to Delete**: Personal information, profile pictures, saved items, preferences
+- **Anonymize**: Replace user data with "Deleted User" while preserving transactional structure
+
+### Implementation Requirements
+- Add `deleted_at` timestamp and `is_deleted` flag to users table
+- Create deletion workflow with warning screens and confirmation process
+- Implement 30-day grace period with email reminders
+- Handle impact on other users gracefully (messages, reviews, items)
+- Provide data export option before deletion (GDPR compliance)
+
+### User Experience Flow
+1. Settings → Delete Account with clear consequences explanation
+2. Password/email confirmation for security
+3. 30-day deactivation period with reactivation option
+4. Email reminders 7 days before permanent deletion
+5. Final deletion or account recovery choice
+
 - July 05, 2025. Messaging and conversation system improvements:
   - Fixed Messages page to show real seller names, profile pictures, and item titles
   - Added conversation detail page with full chat interface
