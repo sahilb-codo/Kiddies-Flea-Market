@@ -164,7 +164,7 @@ export default function ItemDetails() {
       </header>
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto pb-20">
+      <div className="flex-1 overflow-y-auto pb-32 md:pb-4">
         {/* Image Section */}
         <div className="relative">
         {item.images && item.images.length > 0 ? (
@@ -307,8 +307,8 @@ export default function ItemDetails() {
       )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex-shrink-0 bg-white border-t border-light-gray/50 p-4 pb-6 min-h-[120px]">
+      {/* Action Buttons - Fixed position for mobile */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 p-4 pb-6 z-50 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
         {/* Show buttons immediately when item is loaded, don't wait for user */}
         {item && (
           <>
