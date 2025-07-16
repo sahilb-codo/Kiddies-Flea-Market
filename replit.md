@@ -513,6 +513,21 @@ Changelog:
   - Users can safely delete posts they regret through intuitive dropdown interface
   - Maintains data integrity while providing necessary content management capabilities
 
+- July 16, 2025. Mobile UI Fixes and Multi-City Landing Page Preparation:
+  - **FIXED: Critical mobile UI issues for production deployment**
+  - **ItemDetails Mobile Fix**: Added sticky action buttons at bottom with guaranteed visibility, buttons appear immediately when item loads
+  - **Messages Auto-scroll**: Added automatic scroll to top when Messages page loads, preventing hidden conversations
+  - **Chat Input Sticky**: Made message input field sticky at bottom in ConversationDetail for always-accessible typing
+  - **Layout Improvements**: Used flexbox containers for predictable mobile behavior across all affected pages
+  - **PREPARED: Landing page for multi-city expansion**
+  - **Text Updates**: Changed "in Thalwil" to "in your neighborhood" and added "Swiss" positioning
+  - **Updated Content**: "The Swiss marketplace for kids' items in your neighborhood" as main tagline
+  - **Localization**: Updated both English and German translations to remove Thalwil references
+  - **SEO Updates**: Updated HTML meta descriptions for broader geographic appeal
+  - **RESULT: Production-ready mobile experience and scalable landing page**
+  - Mobile users now have proper UX with visible buttons and accessible chat
+  - Landing page ready for future location-based filtering system across Swiss cities
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:
