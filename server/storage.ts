@@ -3,6 +3,7 @@ import {
   items,
   conversations,
   messages,
+  messageReactions,
   communityPosts,
   savedItems,
   purchaseHistory,
@@ -14,6 +15,8 @@ import {
   type Conversation,
   type Message,
   type InsertMessage,
+  type MessageReaction,
+  type InsertMessageReaction,
   type CommunityPost,
   type InsertCommunityPost,
   type PurchaseHistory,
@@ -69,6 +72,11 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   markMessagesAsRead(conversationId: number, userId: string): Promise<void>;
   getUnreadMessageCount(userId: string): Promise<number>;
+  
+  // Message reaction operations
+  getMessageReactions(messageId: number): Promise<MessageReaction[]>;
+  toggleMessageReaction(messageId: number, userId: string, reaction?: string): Promise<void>;
+  getMessagesWithReactions(conversationId: number): Promise<any[]>;
 
   // Community operations
   getCommunityPosts(): Promise<CommunityPost[]>;
@@ -345,11 +353,32 @@ export class DatabaseStorage implements IStorage {
     // Create user lookup map
     const userMap = new Map(userDetails.map(user => [user.id, user]));
 
-    // Combine conversation data with user details
+    // Get unread counts for each conversation
+    const unreadCounts = await Promise.all(
+      conversationsWithItems.map(async (conv) => {
+        const [result] = await db
+          .select({ count: sql<number>`COUNT(*)` })
+          .from(messages)
+          .where(
+            and(
+              eq(messages.conversationId, conv.id),
+              sql`${messages.senderId} != ${userId}`,
+              eq(messages.isRead, false)
+            )
+          );
+        return { conversationId: conv.id, unreadCount: result.count || 0 };
+      })
+    );
+
+    // Create unread count lookup map
+    const unreadMap = new Map(unreadCounts.map(item => [item.conversationId, item.unreadCount]));
+
+    // Combine conversation data with user details and unread counts
     return conversationsWithItems.map(conv => ({
       ...conv,
       seller: userMap.get(conv.sellerId) || { id: conv.sellerId, firstName: null, lastName: null, profileImageUrl: null },
       buyer: userMap.get(conv.buyerId) || { id: conv.buyerId, firstName: null, lastName: null, profileImageUrl: null },
+      unreadCount: unreadMap.get(conv.id) || 0,
     }));
   }
 
@@ -759,6 +788,77 @@ export class DatabaseStorage implements IStorage {
       console.error('Error in getUserPurchasesForReview:', error);
       return [];
     }
+  }
+
+  // Message reaction operations
+  async getMessageReactions(messageId: number): Promise<MessageReaction[]> {
+    return await db
+      .select()
+      .from(messageReactions)
+      .where(eq(messageReactions.messageId, messageId));
+  }
+
+  async toggleMessageReaction(messageId: number, userId: string, reaction: string = "❤️"): Promise<void> {
+    // Check if reaction already exists
+    const existingReaction = await db
+      .select()
+      .from(messageReactions)
+      .where(
+        and(
+          eq(messageReactions.messageId, messageId),
+          eq(messageReactions.userId, userId)
+        )
+      );
+
+    if (existingReaction.length > 0) {
+      // Remove existing reaction
+      await db
+        .delete(messageReactions)
+        .where(
+          and(
+            eq(messageReactions.messageId, messageId),
+            eq(messageReactions.userId, userId)
+          )
+        );
+    } else {
+      // Add new reaction
+      await db
+        .insert(messageReactions)
+        .values({
+          messageId,
+          userId,
+          reaction,
+        });
+    }
+  }
+
+  async getMessagesWithReactions(conversationId: number): Promise<any[]> {
+    const messagesWithReactions = await db
+      .select({
+        id: messages.id,
+        conversationId: messages.conversationId,
+        senderId: messages.senderId,
+        content: messages.content,
+        isRead: messages.isRead,
+        createdAt: messages.createdAt,
+        reactions: sql<any[]>`COALESCE(
+          json_agg(
+            json_build_object(
+              'id', ${messageReactions.id},
+              'userId', ${messageReactions.userId},
+              'reaction', ${messageReactions.reaction}
+            )
+          ) FILTER (WHERE ${messageReactions.id} IS NOT NULL),
+          '[]'
+        )`,
+      })
+      .from(messages)
+      .leftJoin(messageReactions, eq(messages.id, messageReactions.messageId))
+      .where(eq(messages.conversationId, conversationId))
+      .groupBy(messages.id, messages.conversationId, messages.senderId, messages.content, messages.isRead, messages.createdAt)
+      .orderBy(messages.createdAt);
+
+    return messagesWithReactions;
   }
 }
 

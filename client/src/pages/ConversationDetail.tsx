@@ -61,13 +61,13 @@ export default function ConversationDetail() {
     },
   });
 
-  const { data: messages = [], isLoading: messagesLoading } = useQuery<Message[]>({
-    queryKey: ["/api/conversations", conversationId, "messages"],
+  const { data: messages = [], isLoading: messagesLoading } = useQuery<any[]>({
+    queryKey: ["/api/conversations", conversationId, "messages-with-reactions"],
     queryFn: async () => {
-      const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+      const response = await fetch(`/api/conversations/${conversationId}/messages-with-reactions`, {
         credentials: "include",
       });
-      if (!response.ok) throw new Error("Failed to fetch messages");
+      if (!response.ok) throw new Error("Failed to fetch messages with reactions");
       return response.json();
     },
   });
@@ -103,7 +103,7 @@ export default function ConversationDetail() {
       return response.json();
     },
     onSuccess: (newMessage) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages-with-reactions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
       queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
       setNewMessage("");
@@ -121,6 +121,26 @@ export default function ConversationDetail() {
     if (newMessage.trim()) {
       sendMessageMutation.mutate(newMessage.trim());
     }
+  };
+
+  const reactionMutation = useMutation({
+    mutationFn: async (messageId: number) => {
+      const response = await fetch(`/api/messages/${messageId}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reaction: "❤️" }),
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to toggle reaction");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages-with-reactions"] });
+    },
+  });
+
+  const handleReaction = (messageId: number) => {
+    reactionMutation.mutate(messageId);
   };
 
   const formatTime = (date: string | Date) => {
@@ -220,21 +240,41 @@ export default function ConversationDetail() {
                   className="w-8 h-8 rounded-full object-cover"
                 />
               )}
-              <div
-                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
-                  isCurrentUser
-                    ? "bg-primary-teal text-white"
-                    : "bg-white text-text-dark shadow-sm"
-                }`}
-              >
-                <p className="text-sm">{message.content}</p>
-                <p
-                  className={`text-xs mt-1 ${
-                    isCurrentUser ? "text-white/70" : "text-text-secondary"
+              <div className="relative">
+                <div
+                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl cursor-pointer ${
+                    isCurrentUser
+                      ? "bg-primary-teal text-white"
+                      : "bg-white text-text-dark shadow-sm"
                   }`}
+                  onDoubleClick={() => handleReaction(message.id)}
                 >
-                  {formatTime(message.createdAt || new Date())}
-                </p>
+                  <p className="text-sm">{message.content}</p>
+                  <p
+                    className={`text-xs mt-1 ${
+                      isCurrentUser ? "text-white/70" : "text-text-secondary"
+                    }`}
+                  >
+                    {formatTime(message.createdAt || new Date())}
+                  </p>
+                </div>
+                
+                {/* Show reactions */}
+                {message.reactions && message.reactions.length > 0 && (
+                  <div className={`absolute -bottom-3 ${
+                    isCurrentUser ? "right-0" : "left-0"
+                  } flex items-center space-x-1`}>
+                    {message.reactions.map((reaction: any, index: number) => (
+                      <div
+                        key={index}
+                        className="bg-white shadow-sm rounded-full px-2 py-1 text-xs flex items-center space-x-1 border border-gray-200"
+                      >
+                        <span>{reaction.reaction}</span>
+                        <span className="text-gray-500 text-xs">{reaction.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               {isCurrentUser && (
                 <img
