@@ -281,6 +281,9 @@ const resources = {
         posted_by_admin: 'Posted by admin • ',
         likes: 'likes',
         comments: 'comments',
+        delete_post: 'Delete Post',
+        post_deleted: 'Post Deleted',
+        post_deleted_success: 'Your post has been deleted successfully',
       },
       
       // Reviews
@@ -563,6 +566,9 @@ const resources = {
         posted_by_admin: 'Von Admin gepostet • ',
         likes: 'Likes',
         comments: 'Kommentare',
+        delete_post: 'Beitrag löschen',
+        post_deleted: 'Beitrag gelöscht',
+        post_deleted_success: 'Dein Beitrag wurde erfolgreich gelöscht',
       },
       
       // Reviews
