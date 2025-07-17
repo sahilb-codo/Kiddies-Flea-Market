@@ -346,12 +346,22 @@ export default function ConversationDetail() {
 
                 {/* WhatsApp-style reaction menu */}
                 {showReactionMenu === message.id && (
-                  <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-white rounded-full shadow-lg border border-gray-200 px-3 py-2 z-50">
-                    <div className="flex items-center space-x-3">
+                  <div className={`absolute z-50 bg-white rounded-full shadow-lg border border-gray-200 px-3 py-2 ${
+                    // Dynamic positioning: below message bubble for better visibility
+                    isCurrentUser 
+                      ? "top-full right-0 mt-2" // For current user messages on right
+                      : "top-full left-0 mt-2"  // For other user messages on left
+                  }`}
+                  style={{
+                    // Ensure menu doesn't go off screen
+                    minWidth: '240px',
+                    maxWidth: '280px'
+                  }}>
+                    <div className="flex items-center justify-center space-x-3">
                       {['❤️', '😂', '😮', '😢', '😡', '👍'].map((emoji) => (
                         <button
                           key={emoji}
-                          className="text-xl hover:scale-125 transition-transform"
+                          className="text-xl hover:scale-125 transition-transform p-1"
                           onClick={() => handleReaction(message.id, emoji)}
                         >
                           {emoji}

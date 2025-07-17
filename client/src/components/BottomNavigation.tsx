@@ -45,7 +45,7 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
               <div className="relative">
                 <item.icon className="w-5 h-5 mb-0.5" />
                 {item.badge && item.badge > 0 && (
-                  <div className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                  <div className="absolute -top-1 -right-1 bg-primary-teal text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                     {item.badge > 99 ? "99+" : item.badge}
                   </div>
                 )}
