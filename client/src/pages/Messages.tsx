@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
@@ -34,15 +34,18 @@ export default function Messages() {
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data: conversations = [], isLoading } = useQuery<ConversationWithDetails[]>({
     queryKey: ["/api/conversations"],
   });
 
-  // Auto-scroll to top when page loads
+  // Auto-scroll to top when page loads and refresh unread count
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    // Refresh unread count immediately when returning to Messages page
+    queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+  }, [queryClient]);
 
   const formatTime = (date: string | Date) => {
     const now = new Date();
@@ -140,7 +143,7 @@ export default function Messages() {
                           })()}
                         </h3>
                         {conversation.unreadCount > 0 && (
-                          <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full min-w-[20px] text-center">
+                          <span className="bg-primary-teal text-white text-xs font-bold px-2 py-1 rounded-full min-w-[20px] text-center">
                             {conversation.unreadCount}
                           </span>
                         )}
