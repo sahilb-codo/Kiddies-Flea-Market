@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Plus, Users, User } from "lucide-react";
 
@@ -11,14 +12,23 @@ interface BottomNavigationProps {
 export default function BottomNavigation({ currentPage }: BottomNavigationProps) {
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
 
   // Get unread message count
   const { data: unreadData } = useQuery({
     queryKey: ["/api/unread-count"],
     refetchInterval: 5000, // Refresh every 5 seconds
+    staleTime: 0, // Make sure data is always fresh
   });
 
   const unreadCount = unreadData?.count || 0;
+
+  // Refresh unread count when currentPage changes (especially when leaving/returning to messages)
+  useEffect(() => {
+    if (currentPage === "messages") {
+      queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+    }
+  }, [currentPage, queryClient]);
 
   const navItems = [
     { id: "home", label: t('nav.home'), icon: Home, path: "/" },

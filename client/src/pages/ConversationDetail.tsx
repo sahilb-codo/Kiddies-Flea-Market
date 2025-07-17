@@ -82,15 +82,16 @@ export default function ConversationDetail() {
             method: "PATCH",
             credentials: "include",
           });
-          // Invalidate unread count to update the badge
+          // Invalidate all related queries to update the badge and conversation list
           queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
         } catch (error) {
           console.error("Failed to mark messages as read:", error);
         }
       };
       markAsRead();
     }
-  }, [conversationId, user]);
+  }, [conversationId, user, queryClient]);
 
   // Close reaction menu when clicking outside
   useEffect(() => {
