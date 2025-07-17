@@ -74,6 +74,9 @@ const resources = {
       // Common text
       common: {
         cancel: 'Cancel',
+        delete: 'Delete',
+        deleting: 'Deleting...',
+        error: 'Error',
       },
       
       // Validation messages
