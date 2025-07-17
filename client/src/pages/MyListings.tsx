@@ -33,6 +33,7 @@ export default function MyListings() {
     mutationFn: async (itemId: number) => {
       const response = await fetch(`/api/items/${itemId}`, {
         method: "DELETE",
+        credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to delete item");
       return response.json();
@@ -59,6 +60,7 @@ export default function MyListings() {
       const response = await fetch(`/api/items/${itemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ status, buyerId }),
       });
       if (!response.ok) throw new Error("Failed to update item status");
