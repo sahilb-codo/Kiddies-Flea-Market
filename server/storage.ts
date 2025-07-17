@@ -66,6 +66,7 @@ export interface IStorage {
     buyerId: string;
     sellerId: string;
   }): Promise<Conversation>;
+  deleteConversation(id: number): Promise<boolean>;
 
   // Message operations
   getMessages(conversationId: number): Promise<Message[]>;
@@ -503,6 +504,21 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return newConversation;
+  }
+
+  async deleteConversation(id: number): Promise<boolean> {
+    try {
+      // First delete all messages in the conversation
+      await db.delete(messages).where(eq(messages.conversationId, id));
+      
+      // Then delete the conversation
+      const result = await db.delete(conversations).where(eq(conversations.id, id));
+      
+      return (result.rowCount || 0) > 0;
+    } catch (error) {
+      console.error('Error deleting conversation:', error);
+      return false;
+    }
   }
 
   // Message operations

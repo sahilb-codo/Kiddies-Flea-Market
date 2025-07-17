@@ -259,6 +259,11 @@ const resources = {
         no_messages: 'No messages yet',
         start_conversation: 'Start a conversation by messaging sellers about items you\'re interested in.',
         browse_items: 'Browse Items',
+        delete_conversation: 'Delete Conversation',
+        delete_conversation_desc: 'Are you sure you want to delete this conversation? This action cannot be undone.',
+        conversation_deleted: 'Conversation Deleted',
+        conversation_deleted_desc: 'The conversation has been deleted successfully.',
+        delete_error: 'Failed to delete conversation. Please try again.',
       },
       
       // Community
@@ -374,6 +379,9 @@ const resources = {
       // Common text
       common: {
         cancel: 'Abbrechen',
+        delete: 'Löschen',
+        deleting: 'Löschen...',
+        error: 'Fehler',
       },
       
       // Validation messages
@@ -544,6 +552,11 @@ const resources = {
         no_messages: 'Noch keine Nachrichten',
         start_conversation: 'Starte eine Unterhaltung, indem du Verkäufer über Artikel kontaktierst, die dich interessieren.',
         browse_items: 'Artikel durchsuchen',
+        delete_conversation: 'Unterhaltung löschen',
+        delete_conversation_desc: 'Bist du sicher, dass du diese Unterhaltung löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+        conversation_deleted: 'Unterhaltung gelöscht',
+        conversation_deleted_desc: 'Die Unterhaltung wurde erfolgreich gelöscht.',
+        delete_error: 'Fehler beim Löschen der Unterhaltung. Bitte versuche es erneut.',
       },
       
       // Community
