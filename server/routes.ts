@@ -595,6 +595,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Check if user is part of this conversation
+      const conversation = await storage.getConversationWithDetails(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      if (conversation.sellerId !== userId && conversation.buyerId !== userId) {
+        return res.status(403).json({ message: "Not authorized to delete this conversation" });
+      }
+      
+      await storage.deleteConversation(conversationId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting conversation:", error);
+      res.status(500).json({ message: "Failed to delete conversation" });
+    }
+  });
+
   // Message routes
   app.get('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
     try {
