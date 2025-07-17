@@ -45,6 +45,9 @@ export default function Messages() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     // Refresh unread count immediately when returning to Messages page
     queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+    // Force immediate refetch
+    queryClient.refetchQueries({ queryKey: ["/api/unread-count"] });
   }, [queryClient]);
 
   const formatTime = (date: string | Date) => {
