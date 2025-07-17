@@ -74,15 +74,38 @@ export default function Messages() {
       if (!response.ok) throw new Error("Failed to delete conversation");
       return response.json();
     },
+    onMutate: async (conversationId) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["/api/conversations"] });
+      
+      // Snapshot the previous value
+      const previousConversations = queryClient.getQueryData(["/api/conversations"]);
+      
+      // Optimistically update by removing the conversation
+      queryClient.setQueryData(["/api/conversations"], (old: ConversationWithDetails[] | undefined) => {
+        return old?.filter(conv => conv.id !== conversationId) || [];
+      });
+      
+      return { previousConversations };
+    },
     onSuccess: () => {
+      // Invalidate and refetch conversation data immediately
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      queryClient.refetchQueries({ queryKey: ["/api/conversations"] });
       queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+      queryClient.refetchQueries({ queryKey: ["/api/unread-count"] });
+      
       toast({
         title: t('messages.conversation_deleted'),
         description: t('messages.conversation_deleted_desc'),
       });
     },
-    onError: () => {
+    onError: (err, conversationId, context) => {
+      // Revert the optimistic update on error
+      if (context?.previousConversations) {
+        queryClient.setQueryData(["/api/conversations"], context.previousConversations);
+      }
+      
       toast({
         title: t('common.error'),
         description: t('messages.delete_error'),
