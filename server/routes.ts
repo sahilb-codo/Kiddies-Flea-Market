@@ -600,18 +600,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
       
+      console.log('Attempting to delete conversation:', conversationId, 'by user:', userId);
+      
       // Check if user is part of this conversation
       const conversation = await storage.getConversationWithDetails(conversationId);
       if (!conversation) {
+        console.log('Conversation not found:', conversationId);
         return res.status(404).json({ message: "Conversation not found" });
       }
       
+      console.log('Found conversation:', conversation.id, 'seller:', conversation.sellerId, 'buyer:', conversation.buyerId);
+      
       if (conversation.sellerId !== userId && conversation.buyerId !== userId) {
+        console.log('User not authorized to delete conversation:', userId, 'vs', conversation.sellerId, conversation.buyerId);
         return res.status(403).json({ message: "Not authorized to delete this conversation" });
       }
       
-      await storage.deleteConversation(conversationId);
-      res.json({ success: true });
+      const deleteResult = await storage.deleteConversation(conversationId);
+      console.log('Delete result:', deleteResult);
+      
+      if (deleteResult) {
+        res.json({ success: true });
+      } else {
+        res.status(500).json({ message: "Failed to delete conversation" });
+      }
     } catch (error) {
       console.error("Error deleting conversation:", error);
       res.status(500).json({ message: "Failed to delete conversation" });
