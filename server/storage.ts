@@ -302,8 +302,28 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteItem(id: number): Promise<boolean> {
-    const result = await db.delete(items).where(eq(items.id, id));
-    return (result.rowCount || 0) > 0;
+    try {
+      // First, get all conversations related to this item
+      const itemConversations = await db
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(eq(conversations.itemId, id));
+
+      // Delete all messages in these conversations
+      for (const conversation of itemConversations) {
+        await db.delete(messages).where(eq(messages.conversationId, conversation.id));
+      }
+
+      // Delete all conversations related to this item
+      await db.delete(conversations).where(eq(conversations.itemId, id));
+
+      // Finally, delete the item itself
+      const result = await db.delete(items).where(eq(items.id, id));
+      return (result.rowCount || 0) > 0;
+    } catch (error) {
+      console.error('Error deleting item:', error);
+      return false;
+    }
   }
 
   // Conversation operations
@@ -508,11 +528,15 @@ export class DatabaseStorage implements IStorage {
 
   async deleteConversation(id: number): Promise<boolean> {
     try {
+      console.log('Deleting conversation:', id);
+      
       // First delete all messages in the conversation
-      await db.delete(messages).where(eq(messages.conversationId, id));
+      const messagesResult = await db.delete(messages).where(eq(messages.conversationId, id));
+      console.log('Deleted messages count:', messagesResult.rowCount);
       
       // Then delete the conversation
       const result = await db.delete(conversations).where(eq(conversations.id, id));
+      console.log('Deleted conversation count:', result.rowCount);
       
       return (result.rowCount || 0) > 0;
     } catch (error) {
