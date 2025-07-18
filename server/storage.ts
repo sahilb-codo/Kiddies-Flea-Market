@@ -303,25 +303,39 @@ export class DatabaseStorage implements IStorage {
 
   async deleteItem(id: number): Promise<boolean> {
     try {
+      console.log('STORAGE - Starting cascade delete for item:', id);
+      
       // First, get all conversations related to this item
       const itemConversations = await db
         .select({ id: conversations.id })
         .from(conversations)
         .where(eq(conversations.itemId, id));
 
+      console.log('STORAGE - Found conversations for item:', itemConversations.length);
+
       // Delete all messages in these conversations
       for (const conversation of itemConversations) {
-        await db.delete(messages).where(eq(messages.conversationId, conversation.id));
+        console.log('STORAGE - Deleting messages for conversation:', conversation.id);
+        const messagesResult = await db.delete(messages).where(eq(messages.conversationId, conversation.id));
+        console.log('STORAGE - Deleted messages count:', messagesResult.rowCount);
       }
 
       // Delete all conversations related to this item
-      await db.delete(conversations).where(eq(conversations.itemId, id));
+      console.log('STORAGE - Deleting conversations for item:', id);
+      const conversationsResult = await db.delete(conversations).where(eq(conversations.itemId, id));
+      console.log('STORAGE - Deleted conversations count:', conversationsResult.rowCount);
 
       // Finally, delete the item itself
+      console.log('STORAGE - Deleting item:', id);
       const result = await db.delete(items).where(eq(items.id, id));
-      return (result.rowCount || 0) > 0;
+      console.log('STORAGE - Deleted item count:', result.rowCount);
+      
+      const success = (result.rowCount || 0) > 0;
+      console.log('STORAGE - Delete item success:', success);
+      
+      return success;
     } catch (error) {
-      console.error('Error deleting item:', error);
+      console.error('STORAGE - Error deleting item:', error);
       return false;
     }
   }
@@ -523,19 +537,22 @@ export class DatabaseStorage implements IStorage {
 
   async deleteConversation(id: number): Promise<boolean> {
     try {
-      console.log('Deleting conversation:', id);
+      console.log('STORAGE - Deleting conversation:', id);
       
       // First delete all messages in the conversation
       const messagesResult = await db.delete(messages).where(eq(messages.conversationId, id));
-      console.log('Deleted messages count:', messagesResult.rowCount);
+      console.log('STORAGE - Deleted messages count:', messagesResult.rowCount);
       
       // Then delete the conversation
       const result = await db.delete(conversations).where(eq(conversations.id, id));
-      console.log('Deleted conversation count:', result.rowCount);
+      console.log('STORAGE - Deleted conversation count:', result.rowCount);
       
-      return (result.rowCount || 0) > 0;
+      const success = (result.rowCount || 0) > 0;
+      console.log('STORAGE - Delete conversation success:', success);
+      
+      return success;
     } catch (error) {
-      console.error('Error deleting conversation:', error);
+      console.error('STORAGE - Error deleting conversation:', error);
       return false;
     }
   }

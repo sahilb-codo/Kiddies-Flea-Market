@@ -475,20 +475,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const id = parseInt(req.params.id);
       
+      console.log('DELETE ITEM - User:', userId, 'Item:', id, 'Environment:', process.env.NODE_ENV);
+      
       // Check if user owns the item
       const item = await storage.getItem(id);
       if (!item || item.sellerId !== userId) {
+        console.log('ITEM NOT AUTHORIZED - User:', userId, 'Item seller:', item?.sellerId);
         return res.status(403).json({ message: "Not authorized to delete this item" });
       }
 
+      console.log('ATTEMPTING DELETE ITEM WITH CASCADE...');
       const deleted = await storage.deleteItem(id);
+      console.log('DELETE ITEM RESULT:', deleted);
+      
       if (deleted) {
+        console.log('ITEM DELETED SUCCESSFULLY');
         res.json({ message: "Item deleted successfully" });
       } else {
+        console.log('DELETE ITEM FAILED - NO ROWS AFFECTED');
         res.status(404).json({ message: "Item not found" });
       }
     } catch (error) {
-      console.error("Error deleting item:", error);
+      console.error("ERROR DELETING ITEM:", error);
       res.status(500).json({ message: "Failed to delete item" });
     }
   });
@@ -600,32 +608,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
       
-      console.log('Attempting to delete conversation:', conversationId, 'by user:', userId);
+      console.log('DELETE CONVERSATION - User:', userId, 'Conversation:', conversationId, 'Environment:', process.env.NODE_ENV);
       
       // Check if user is part of this conversation
       const conversation = await storage.getConversationWithDetails(conversationId);
       if (!conversation) {
-        console.log('Conversation not found:', conversationId);
+        console.log('CONVERSATION NOT FOUND:', conversationId);
         return res.status(404).json({ message: "Conversation not found" });
       }
       
-      console.log('Found conversation:', conversation.id, 'seller:', conversation.sellerId, 'buyer:', conversation.buyerId);
+      console.log('FOUND CONVERSATION:', JSON.stringify({
+        id: conversation.id,
+        sellerId: conversation.sellerId,
+        buyerId: conversation.buyerId,
+        itemId: conversation.itemId
+      }));
       
       if (conversation.sellerId !== userId && conversation.buyerId !== userId) {
-        console.log('User not authorized to delete conversation:', userId, 'vs', conversation.sellerId, conversation.buyerId);
+        console.log('USER NOT AUTHORIZED - User:', userId, 'Seller:', conversation.sellerId, 'Buyer:', conversation.buyerId);
         return res.status(403).json({ message: "Not authorized to delete this conversation" });
       }
       
+      console.log('ATTEMPTING DELETE...');
       const deleteResult = await storage.deleteConversation(conversationId);
-      console.log('Delete result:', deleteResult);
+      console.log('DELETE RESULT:', deleteResult);
       
       if (deleteResult) {
+        console.log('CONVERSATION DELETED SUCCESSFULLY');
         res.json({ success: true });
       } else {
+        console.log('DELETE FAILED - NO ROWS AFFECTED');
         res.status(500).json({ message: "Failed to delete conversation" });
       }
     } catch (error) {
-      console.error("Error deleting conversation:", error);
+      console.error("ERROR DELETING CONVERSATION:", error);
       res.status(500).json({ message: "Failed to delete conversation" });
     }
   });
