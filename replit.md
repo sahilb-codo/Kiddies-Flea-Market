@@ -528,6 +528,18 @@ Changelog:
   - Mobile users now have proper UX with visible buttons and accessible chat
   - Landing page ready for future location-based filtering system across Swiss cities
 
+- July 18, 2025. WhatsApp-Style Deletion System Implementation:
+  - **FIXED: Item deletion with conversation dependencies**
+  - **CASCADE DELETE**: Enhanced deleteItem function to handle foreign key constraints by deleting conversations and messages first
+  - **FIXED: Conversation deletion UI update issues**
+  - **OPTIMISTIC UPDATES**: Implemented immediate UI feedback for conversation deletion with error rollback
+  - **ENVIRONMENT FILTER FIX**: Removed environment filter from getConversationWithDetails for deletion operations
+  - **ENHANCED LOGGING**: Added comprehensive logging for debugging deletion operations
+  - **RESULT: Complete WhatsApp-style deletion functionality**
+  - Items with conversations can now be deleted from My Listings without errors
+  - Conversations disappear immediately from Messages overview with proper error handling
+  - Swipe-to-delete gesture works with confirmation dialog and instant feedback
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:

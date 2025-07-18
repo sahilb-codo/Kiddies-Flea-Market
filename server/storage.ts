@@ -412,9 +412,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationWithDetails(id: number): Promise<any> {
-    const environment = getEnvironmentFilter();
-    
-    // Get conversation with item details
+    // Get conversation with item details (no environment filter for deletion)
     const [conversation] = await db
       .select({
         id: conversations.id,
@@ -431,10 +429,7 @@ export class DatabaseStorage implements IStorage {
       })
       .from(conversations)
       .leftJoin(items, eq(conversations.itemId, items.id))
-      .where(and(
-        eq(conversations.id, id),
-        eq(items.environment, environment)
-      ));
+      .where(eq(conversations.id, id));
     
     if (!conversation) return null;
     
