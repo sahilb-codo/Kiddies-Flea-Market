@@ -411,7 +411,7 @@ export class DatabaseStorage implements IStorage {
     return conversation;
   }
 
-  async getConversationWithDetails(id: number): Promise<any> {
+  async getConversationWithDetails(id: number): Promise<any | null> {
     // Get conversation with item details (no environment filter for deletion)
     const [conversation] = await db
       .select({
