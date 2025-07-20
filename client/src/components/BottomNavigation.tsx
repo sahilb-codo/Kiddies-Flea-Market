@@ -15,7 +15,7 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   const queryClient = useQueryClient();
 
   // Get unread message count
-  const { data: unreadData } = useQuery({
+  const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ["/api/unread-count"],
     refetchInterval: 5000, // Refresh every 5 seconds
     staleTime: 0, // Make sure data is always fresh
@@ -32,7 +32,13 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
 
   const navItems = [
     { id: "home", label: t('nav.home'), icon: Home, path: "/" },
-    { id: "messages", label: t('nav.messages'), icon: MessageCircle, path: "/messages", badge: unreadCount },
+    { 
+      id: "messages", 
+      label: t('nav.messages'), 
+      icon: MessageCircle, 
+      path: "/messages", 
+      ...(unreadCount > 0 && { badge: unreadCount })
+    },
     { id: "post", label: t('nav.post'), icon: Plus, path: "/post" },
     { id: "community", label: t('nav.community'), icon: Users, path: "/community" },
     { id: "profile", label: t('nav.profile'), icon: User, path: "/profile" },
