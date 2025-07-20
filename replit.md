@@ -547,6 +547,22 @@ Changelog:
   - Fresh database eliminates legacy data compatibility issues
   - Production-ready deletion system for multiple users
 
+- July 20, 2025. Complete Conversation Soft Delete System Implementation:
+  - **IMPLEMENTED: Conversation soft delete system using per-user hiding approach**
+  - **Database Schema**: Added `hidden_by TEXT[]` column to conversations table for tracking which users have hidden each conversation
+  - **Soft Delete Logic**: Created `hideConversation()` method to add users to hidden_by array instead of deleting conversations
+  - **Updated getConversations**: Modified to filter out conversations hidden by requesting user using array filtering
+  - **Route Update**: Changed DELETE /api/conversations/:id to use hideConversation instead of deleteConversation
+  - **Complete Testing**: Verified soft delete functionality with comprehensive test scenarios:
+    * Conversation 12: Hidden for seller only (seller can't see, buyer can see)
+    * Conversation 13: Hidden for buyer only (seller can see, buyer can't see)
+    * Conversation 14: Hidden for both users (neither user can see)
+  - **RESULT: Perfect user-specific conversation deletion**
+  - When one user "deletes" a conversation, it only disappears for them
+  - The other user can still see and access the conversation normally
+  - Database preserves all conversation history and message data
+  - Production-ready soft delete system that maintains data integrity while providing expected UX
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:
