@@ -24,7 +24,7 @@ import {
   type InsertReview,
 } from "@shared/schema";
 import { db, dbConfig } from "./db";
-import { eq, desc, and, or, sql, inArray, ilike } from "drizzle-orm";
+import { eq, desc, and, or, sql, inArray, ilike, isNull } from "drizzle-orm";
 
 // Environment filtering helper
 const getEnvironmentFilter = () => {
@@ -303,29 +303,18 @@ export class DatabaseStorage implements IStorage {
 
   async deleteItem(id: number): Promise<boolean> {
     try {
-      console.log('STORAGE - Starting cascade delete for item:', id);
+      console.log('STORAGE - Deleting item independently:', id);
       
-      // First, get all conversations related to this item
-      const itemConversations = await db
-        .select({ id: conversations.id })
-        .from(conversations)
+      // NEW APPROACH: Set item_id to NULL in conversations instead of deleting them
+      // This preserves the conversation history while allowing item deletion
+      console.log('STORAGE - Orphaning conversations for item:', id);
+      const orphanResult = await db
+        .update(conversations)
+        .set({ itemId: null })
         .where(eq(conversations.itemId, id));
+      console.log('STORAGE - Orphaned conversations count:', orphanResult.rowCount);
 
-      console.log('STORAGE - Found conversations for item:', itemConversations.length);
-
-      // Delete all messages in these conversations
-      for (const conversation of itemConversations) {
-        console.log('STORAGE - Deleting messages for conversation:', conversation.id);
-        const messagesResult = await db.delete(messages).where(eq(messages.conversationId, conversation.id));
-        console.log('STORAGE - Deleted messages count:', messagesResult.rowCount);
-      }
-
-      // Delete all conversations related to this item
-      console.log('STORAGE - Deleting conversations for item:', id);
-      const conversationsResult = await db.delete(conversations).where(eq(conversations.itemId, id));
-      console.log('STORAGE - Deleted conversations count:', conversationsResult.rowCount);
-
-      // Finally, delete the item itself
+      // Now delete the item itself
       console.log('STORAGE - Deleting item:', id);
       const result = await db.delete(items).where(eq(items.id, id));
       console.log('STORAGE - Deleted item count:', result.rowCount);
@@ -344,7 +333,7 @@ export class DatabaseStorage implements IStorage {
   async getConversations(userId: string): Promise<any[]> {
     const environment = getEnvironmentFilter();
     
-    // Get conversations with item details
+    // Get conversations with item details (including orphaned conversations)
     const conversationsWithItems = await db
       .select({
         id: conversations.id,
@@ -363,7 +352,10 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(items, eq(conversations.itemId, items.id))
       .where(and(
         or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
-        eq(items.environment, environment)
+        or(
+          eq(items.environment, environment),
+          isNull(conversations.itemId) // Include orphaned conversations
+        )
       ))
       .orderBy(desc(sql`COALESCE(${conversations.lastMessageAt}, ${conversations.createdAt})`));
 

@@ -267,6 +267,7 @@ const resources = {
         conversation_deleted: 'Conversation Deleted',
         conversation_deleted_desc: 'The conversation has been deleted successfully.',
         delete_error: 'Failed to delete conversation. Please try again.',
+        deleted_item: 'Deleted item',
       },
       
       // Community
@@ -560,6 +561,7 @@ const resources = {
         conversation_deleted: 'Unterhaltung gelöscht',
         conversation_deleted_desc: 'Die Unterhaltung wurde erfolgreich gelöscht.',
         delete_error: 'Fehler beim Löschen der Unterhaltung. Bitte versuche es erneut.',
+        deleted_item: 'Gelöschter Artikel',
       },
       
       // Community

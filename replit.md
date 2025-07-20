@@ -528,17 +528,21 @@ Changelog:
   - Mobile users now have proper UX with visible buttons and accessible chat
   - Landing page ready for future location-based filtering system across Swiss cities
 
-- July 18, 2025. WhatsApp-Style Deletion System Implementation:
-  - **FIXED: Item deletion with conversation dependencies**
-  - **CASCADE DELETE**: Enhanced deleteItem function to handle foreign key constraints by deleting conversations and messages first
-  - **FIXED: Conversation deletion UI update issues**
-  - **OPTIMISTIC UPDATES**: Implemented immediate UI feedback for conversation deletion with error rollback
-  - **ENVIRONMENT FILTER FIX**: Removed environment filter from getConversationWithDetails for deletion operations
-  - **ENHANCED LOGGING**: Added comprehensive logging for debugging deletion operations
-  - **RESULT: Complete WhatsApp-style deletion functionality**
-  - Items with conversations can now be deleted from My Listings without errors
-  - Conversations disappear immediately from Messages overview with proper error handling
-  - Swipe-to-delete gesture works with confirmation dialog and instant feedback
+- July 18, 2025. Independent Deletion System Implementation (FINAL SOLUTION):
+  - **PROBLEM IDENTIFIED**: Foreign key constraints prevented independent deletion of items and conversations
+  - **ROOT CAUSE**: Database relationships created dependencies where items couldn't be deleted if conversations existed
+  - **SOLUTION IMPLEMENTED**: Independent deletion system with graceful orphaning
+  - **ITEM DELETION**: Items can now be deleted independently by setting conversation.itemId to NULL (orphaned conversations)
+  - **CONVERSATION DISPLAY**: Updated to show "Deleted item" placeholder for orphaned conversations
+  - **AUTHENTICATION FIX**: Session cookie security made environment-conditional (secure: process.env.NODE_ENV === "production")
+  - **ENHANCED LOGGING**: Added comprehensive debugging logs for both item and conversation deletion
+  - **DATABASE SCHEMA**: itemId in conversations table already nullable, supporting orphaned conversations
+  - **TRANSLATION SUPPORT**: Added "deleted_item" translations in English/German
+  - **RESULT: Complete independent deletion system**
+  - Users can delete items from My Listings even when conversations exist
+  - Conversations remain functional but show "Deleted item" instead of item title
+  - Conversations can still be deleted independently using swipe-to-delete
+  - No more foreign key constraint errors blocking deletion operations
 
 ## Profile Deletion Best Practices (Future Implementation)
 

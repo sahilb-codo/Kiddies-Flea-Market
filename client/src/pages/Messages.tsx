@@ -308,7 +308,7 @@ export default function Messages() {
                         </span>
                       </div>
                       <p className="text-sm text-text-secondary">
-                        {conversation.item.title}
+                        {conversation.item?.title || t('messages.deleted_item')}
                       </p>
                     </div>
                   </div>
