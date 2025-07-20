@@ -66,6 +66,7 @@ export const conversations = pgTable("conversations", {
   itemId: integer("item_id").references(() => items.id),
   buyerId: varchar("buyer_id").notNull().references(() => users.id),
   sellerId: varchar("seller_id").notNull().references(() => users.id),
+  hiddenBy: text("hidden_by").array().default([]), // Array of user IDs who have hidden this conversation
   lastMessageAt: timestamp("last_message_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
 });
