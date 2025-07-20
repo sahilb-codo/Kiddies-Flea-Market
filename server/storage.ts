@@ -340,6 +340,7 @@ export class DatabaseStorage implements IStorage {
         itemId: conversations.itemId,
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
+        hiddenBy: conversations.hiddenBy,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
         item: {
@@ -359,9 +360,15 @@ export class DatabaseStorage implements IStorage {
       ))
       .orderBy(desc(sql`COALESCE(${conversations.lastMessageAt}, ${conversations.createdAt})`));
 
-    // Get all unique user IDs from conversations
+    // Filter out conversations hidden by this user
+    const visibleConversations = conversationsWithItems.filter(conv => {
+      const hiddenByArray = conv.hiddenBy || [];
+      return !hiddenByArray.includes(userId);
+    });
+
+    // Get all unique user IDs from visible conversations
     const userIds = new Set<string>();
-    conversationsWithItems.forEach(conv => {
+    visibleConversations.forEach(conv => {
       userIds.add(conv.buyerId);
       userIds.add(conv.sellerId);
     });
@@ -380,9 +387,9 @@ export class DatabaseStorage implements IStorage {
     // Create user lookup map
     const userMap = new Map(userDetails.map(user => [user.id, user]));
 
-    // Get unread counts for each conversation
+    // Get unread counts for each visible conversation
     const unreadCounts = await Promise.all(
-      conversationsWithItems.map(async (conv) => {
+      visibleConversations.map(async (conv) => {
         const [result] = await db
           .select({ count: sql<number>`COUNT(*)` })
           .from(messages)
@@ -400,8 +407,8 @@ export class DatabaseStorage implements IStorage {
     // Create unread count lookup map
     const unreadMap = new Map(unreadCounts.map(item => [item.conversationId, item.unreadCount]));
 
-    // Combine conversation data with user details and unread counts
-    return conversationsWithItems.map(conv => ({
+    // Combine visible conversation data with user details and unread counts
+    return visibleConversations.map(conv => ({
       ...conv,
       seller: userMap.get(conv.sellerId) || { id: conv.sellerId, firstName: null, lastName: null, profileImageUrl: null },
       buyer: userMap.get(conv.buyerId) || { id: conv.buyerId, firstName: null, lastName: null, profileImageUrl: null },
@@ -425,6 +432,7 @@ export class DatabaseStorage implements IStorage {
         itemId: conversations.itemId,
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
+        hiddenBy: conversations.hiddenBy,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
         item: {
@@ -476,6 +484,7 @@ export class DatabaseStorage implements IStorage {
         itemId: conversations.itemId,
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
+        hiddenBy: conversations.hiddenBy,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
       })
@@ -497,7 +506,15 @@ export class DatabaseStorage implements IStorage {
     
     // If no conversation with messages, return the most recent empty one
     const [conversation] = await db
-      .select()
+      .select({
+        id: conversations.id,
+        itemId: conversations.itemId,
+        buyerId: conversations.buyerId,
+        sellerId: conversations.sellerId,
+        hiddenBy: conversations.hiddenBy,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+      })
       .from(conversations)
       .where(
         and(
@@ -525,6 +542,46 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return newConversation;
+  }
+
+  async hideConversation(conversationId: number, userId: string): Promise<boolean> {
+    try {
+      console.log('STORAGE - Hiding conversation:', conversationId, 'for user:', userId);
+      
+      // Get current hiddenBy array
+      const [conversation] = await db
+        .select({ hiddenBy: conversations.hiddenBy })
+        .from(conversations)
+        .where(eq(conversations.id, conversationId));
+      
+      if (!conversation) {
+        console.log('STORAGE - Conversation not found:', conversationId);
+        return false;
+      }
+      
+      const currentHiddenBy = conversation.hiddenBy || [];
+      
+      // Add user to hiddenBy array if not already present
+      if (!currentHiddenBy.includes(userId)) {
+        const newHiddenBy = [...currentHiddenBy, userId];
+        console.log('STORAGE - Updating hiddenBy from', currentHiddenBy, 'to', newHiddenBy);
+        
+        const result = await db
+          .update(conversations)
+          .set({ hiddenBy: newHiddenBy })
+          .where(eq(conversations.id, conversationId));
+        
+        const success = (result.rowCount || 0) > 0;
+        console.log('STORAGE - Hide conversation success:', success);
+        return success;
+      }
+      
+      console.log('STORAGE - Conversation already hidden for user');
+      return true;
+    } catch (error) {
+      console.error('STORAGE - Error hiding conversation:', error);
+      return false;
+    }
   }
 
   async deleteConversation(id: number): Promise<boolean> {

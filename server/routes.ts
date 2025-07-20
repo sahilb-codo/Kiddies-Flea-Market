@@ -629,20 +629,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Not authorized to delete this conversation" });
       }
       
-      console.log('ATTEMPTING DELETE...');
-      const deleteResult = await storage.deleteConversation(conversationId);
-      console.log('DELETE RESULT:', deleteResult);
+      console.log('ATTEMPTING HIDE...');
+      const hideResult = await storage.hideConversation(conversationId, userId);
+      console.log('HIDE RESULT:', hideResult);
       
-      if (deleteResult) {
-        console.log('CONVERSATION DELETED SUCCESSFULLY');
+      if (hideResult) {
+        console.log('CONVERSATION HIDDEN SUCCESSFULLY');
         res.json({ success: true });
       } else {
-        console.log('DELETE FAILED - NO ROWS AFFECTED');
-        res.status(500).json({ message: "Failed to delete conversation" });
+        console.log('HIDE FAILED - NO ROWS AFFECTED');
+        res.status(500).json({ message: "Failed to hide conversation" });
       }
-    } catch (error) {
-      console.error("ERROR DELETING CONVERSATION:", error);
-      res.status(500).json({ message: "Failed to delete conversation" });
+    } catch (error: any) {
+      console.error("ERROR HIDING CONVERSATION:", error);
+      res.status(500).json({ message: "Failed to hide conversation" });
     }
   });
 
