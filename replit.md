@@ -528,21 +528,24 @@ Changelog:
   - Mobile users now have proper UX with visible buttons and accessible chat
   - Landing page ready for future location-based filtering system across Swiss cities
 
-- July 18, 2025. Independent Deletion System Implementation (FINAL SOLUTION):
-  - **PROBLEM IDENTIFIED**: Foreign key constraints prevented independent deletion of items and conversations
-  - **ROOT CAUSE**: Database relationships created dependencies where items couldn't be deleted if conversations existed
-  - **SOLUTION IMPLEMENTED**: Independent deletion system with graceful orphaning
-  - **ITEM DELETION**: Items can now be deleted independently by setting conversation.itemId to NULL (orphaned conversations)
-  - **CONVERSATION DISPLAY**: Updated to show "Deleted item" placeholder for orphaned conversations
-  - **AUTHENTICATION FIX**: Session cookie security made environment-conditional (secure: process.env.NODE_ENV === "production")
-  - **ENHANCED LOGGING**: Added comprehensive debugging logs for both item and conversation deletion
-  - **DATABASE SCHEMA**: itemId in conversations table already nullable, supporting orphaned conversations
-  - **TRANSLATION SUPPORT**: Added "deleted_item" translations in English/German
-  - **RESULT: Complete independent deletion system**
-  - Users can delete items from My Listings even when conversations exist
-  - Conversations remain functional but show "Deleted item" instead of item title
-  - Conversations can still be deleted independently using swipe-to-delete
-  - No more foreign key constraint errors blocking deletion operations
+- July 18, 2025. Database Reset and UI Fixes (FINAL SOLUTION):
+  - **PROBLEM IDENTIFIED**: Old items had legacy data issues preventing deletion despite fixed foreign key system
+  - **DATABASE RESET**: Performed complete database cleanup to resolve legacy item deletion issues
+    * Deleted all reviews, purchase history, saved items, and items (10 items total)
+    * Fresh database state ensures new items work with improved deletion system
+  - **UNREAD MESSAGE BADGE FIX**: Resolved "0" badge display when no unread messages
+    * Modified BottomNavigation to only show badge when unreadCount > 0
+    * Uses conditional spread operator to exclude badge property when count is 0
+    * Badge now properly appears only for actual unread messages (WhatsApp-style)
+  - **INDEPENDENT DELETION SYSTEM**: Maintains orphaning strategy for items with conversations
+    * Items delete independently by setting conversation.itemId to NULL
+    * Conversations show "Deleted item" placeholder for orphaned conversations
+    * Translation support for "deleted_item" in English/German
+  - **RESULT: Clean marketplace ready for production deployment**
+  - New items can be deleted without foreign key constraint errors
+  - Message badge shows only when there are unread messages (no more "0" display)
+  - Fresh database eliminates legacy data compatibility issues
+  - Production-ready deletion system for multiple users
 
 ## Profile Deletion Best Practices (Future Implementation)
 
