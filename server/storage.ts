@@ -305,16 +305,30 @@ export class DatabaseStorage implements IStorage {
     try {
       console.log('STORAGE - Deleting item independently:', id);
       
-      // NEW APPROACH: Set item_id to NULL in conversations instead of deleting them
-      // This preserves the conversation history while allowing item deletion
-      console.log('STORAGE - Orphaning conversations for item:', id);
-      const orphanResult = await db
-        .update(conversations)
-        .set({ itemId: null })
-        .where(eq(conversations.itemId, id));
-      console.log('STORAGE - Orphaned conversations count:', orphanResult.rowCount);
+      // IMPROVED APPROACH: Store item title and details in conversations before deletion
+      // This preserves the conversation context even after item deletion
+      console.log('STORAGE - Preserving item context in conversations for item:', id);
+      
+      // Get the item details first
+      const [item] = await db
+        .select({ title: items.title, images: items.images })
+        .from(items)
+        .where(eq(items.id, id));
+      
+      if (item) {
+        // Store item context permanently in conversations before deletion
+        const preserveResult = await db
+          .update(conversations)
+          .set({ 
+            itemId: null,
+            itemTitle: item.title,
+            itemImages: item.images
+          })
+          .where(eq(conversations.itemId, id));
+        console.log('STORAGE - Preserved conversations count:', preserveResult.rowCount);
+      }
 
-      // Now delete the item itself
+      // Now delete the item itself - conversations remain fully functional
       console.log('STORAGE - Deleting item:', id);
       const result = await db.delete(items).where(eq(items.id, id));
       console.log('STORAGE - Deleted item count:', result.rowCount);
@@ -341,6 +355,8 @@ export class DatabaseStorage implements IStorage {
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
         hiddenBy: conversations.hiddenBy,
+        itemTitle: conversations.itemTitle,
+        itemImages: conversations.itemImages,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
         item: {
@@ -413,6 +429,12 @@ export class DatabaseStorage implements IStorage {
       seller: userMap.get(conv.sellerId) || { id: conv.sellerId, firstName: null, lastName: null, profileImageUrl: null },
       buyer: userMap.get(conv.buyerId) || { id: conv.buyerId, firstName: null, lastName: null, profileImageUrl: null },
       unreadCount: unreadMap.get(conv.id) || 0,
+      // Use stored item context if item is deleted, otherwise use live item data
+      item: conv.item?.id ? conv.item : (conv.itemTitle ? {
+        id: null,
+        title: conv.itemTitle,
+        images: conv.itemImages || [],
+      } : null),
     }));
   }
 
@@ -433,6 +455,8 @@ export class DatabaseStorage implements IStorage {
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
         hiddenBy: conversations.hiddenBy,
+        itemTitle: conversations.itemTitle,
+        itemImages: conversations.itemImages,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
         item: {
@@ -473,6 +497,12 @@ export class DatabaseStorage implements IStorage {
       ...conversation,
       seller: seller || null,
       buyer: buyer || null,
+      // Use stored item context if item is deleted, otherwise use live item data
+      item: conversation.item?.id ? conversation.item : (conversation.itemTitle ? {
+        id: null,
+        title: conversation.itemTitle,
+        images: conversation.itemImages || [],
+      } : null),
     };
   }
 
@@ -485,6 +515,8 @@ export class DatabaseStorage implements IStorage {
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
         hiddenBy: conversations.hiddenBy,
+        itemTitle: conversations.itemTitle,
+        itemImages: conversations.itemImages,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
       })
@@ -512,6 +544,8 @@ export class DatabaseStorage implements IStorage {
         buyerId: conversations.buyerId,
         sellerId: conversations.sellerId,
         hiddenBy: conversations.hiddenBy,
+        itemTitle: conversations.itemTitle,
+        itemImages: conversations.itemImages,
         lastMessageAt: conversations.lastMessageAt,
         createdAt: conversations.createdAt,
       })
@@ -534,10 +568,19 @@ export class DatabaseStorage implements IStorage {
     buyerId: string;
     sellerId: string;
   }): Promise<Conversation> {
+    // Store item context when creating conversation for independence from item deletion
+    const itemContext = await db
+      .select({ title: items.title, images: items.images })
+      .from(items)
+      .where(eq(items.id, conversation.itemId))
+      .then(rows => rows[0]);
+    
     const [newConversation] = await db
       .insert(conversations)
       .values({
         ...conversation,
+        itemTitle: itemContext?.title || null,
+        itemImages: itemContext?.images || null,
         lastMessageAt: new Date(), // Set initial timestamp so it appears in Messages
       })
       .returning();
