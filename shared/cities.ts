@@ -9,8 +9,20 @@ export interface City {
 }
 
 export const SWISS_CITIES: City[] = [
-  // Zurich area
+  // Zurich area - main city
   { id: 'zurich', name: 'Zurich', nameDE: 'Zürich', lat: 47.3769, lng: 8.5417, canton: 'ZH' },
+  
+  // Zurich districts/Kreis
+  { id: 'zurich-altstadt', name: 'Zurich Altstadt', nameDE: 'Zürich Altstadt', lat: 47.3708, lng: 8.5422, canton: 'ZH' },
+  { id: 'zurich-enge', name: 'Zurich Enge', nameDE: 'Zürich Enge', lat: 47.3594, lng: 8.5311, canton: 'ZH' },
+  { id: 'zurich-wollishofen', name: 'Zurich Wollishofen', nameDE: 'Zürich Wollishofen', lat: 47.3450, lng: 8.5281, canton: 'ZH' },
+  { id: 'zurich-seefeld', name: 'Zurich Seefeld', nameDE: 'Zürich Seefeld', lat: 47.3583, lng: 8.5578, canton: 'ZH' },
+  { id: 'zurich-wiedikon', name: 'Zurich Wiedikon', nameDE: 'Zürich Wiedikon', lat: 47.3569, lng: 8.5178, canton: 'ZH' },
+  { id: 'zurich-aussersihl', name: 'Zurich Aussersihl', nameDE: 'Zürich Aussersihl', lat: 47.3711, lng: 8.5269, canton: 'ZH' },
+  { id: 'zurich-oerlikon', name: 'Zurich Oerlikon', nameDE: 'Zürich Oerlikon', lat: 47.4058, lng: 8.5444, canton: 'ZH' },
+  { id: 'zurich-altstetten', name: 'Zurich Altstetten', nameDE: 'Zürich Altstetten', lat: 47.3908, lng: 8.4883, canton: 'ZH' },
+  
+  // Other Zurich area cities
   { id: 'thalwil', name: 'Thalwil', nameDE: 'Thalwil', lat: 47.2906, lng: 8.5639, canton: 'ZH' },
   { id: 'oberrieden', name: 'Oberrieden', nameDE: 'Oberrieden', lat: 47.2736, lng: 8.5808, canton: 'ZH' },
   { id: 'ruschlikon', name: 'Rüschlikon', nameDE: 'Rüschlikon', lat: 47.3056, lng: 8.5506, canton: 'ZH' },
@@ -21,8 +33,16 @@ export const SWISS_CITIES: City[] = [
   { id: 'waedenswil', name: 'Wädenswil', nameDE: 'Wädenswil', lat: 47.2289, lng: 8.6794, canton: 'ZH' },
   { id: 'winterthur', name: 'Winterthur', nameDE: 'Winterthur', lat: 47.4990, lng: 8.7240, canton: 'ZH' },
   
-  // Basel area
+  // Basel area - main city
   { id: 'basel', name: 'Basel', nameDE: 'Basel', lat: 47.5596, lng: 7.5886, canton: 'BS' },
+  
+  // Basel districts/Quartiere
+  { id: 'basel-grossbasel-west', name: 'Basel Grossbasel West', nameDE: 'Basel Grossbasel West', lat: 47.5547, lng: 7.5794, canton: 'BS' },
+  { id: 'basel-grossbasel-ost', name: 'Basel Grossbasel Ost', nameDE: 'Basel Grossbasel Ost', lat: 47.5683, lng: 7.6036, canton: 'BS' },
+  { id: 'basel-kleinbasel', name: 'Basel Kleinbasel', nameDE: 'Basel Kleinbasel', lat: 47.5703, lng: 7.5903, canton: 'BS' },
+  { id: 'basel-riehen', name: 'Basel Riehen', nameDE: 'Basel Riehen', lat: 47.5828, lng: 7.6444, canton: 'BS' },
+  
+  // Other Basel area cities
   { id: 'liestal', name: 'Liestal', nameDE: 'Liestal', lat: 47.4814, lng: 7.7331, canton: 'BL' },
   { id: 'allschwil', name: 'Allschwil', nameDE: 'Allschwil', lat: 47.5507, lng: 7.5361, canton: 'BL' },
   
