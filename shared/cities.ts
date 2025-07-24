@@ -1,0 +1,92 @@
+// Swiss cities data with coordinates for proximity calculation
+export interface City {
+  id: string;
+  name: string;
+  nameDE: string;
+  lat: number;
+  lng: number;
+  canton: string;
+}
+
+export const SWISS_CITIES: City[] = [
+  // Zurich area
+  { id: 'zurich', name: 'Zurich', nameDE: 'Zürich', lat: 47.3769, lng: 8.5417, canton: 'ZH' },
+  { id: 'thalwil', name: 'Thalwil', nameDE: 'Thalwil', lat: 47.2906, lng: 8.5639, canton: 'ZH' },
+  { id: 'adliswil', name: 'Adliswil', nameDE: 'Adliswil', lat: 47.3097, lng: 8.5244, canton: 'ZH' },
+  { id: 'kilchberg', name: 'Kilchberg', nameDE: 'Kilchberg', lat: 47.3208, lng: 8.5464, canton: 'ZH' },
+  { id: 'ruschlikon', name: 'Rüschlikon', nameDE: 'Rüschlikon', lat: 47.3056, lng: 8.5506, canton: 'ZH' },
+  { id: 'horgen', name: 'Horgen', nameDE: 'Horgen', lat: 47.2594, lng: 8.5997, canton: 'ZH' },
+  { id: 'waedenswil', name: 'Wädenswil', nameDE: 'Wädenswil', lat: 47.2289, lng: 8.6794, canton: 'ZH' },
+  { id: 'winterthur', name: 'Winterthur', nameDE: 'Winterthur', lat: 47.4990, lng: 8.7240, canton: 'ZH' },
+  
+  // Basel area
+  { id: 'basel', name: 'Basel', nameDE: 'Basel', lat: 47.5596, lng: 7.5886, canton: 'BS' },
+  { id: 'liestal', name: 'Liestal', nameDE: 'Liestal', lat: 47.4814, lng: 7.7331, canton: 'BL' },
+  { id: 'allschwil', name: 'Allschwil', nameDE: 'Allschwil', lat: 47.5507, lng: 7.5361, canton: 'BL' },
+  
+  // Bern area
+  { id: 'bern', name: 'Bern', nameDE: 'Bern', lat: 46.9481, lng: 7.4474, canton: 'BE' },
+  { id: 'thun', name: 'Thun', nameDE: 'Thun', lat: 46.7583, lng: 7.6281, canton: 'BE' },
+  { id: 'biel', name: 'Biel/Bienne', nameDE: 'Biel/Bienne', lat: 47.1368, lng: 7.2444, canton: 'BE' },
+  
+  // Central Switzerland
+  { id: 'lucerne', name: 'Lucerne', nameDE: 'Luzern', lat: 46.0467, lng: 8.3044, canton: 'LU' },
+  { id: 'zug', name: 'Zug', nameDE: 'Zug', lat: 47.1667, lng: 8.5167, canton: 'ZG' },
+  
+  // Eastern Switzerland
+  { id: 'st-gallen', name: 'St. Gallen', nameDE: 'St. Gallen', lat: 47.4245, lng: 9.3767, canton: 'SG' },
+  
+  // Western Switzerland
+  { id: 'geneva', name: 'Geneva', nameDE: 'Genf', lat: 46.2044, lng: 6.1432, canton: 'GE' },
+  { id: 'lausanne', name: 'Lausanne', nameDE: 'Lausanne', lat: 46.5197, lng: 6.6323, canton: 'VD' },
+];
+
+// Calculate distance between two points using Haversine formula
+function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLng = (lng2 - lng1) * (Math.PI / 180);
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * 
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+// Get 5 closest cities to a given city
+export function getClosestCities(primaryCityId: string): City[] {
+  const primaryCity = SWISS_CITIES.find(city => city.id === primaryCityId);
+  if (!primaryCity) return [];
+
+  const otherCities = SWISS_CITIES.filter(city => city.id !== primaryCityId);
+  
+  const citiesWithDistance = otherCities.map(city => ({
+    ...city,
+    distance: calculateDistance(primaryCity.lat, primaryCity.lng, city.lat, city.lng)
+  }));
+
+  // Sort by distance and take first 5
+  const closest = citiesWithDistance
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 5)
+    .map(({ distance, ...city }) => city);
+
+  return [primaryCity, ...closest];
+}
+
+// Get display name based on language
+export function getCityDisplayName(city: City, language: string = 'de'): string {
+  return language === 'de' ? city.nameDE : city.name;
+}
+
+// Get city region for display (e.g., "Thalwil + 5 Städte")
+export function getCityRegionDisplay(primaryCityId: string, language: string = 'de'): string {
+  const primaryCity = SWISS_CITIES.find(city => city.id === primaryCityId);
+  if (!primaryCity) return '';
+  
+  const displayName = getCityDisplayName(primaryCity, language);
+  const additionalText = language === 'de' ? '+ 5 Städte' : '+ 5 cities';
+  
+  return `${displayName} ${additionalText}`;
+}
