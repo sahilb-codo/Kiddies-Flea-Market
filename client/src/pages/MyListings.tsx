@@ -40,15 +40,15 @@ export default function MyListings() {
     },
     onSuccess: () => {
       toast({
-        title: "Item deleted",
-        description: "Your item has been removed from the marketplace.",
+        title: t('listings.item_archived'),
+        description: t('listings.item_archived_description'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
     },
     onError: (error) => {
       toast({
-        title: "Failed to delete item",
+        title: t('listings.archive_failed'),
         description: error.message,
         variant: "destructive",
       });
@@ -314,7 +314,7 @@ export default function MyListings() {
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
-                            {t('listings.delete')}
+                            {t('listings.archive')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                         </DropdownMenu>
