@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MapPin, Plus, ChevronDown, Check, Search, X } from "lucide-react";
 import type { Item } from "@shared/schema";
 import { useTranslatedCategories } from "@/utils/categories";
-import { getClosestCities, getCityDisplayName } from "@shared/cities";
+import { getCitiesWithinRadius, getCityDisplayName } from "@shared/cities";
 
 // Extended type for item with seller information
 type ItemWithSeller = Item & {
@@ -71,9 +71,9 @@ export default function Home() {
     // Set location based on landing page selection
     const userSelectedCity = localStorage.getItem('userSelectedCity');
     if (userSelectedCity) {
-      // Get the city and its 5 closest neighbors
-      const closestCities = getClosestCities(userSelectedCity);
-      const cityNames = closestCities.map(city => getCityDisplayName(city, 'de'));
+      // Get cities within 5km radius of selected city
+      const citiesInRadius = getCitiesWithinRadius(userSelectedCity, 5);
+      const cityNames = citiesInRadius.map(city => getCityDisplayName(city, 'de'));
       
       // Set the nearby locations for this region
       setNearbyLocations(cityNames);
@@ -81,7 +81,7 @@ export default function Home() {
       setSelectedLocations([cityNames[0]]);
     } else {
       // Default to Thalwil region if no city selected
-      const defaultCities = getClosestCities('thalwil');
+      const defaultCities = getCitiesWithinRadius('thalwil', 5);
       const defaultNames = defaultCities.map(city => getCityDisplayName(city, 'de'));
       setNearbyLocations(defaultNames);
       setSelectedLocations(['Thalwil']);
