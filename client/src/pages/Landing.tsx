@@ -1,16 +1,33 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, MessageCircle, MapPin, Globe } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Users, MessageCircle, MapPin, Globe, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { SWISS_CITIES, getCityDisplayName, getCityRegionDisplay } from "@shared/cities";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [showLocationError, setShowLocationError] = useState(false);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'de' ? 'en' : 'de';
     i18n.changeLanguage(newLang);
     localStorage.setItem('language', newLang);
+  };
+
+  const handleGetStarted = () => {
+    if (!selectedCity) {
+      setShowLocationError(true);
+      return;
+    }
+    
+    // Save both language and location preferences before login
+    localStorage.setItem('language', i18n.language);
+    localStorage.setItem('selectedCity', selectedCity);
+    window.location.href = "/api/login";
   };
 
   return (
@@ -96,16 +113,66 @@ export default function Landing() {
         </div>
       </div>
 
+      {/* Location Selection */}
+      <div className="px-6 py-4">
+        <div className="max-w-md mx-auto space-y-4">
+          <Card className="border-primary-teal/20 bg-white/90">
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div className="text-center">
+                  <h3 className="font-semibold text-text-dark mb-2">{t('landing.select_location')}</h3>
+                  <p className="text-sm text-text-secondary">
+                    {t('landing.choose_city')}
+                  </p>
+                </div>
+                
+                <Select value={selectedCity} onValueChange={(value) => {
+                  setSelectedCity(value);
+                  setShowLocationError(false);
+                }}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SWISS_CITIES.map((city) => (
+                      <SelectItem key={city.id} value={city.id}>
+                        <div className="flex items-center space-x-2">
+                          <span>{getCityDisplayName(city, i18n.language)}</span>
+                          <span className="text-xs text-text-secondary">
+                            {city.canton}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                {selectedCity && (
+                  <div className="p-3 bg-primary-teal/5 rounded-lg border border-primary-teal/10">
+                    <p className="text-sm text-primary-teal text-center">
+                      <MapPin className="w-4 h-4 inline mr-1" />
+                      {getCityRegionDisplay(selectedCity, i18n.language)}
+                    </p>
+                  </div>
+                )}
+                
+                {showLocationError && (
+                  <p className="text-sm text-red-500 text-center">
+                    {t('landing.location_required')}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
       {/* CTA */}
       <div className="px-6 py-8">
         <div className="max-w-md mx-auto space-y-4">
           <Button 
             className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-6 text-lg rounded-2xl"
-            onClick={() => {
-              // Save language preference before login
-              localStorage.setItem('language', i18n.language);
-              window.location.href = "/api/login";
-            }}
+            onClick={handleGetStarted}
           >
             {t('landing.get_started')}
           </Button>

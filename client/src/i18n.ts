@@ -320,6 +320,9 @@ const resources = {
         easy_communication_description: 'Simple messaging between buyers and sellers',
         get_started: 'Get Started',
         join_community: 'Join the local kids\' items community today',
+        select_location: 'Select Your Location',
+        choose_city: 'Choose your city to see relevant items and connect with local families',
+        location_required: 'Please select your location to continue',
       },
 
     },
@@ -649,6 +652,9 @@ const resources = {
         easy_communication_description: 'Einfache Nachrichten zwischen Käufern und Verkäufern',
         get_started: 'Loslegen',
         join_community: 'Tritt heute der lokalen Kinderartikel-Community bei',
+        select_location: 'Wähle deinen Standort',
+        choose_city: 'Wähle deine Stadt, um relevante Artikel zu sehen und dich mit lokalen Familien zu vernetzen',
+        location_required: 'Bitte wähle deinen Standort aus, um fortzufahren',
       },
 
     },
