@@ -12,10 +12,12 @@ export const SWISS_CITIES: City[] = [
   // Zurich area
   { id: 'zurich', name: 'Zurich', nameDE: 'Zürich', lat: 47.3769, lng: 8.5417, canton: 'ZH' },
   { id: 'thalwil', name: 'Thalwil', nameDE: 'Thalwil', lat: 47.2906, lng: 8.5639, canton: 'ZH' },
-  { id: 'adliswil', name: 'Adliswil', nameDE: 'Adliswil', lat: 47.3097, lng: 8.5244, canton: 'ZH' },
-  { id: 'kilchberg', name: 'Kilchberg', nameDE: 'Kilchberg', lat: 47.3208, lng: 8.5464, canton: 'ZH' },
+  { id: 'oberrieden', name: 'Oberrieden', nameDE: 'Oberrieden', lat: 47.2736, lng: 8.5808, canton: 'ZH' },
   { id: 'ruschlikon', name: 'Rüschlikon', nameDE: 'Rüschlikon', lat: 47.3056, lng: 8.5506, canton: 'ZH' },
   { id: 'horgen', name: 'Horgen', nameDE: 'Horgen', lat: 47.2594, lng: 8.5997, canton: 'ZH' },
+  { id: 'kilchberg', name: 'Kilchberg', nameDE: 'Kilchberg', lat: 47.3208, lng: 8.5464, canton: 'ZH' },
+  { id: 'langnau-am-albis', name: 'Langnau am Albis', nameDE: 'Langnau am Albis', lat: 47.2875, lng: 8.5436, canton: 'ZH' },
+  { id: 'adliswil', name: 'Adliswil', nameDE: 'Adliswil', lat: 47.3097, lng: 8.5244, canton: 'ZH' },
   { id: 'waedenswil', name: 'Wädenswil', nameDE: 'Wädenswil', lat: 47.2289, lng: 8.6794, canton: 'ZH' },
   { id: 'winterthur', name: 'Winterthur', nameDE: 'Winterthur', lat: 47.4990, lng: 8.7240, canton: 'ZH' },
   
