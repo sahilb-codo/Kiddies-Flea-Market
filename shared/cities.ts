@@ -82,13 +82,45 @@ export function getCityDisplayName(city: City, language: string = 'de'): string 
   return language === 'de' ? city.nameDE : city.name;
 }
 
-// Get city region for display (e.g., "Thalwil + 5 Städte")
+// Get city region for display based on actual nearby cities (e.g., "Thalwil + 3 Städte")
 export function getCityRegionDisplay(primaryCityId: string, language: string = 'de'): string {
   const primaryCity = SWISS_CITIES.find(city => city.id === primaryCityId);
   if (!primaryCity) return '';
   
   const displayName = getCityDisplayName(primaryCity, language);
-  const additionalText = language === 'de' ? '+ 5 Städte' : '+ 5 cities';
+  
+  // Get actual count of nearby cities within 5km radius (excluding the primary city)
+  const nearbyCities = getCitiesWithinRadius(primaryCityId, 5);
+  const additionalCount = nearbyCities.length - 1; // Subtract 1 for the primary city itself
+  
+  if (additionalCount === 0) {
+    return displayName; // Just the city name if no nearby cities
+  }
+  
+  const additionalText = language === 'de' 
+    ? `+ ${additionalCount} ${additionalCount === 1 ? 'Stadt' : 'Städte'}`
+    : `+ ${additionalCount} ${additionalCount === 1 ? 'city' : 'cities'}`;
   
   return `${displayName} ${additionalText}`;
+}
+
+// Get all cities within a specified radius (in km) from a given city
+export function getCitiesWithinRadius(primaryCityId: string, radiusKm: number = 5): City[] {
+  const primaryCity = SWISS_CITIES.find(city => city.id === primaryCityId);
+  if (!primaryCity) return [];
+
+  const citiesInRadius = SWISS_CITIES.filter(city => {
+    if (city.id === primaryCityId) return true; // Include the selected city itself
+    const distance = calculateDistance(primaryCity.lat, primaryCity.lng, city.lat, city.lng);
+    return distance <= radiusKm;
+  });
+
+  // Sort by distance from selected city (primary city first)
+  return citiesInRadius.sort((a, b) => {
+    if (a.id === primaryCityId) return -1;
+    if (b.id === primaryCityId) return 1;
+    const distA = calculateDistance(primaryCity.lat, primaryCity.lng, a.lat, a.lng);
+    const distB = calculateDistance(primaryCity.lat, primaryCity.lng, b.lat, b.lng);
+    return distA - distB;
+  });
 }

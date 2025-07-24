@@ -136,9 +136,9 @@ export default function Landing() {
                   <SelectContent>
                     {SWISS_CITIES.map((city) => (
                       <SelectItem key={city.id} value={city.id}>
-                        <div className="flex items-center justify-between w-full">
-                          <span className="font-medium">{getCityDisplayName(city, i18n.language)}</span>
-                          <span className="text-xs text-text-secondary ml-2">
+                        <div className="flex items-center justify-between w-full min-w-0">
+                          <span className="font-medium truncate pr-2">{getCityDisplayName(city, i18n.language)}</span>
+                          <span className="text-xs text-text-secondary flex-shrink-0">
                             {city.canton}
                           </span>
                         </div>
