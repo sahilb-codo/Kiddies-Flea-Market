@@ -219,7 +219,7 @@ export default function Home() {
           <span className="text-sm font-medium text-text-dark">
             {selectedLocations.length === 1 
               ? selectedLocations[0]
-              : selectedLocations.join(', ')
+              : `${selectedLocations.length} locations`
             }
           </span>
           <DropdownMenu>
