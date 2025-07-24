@@ -122,7 +122,10 @@ export default function Landing() {
                 <div className="text-center">
                   <h3 className="font-semibold text-text-dark mb-2">{t('landing.select_location')}</h3>
                   <p className="text-sm text-text-secondary">
-                    {t('landing.choose_city')}
+                    {i18n.language === 'de' 
+                      ? 'Wähle deine Stadt, um Artikel aus deiner Stadt und allen Städten im 5km Umkreis zu sehen'
+                      : 'Choose your city to see items from your city and all cities within a 5km radius'
+                    }
                   </p>
                 </div>
                 
@@ -130,15 +133,15 @@ export default function Landing() {
                   setSelectedCity(value);
                   setShowLocationError(false);
                 }}>
-                  <SelectTrigger className="w-full h-12">
+                  <SelectTrigger className="w-full h-12 text-left">
                     <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-w-none w-[var(--radix-select-trigger-width)]">
                     {SWISS_CITIES.map((city) => (
-                      <SelectItem key={city.id} value={city.id}>
-                        <div className="flex items-center justify-between w-full min-w-0">
-                          <span className="font-medium truncate pr-2">{getCityDisplayName(city, i18n.language)}</span>
-                          <span className="text-xs text-text-secondary flex-shrink-0">
+                      <SelectItem key={city.id} value={city.id} className="cursor-pointer">
+                        <div className="flex items-center justify-between w-full">
+                          <span className="font-medium mr-3">{getCityDisplayName(city, i18n.language)}</span>
+                          <span className="text-xs text-text-secondary bg-gray-100 px-2 py-0.5 rounded">
                             {city.canton}
                           </span>
                         </div>
