@@ -9,18 +9,8 @@ export interface City {
 }
 
 export const SWISS_CITIES: City[] = [
-  // Zurich area - main city
+  // Zurich area - main city only for landing page
   { id: 'zurich', name: 'Zurich', nameDE: 'Zürich', lat: 47.3769, lng: 8.5417, canton: 'ZH' },
-  
-  // Zurich districts/Kreis
-  { id: 'zurich-altstadt', name: 'Zurich Altstadt', nameDE: 'Zürich Altstadt', lat: 47.3708, lng: 8.5422, canton: 'ZH' },
-  { id: 'zurich-enge', name: 'Zurich Enge', nameDE: 'Zürich Enge', lat: 47.3594, lng: 8.5311, canton: 'ZH' },
-  { id: 'zurich-wollishofen', name: 'Zurich Wollishofen', nameDE: 'Zürich Wollishofen', lat: 47.3450, lng: 8.5281, canton: 'ZH' },
-  { id: 'zurich-seefeld', name: 'Zurich Seefeld', nameDE: 'Zürich Seefeld', lat: 47.3583, lng: 8.5578, canton: 'ZH' },
-  { id: 'zurich-wiedikon', name: 'Zurich Wiedikon', nameDE: 'Zürich Wiedikon', lat: 47.3569, lng: 8.5178, canton: 'ZH' },
-  { id: 'zurich-aussersihl', name: 'Zurich Aussersihl', nameDE: 'Zürich Aussersihl', lat: 47.3711, lng: 8.5269, canton: 'ZH' },
-  { id: 'zurich-oerlikon', name: 'Zurich Oerlikon', nameDE: 'Zürich Oerlikon', lat: 47.4058, lng: 8.5444, canton: 'ZH' },
-  { id: 'zurich-altstetten', name: 'Zurich Altstetten', nameDE: 'Zürich Altstetten', lat: 47.3908, lng: 8.4883, canton: 'ZH' },
   
   // Other Zurich area cities
   { id: 'thalwil', name: 'Thalwil', nameDE: 'Thalwil', lat: 47.2906, lng: 8.5639, canton: 'ZH' },
@@ -33,14 +23,8 @@ export const SWISS_CITIES: City[] = [
   { id: 'waedenswil', name: 'Wädenswil', nameDE: 'Wädenswil', lat: 47.2289, lng: 8.6794, canton: 'ZH' },
   { id: 'winterthur', name: 'Winterthur', nameDE: 'Winterthur', lat: 47.4990, lng: 8.7240, canton: 'ZH' },
   
-  // Basel area - main city
+  // Basel area - main city only for landing page
   { id: 'basel', name: 'Basel', nameDE: 'Basel', lat: 47.5596, lng: 7.5886, canton: 'BS' },
-  
-  // Basel districts/Quartiere
-  { id: 'basel-grossbasel-west', name: 'Basel Grossbasel West', nameDE: 'Basel Grossbasel West', lat: 47.5547, lng: 7.5794, canton: 'BS' },
-  { id: 'basel-grossbasel-ost', name: 'Basel Grossbasel Ost', nameDE: 'Basel Grossbasel Ost', lat: 47.5683, lng: 7.6036, canton: 'BS' },
-  { id: 'basel-kleinbasel', name: 'Basel Kleinbasel', nameDE: 'Basel Kleinbasel', lat: 47.5703, lng: 7.5903, canton: 'BS' },
-  { id: 'basel-riehen', name: 'Basel Riehen', nameDE: 'Basel Riehen', lat: 47.5828, lng: 7.6444, canton: 'BS' },
   
   // Other Basel area cities
   { id: 'liestal', name: 'Liestal', nameDE: 'Liestal', lat: 47.4814, lng: 7.7331, canton: 'BL' },
@@ -143,4 +127,52 @@ export function getCitiesWithinRadius(primaryCityId: string, radiusKm: number = 
     const distB = calculateDistance(primaryCity.lat, primaryCity.lng, b.lat, b.lng);
     return distA - distB;
   });
+}
+
+// Zürich Kreis/Districts (for app interface location dropdown)
+export const ZURICH_DISTRICTS: City[] = [
+  { id: 'zurich-kreis-1', name: 'Kreis 1 – Altstadt', nameDE: 'Kreis 1 – Altstadt', lat: 47.3708, lng: 8.5422, canton: 'ZH' },
+  { id: 'zurich-kreis-2-enge', name: 'Kreis 2 – Enge', nameDE: 'Kreis 2 – Enge', lat: 47.3594, lng: 8.5311, canton: 'ZH' },
+  { id: 'zurich-kreis-2-wollishofen', name: 'Kreis 2 – Wollishofen', nameDE: 'Kreis 2 – Wollishofen', lat: 47.3450, lng: 8.5281, canton: 'ZH' },
+  { id: 'zurich-kreis-2-leimbach', name: 'Kreis 2 – Leimbach', nameDE: 'Kreis 2 – Leimbach', lat: 47.3389, lng: 8.5167, canton: 'ZH' },
+  { id: 'zurich-kreis-3', name: 'Kreis 3 – Wiedikon', nameDE: 'Kreis 3 – Wiedikon', lat: 47.3569, lng: 8.5178, canton: 'ZH' },
+  { id: 'zurich-kreis-4', name: 'Kreis 4 – Aussersihl', nameDE: 'Kreis 4 – Aussersihl', lat: 47.3711, lng: 8.5269, canton: 'ZH' },
+  { id: 'zurich-kreis-5', name: 'Kreis 5 – Industriequartier', nameDE: 'Kreis 5 – Industriequartier', lat: 47.3897, lng: 8.5178, canton: 'ZH' },
+  { id: 'zurich-kreis-6-unterstrass', name: 'Kreis 6 – Unterstrass', nameDE: 'Kreis 6 – Unterstrass', lat: 47.3883, lng: 8.5511, canton: 'ZH' },
+  { id: 'zurich-kreis-6-oberstrass', name: 'Kreis 6 – Oberstrass', nameDE: 'Kreis 6 – Oberstrass', lat: 47.3981, lng: 8.5475, canton: 'ZH' },
+  { id: 'zurich-kreis-7-fluntern', name: 'Kreis 7 – Fluntern', nameDE: 'Kreis 7 – Fluntern', lat: 47.3747, lng: 8.5708, canton: 'ZH' },
+  { id: 'zurich-kreis-7-hottingen', name: 'Kreis 7 – Hottingen', nameDE: 'Kreis 7 – Hottingen', lat: 47.3669, lng: 8.5658, canton: 'ZH' },
+  { id: 'zurich-kreis-7-hirslanden', name: 'Kreis 7 – Hirslanden', nameDE: 'Kreis 7 – Hirslanden', lat: 47.3614, lng: 8.5775, canton: 'ZH' },
+  { id: 'zurich-kreis-7-witikon', name: 'Kreis 7 – Witikon', nameDE: 'Kreis 7 – Witikon', lat: 47.3553, lng: 8.5994, canton: 'ZH' },
+  { id: 'zurich-kreis-8-seefeld', name: 'Kreis 8 – Seefeld', nameDE: 'Kreis 8 – Seefeld', lat: 47.3583, lng: 8.5578, canton: 'ZH' },
+  { id: 'zurich-kreis-8-mühlebach', name: 'Kreis 8 – Mühlebach', nameDE: 'Kreis 8 – Mühlebach', lat: 47.3533, lng: 8.5658, canton: 'ZH' },
+  { id: 'zurich-kreis-8-weinegg', name: 'Kreis 8 – Weinegg', nameDE: 'Kreis 8 – Weinegg', lat: 47.3456, lng: 8.5683, canton: 'ZH' },
+  { id: 'zurich-kreis-9-albisrieden', name: 'Kreis 9 – Albisrieden', nameDE: 'Kreis 9 – Albisrieden', lat: 47.3731, lng: 8.4894, canton: 'ZH' },
+  { id: 'zurich-kreis-9-altstetten', name: 'Kreis 9 – Altstetten', nameDE: 'Kreis 9 – Altstetten', lat: 47.3908, lng: 8.4883, canton: 'ZH' },
+  { id: 'zurich-kreis-10-höngg', name: 'Kreis 10 – Höngg', nameDE: 'Kreis 10 – Höngg', lat: 47.4011, lng: 8.4969, canton: 'ZH' },
+  { id: 'zurich-kreis-10-wipkingen', name: 'Kreis 10 – Wipkingen', nameDE: 'Kreis 10 – Wipkingen', lat: 47.4086, lng: 8.5306, canton: 'ZH' },
+  { id: 'zurich-kreis-11-affoltern', name: 'Kreis 11 – Affoltern', nameDE: 'Kreis 11 – Affoltern', lat: 47.4181, lng: 8.5153, canton: 'ZH' },
+  { id: 'zurich-kreis-11-oerlikon', name: 'Kreis 11 – Oerlikon', nameDE: 'Kreis 11 – Oerlikon', lat: 47.4058, lng: 8.5444, canton: 'ZH' },
+  { id: 'zurich-kreis-11-seebach', name: 'Kreis 11 – Seebach', nameDE: 'Kreis 11 – Seebach', lat: 47.4239, lng: 8.5489, canton: 'ZH' },
+  { id: 'zurich-kreis-12', name: 'Kreis 12 – Schwamendingen', nameDE: 'Kreis 12 – Schwamendingen', lat: 47.4144, lng: 8.5769, canton: 'ZH' },
+];
+
+// Basel Districts (for app interface location dropdown)  
+export const BASEL_DISTRICTS: City[] = [
+  { id: 'basel-grossbasel-west', name: 'Grossbasel West', nameDE: 'Grossbasel West', lat: 47.5547, lng: 7.5794, canton: 'BS' },
+  { id: 'basel-grossbasel-ost', name: 'Grossbasel Ost', nameDE: 'Grossbasel Ost', lat: 47.5683, lng: 7.6036, canton: 'BS' },
+  { id: 'basel-kleinbasel', name: 'Kleinbasel', nameDE: 'Kleinbasel', lat: 47.5703, lng: 7.5903, canton: 'BS' },
+  { id: 'basel-riehen', name: 'Riehen', nameDE: 'Riehen', lat: 47.5828, lng: 7.6444, canton: 'BS' },
+];
+
+// Get districts for a specific major city
+export function getDistrictsForCity(cityId: string): City[] {
+  switch (cityId) {
+    case 'zurich':
+      return ZURICH_DISTRICTS;
+    case 'basel':
+      return BASEL_DISTRICTS;
+    default:
+      return [];
+  }
 }
