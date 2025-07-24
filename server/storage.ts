@@ -184,10 +184,8 @@ export class DatabaseStorage implements IStorage {
     const environment = getEnvironmentFilter();
     conditions.push(eq(items.environment, environment));
     
-    // Hide archived items from public listings
-    if (!filters?.sellerId) {
-      conditions.push(eq(items.isArchived, false));
-    }
+    // Always hide archived items from ALL listings (public and personal)
+    conditions.push(eq(items.isArchived, false));
     
     if (filters?.category) {
       conditions.push(eq(items.category, filters.category));

@@ -578,6 +578,18 @@ Changelog:
   - Buyers and sellers maintain full conversation history regardless of item status
   - System provides ultimate flexibility for marketplace item management
 
+- July 21, 2025. Complete Item Archiving System Implementation:
+  - **PROBLEM**: Foreign key constraints prevented item deletion when conversations exist (conversations_item_id_items_id_fk, saved_items_item_id_items_id_fk, purchase_history_item_id_items_id_fk)
+  - **SOLUTION**: Implemented comprehensive archiving system with `isArchived` boolean column in items table
+  - **Database Schema**: Added `is_archived` column via SQL (defaults to false for existing items)
+  - **Storage Layer**: Replaced `deleteItem` with `archiveItem` method that marks items as archived instead of deleting
+  - **UI Enhancement**: Changed "Delete" to "Remove from listings" with German translation "Von Anzeigen entfernen"
+  - **Filtering Logic**: Updated `getItems` to exclude archived items from ALL listings (public and personal)
+  - **Success Messaging**: Added proper German/English translations for archiving success and failure messages
+  - **Data Preservation**: All foreign key relationships remain intact while items disappear from active listings
+  - **Production Ready**: Archiving completely bypasses foreign key constraints while maintaining data integrity
+  - **User Experience**: Sellers can remove items from their active listings without losing conversation access or purchase history
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:
