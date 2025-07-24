@@ -644,7 +644,7 @@ const resources = {
         local_focus: 'Lokaler Fokus',
         local_focus_description: 'Finde Artikel in deiner Nachbarschaft',
         community_driven: 'Community-orientiert',
-        community_driven_description: 'Verbinde dich mit lokalen Eltern und Familien',
+        community_driven_description: 'Vernetze dich mit lokalen Eltern und Familien',
         easy_communication: 'Einfache Kommunikation',
         easy_communication_description: 'Einfache Nachrichten zwischen Käufern und Verkäufern',
         get_started: 'Loslegen',
