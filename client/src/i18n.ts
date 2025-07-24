@@ -14,6 +14,7 @@ const resources = {
         all_items: 'All Items',
         showing_items_in: 'Showing items in',
         change: 'Change',
+        select_multiple_locations: 'Select multiple locations:',
         all_sizes: 'All Sizes',
         n_sizes: '{{count}} sizes',
         select_multiple_sizes: 'Select multiple sizes:',
@@ -336,8 +337,9 @@ const resources = {
       // Home page
       home: {
         all_items: 'Alle Artikel',
-        showing_items_in: 'Zeige Artikel in',
+        showing_items_in: 'Zeige Artikel in', 
         change: 'Ändern',
+        select_multiple_locations: 'Mehrere Standorte auswählen:',
         all_sizes: 'Alle Größen',
         n_sizes: '{{count}} Größen',
         select_multiple_sizes: 'Mehrere Größen auswählen:',
