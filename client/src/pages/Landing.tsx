@@ -130,15 +130,15 @@ export default function Landing() {
                   setSelectedCity(value);
                   setShowLocationError(false);
                 }}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full h-12">
                     <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
                   </SelectTrigger>
                   <SelectContent>
                     {SWISS_CITIES.map((city) => (
                       <SelectItem key={city.id} value={city.id}>
-                        <div className="flex items-center space-x-2">
-                          <span>{getCityDisplayName(city, i18n.language)}</span>
-                          <span className="text-xs text-text-secondary">
+                        <div className="flex items-center justify-between w-full">
+                          <span className="font-medium">{getCityDisplayName(city, i18n.language)}</span>
+                          <span className="text-xs text-text-secondary ml-2">
                             {city.canton}
                           </span>
                         </div>
@@ -148,11 +148,13 @@ export default function Landing() {
                 </Select>
                 
                 {selectedCity && (
-                  <div className="p-3 bg-primary-teal/5 rounded-lg border border-primary-teal/10">
-                    <p className="text-sm text-primary-teal text-center">
-                      <MapPin className="w-4 h-4 inline mr-1" />
-                      {getCityRegionDisplay(selectedCity, i18n.language)}
-                    </p>
+                  <div className="p-4 bg-primary-teal/5 rounded-lg border border-primary-teal/10">
+                    <div className="flex items-center justify-center space-x-2">
+                      <MapPin className="w-4 h-4 text-primary-teal flex-shrink-0" />
+                      <p className="text-sm text-primary-teal text-center font-medium">
+                        {getCityRegionDisplay(selectedCity, i18n.language)}
+                      </p>
+                    </div>
                   </div>
                 )}
                 

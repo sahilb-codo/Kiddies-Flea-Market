@@ -30,13 +30,22 @@ function Router() {
   const { isAuthenticated, isLoading } = useAuth();
   const { i18n } = useTranslation();
 
-  // Ensure language preference is restored on app load
+  // Ensure language and location preferences are restored on app load
   useEffect(() => {
     const savedLanguage = localStorage.getItem('language');
     if (savedLanguage && savedLanguage !== i18n.language) {
       i18n.changeLanguage(savedLanguage);
     }
-  }, [i18n]);
+    
+    // Set the selected city from landing page to the app
+    const selectedCity = localStorage.getItem('selectedCity');
+    if (selectedCity && isAuthenticated) {
+      // This will be used by the Home component for location filtering
+      localStorage.setItem('userSelectedCity', selectedCity);
+      // Clear the temporary landing page selection
+      localStorage.removeItem('selectedCity');
+    }
+  }, [i18n, isAuthenticated]);
 
   // Show minimal loading screen while checking authentication
   if (isLoading) {
