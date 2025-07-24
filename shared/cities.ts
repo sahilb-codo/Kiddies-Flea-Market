@@ -153,6 +153,28 @@ export const BASEL_DISTRICTS: City[] = [
   { id: 'basel-riehen', name: 'Riehen', nameDE: 'Riehen', lat: 47.5828, lng: 7.6444, canton: 'BS' },
 ];
 
+// Geneva Districts (for app interface location dropdown)
+export const GENEVA_DISTRICTS: City[] = [
+  { id: 'geneva-centre-vieille-ville', name: 'Centre-Vieille-Ville', nameDE: 'Centre-Vieille-Ville', lat: 46.2044, lng: 6.1432, canton: 'GE' },
+  { id: 'geneva-plainpalais-jonction', name: 'Plainpalais-Jonction', nameDE: 'Plainpalais-Jonction', lat: 46.1986, lng: 6.1356, canton: 'GE' },
+  { id: 'geneva-eaux-vives-lac', name: 'Eaux-Vives-Lac', nameDE: 'Eaux-Vives-Lac', lat: 46.2069, lng: 6.1564, canton: 'GE' },
+  { id: 'geneva-paquis-nations', name: 'Pâquis-Nations', nameDE: 'Pâquis-Nations', lat: 46.2153, lng: 6.1397, canton: 'GE' },
+  { id: 'geneva-champel-florissant-malagnou', name: 'Champel-Florissant-Malagnou', nameDE: 'Champel-Florissant-Malagnou', lat: 46.1942, lng: 6.1514, canton: 'GE' },
+  { id: 'geneva-carouge-acacias-bachet', name: 'Carouge-Acacias-Bachet', nameDE: 'Carouge-Acacias-Bachet', lat: 46.1797, lng: 6.1394, canton: 'GE' },
+  { id: 'geneva-servette-saint-jean-charmilles', name: 'Servette-Saint-Jean-Charmilles', nameDE: 'Servette-Saint-Jean-Charmilles', lat: 46.2097, lng: 6.1275, canton: 'GE' },
+  { id: 'geneva-petit-saconnex-grand-pre-grand-saconnex', name: 'Petit-Saconnex-Grand-Pré-Grand-Saconnex', nameDE: 'Petit-Saconnex-Grand-Pré-Grand-Saconnex', lat: 46.2258, lng: 6.1358, canton: 'GE' },
+];
+
+// Bern Districts (for app interface location dropdown)
+export const BERN_DISTRICTS: City[] = [
+  { id: 'bern-innere-stadt', name: 'Innere Stadt', nameDE: 'Innere Stadt', lat: 46.9481, lng: 7.4474, canton: 'BE' },
+  { id: 'bern-langgasse-felsenau', name: 'Länggasse-Felsenau', nameDE: 'Länggasse-Felsenau', lat: 46.9561, lng: 7.4361, canton: 'BE' },
+  { id: 'bern-mattenhof-weissenbühl', name: 'Mattenhof-Weissenbühl', nameDE: 'Mattenhof-Weissenbühl', lat: 46.9372, lng: 7.4431, canton: 'BE' },
+  { id: 'bern-kirchenfeld-schosshalde', name: 'Kirchenfeld-Schosshalde', nameDE: 'Kirchenfeld-Schosshalde', lat: 46.9381, lng: 7.4564, canton: 'BE' },
+  { id: 'bern-breitenrain-lorraine', name: 'Breitenrain-Lorraine', nameDE: 'Breitenrain-Lorraine', lat: 46.9583, lng: 7.4500, canton: 'BE' },
+  { id: 'bern-bumpliz-oberbottigen', name: 'Bümpliz-Oberbottigen', nameDE: 'Bümpliz-Oberbottigen', lat: 46.9350, lng: 7.4014, canton: 'BE' },
+];
+
 // Get districts for a specific major city
 export function getDistrictsForCity(cityId: string): City[] {
   switch (cityId) {
@@ -160,6 +182,10 @@ export function getDistrictsForCity(cityId: string): City[] {
       return ZURICH_DISTRICTS;
     case 'basel':
       return BASEL_DISTRICTS;
+    case 'geneva':
+      return GENEVA_DISTRICTS;
+    case 'bern':
+      return BERN_DISTRICTS;
     default:
       return [];
   }
