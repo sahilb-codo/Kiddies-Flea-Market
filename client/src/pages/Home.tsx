@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MapPin, Plus, ChevronDown, Check, Search, X } from "lucide-react";
 import type { Item } from "@shared/schema";
 import { useTranslatedCategories } from "@/utils/categories";
-import { getCitiesWithinRadius, getCityDisplayName } from "@shared/cities";
+import { SWISS_CITIES, getCitiesWithinRadius, getCityDisplayName, getDistrictsForCity } from "@shared/cities";
 
 // Extended type for item with seller information
 type ItemWithSeller = Item & {
@@ -39,8 +39,8 @@ export default function Home() {
     ...translatedCategories.map(cat => ({ id: cat.value, label: cat.label }))
   ];
 
-  // Dynamic nearby locations based on selected city
-  const [nearbyLocations, setNearbyLocations] = useState<string[]>([
+  // Dynamic locations based on selected city (districts for major cities, nearby cities for others)
+  const [availableLocations, setAvailableLocations] = useState<string[]>([
     "Thalwil", "Oberrieden", "Rüschlikon", "Horgen", "Kilchberg", "Langnau am Albis"
   ]);
 
@@ -71,19 +71,26 @@ export default function Home() {
     // Set location based on landing page selection
     const userSelectedCity = localStorage.getItem('userSelectedCity');
     if (userSelectedCity) {
-      // Get cities within 5km radius of selected city
-      const citiesInRadius = getCitiesWithinRadius(userSelectedCity, 5);
-      const cityNames = citiesInRadius.map(city => getCityDisplayName(city, 'de'));
+      // Check if this is a major city with districts (Zürich, Basel)
+      const districts = getDistrictsForCity(userSelectedCity);
       
-      // Set the nearby locations for this region
-      setNearbyLocations(cityNames);
-      // Set the primary city as selected
-      setSelectedLocations([cityNames[0]]);
+      if (districts.length > 0) {
+        // For major cities, show districts instead of nearby cities
+        const districtNames = districts.map(district => getCityDisplayName(district, 'de'));
+        setAvailableLocations(districtNames);
+        setSelectedLocations([districtNames[0]]); // Select first district by default
+      } else {
+        // For other cities, show nearby cities within 5km radius
+        const citiesInRadius = getCitiesWithinRadius(userSelectedCity, 5);
+        const cityNames = citiesInRadius.map(city => getCityDisplayName(city, 'de'));
+        setAvailableLocations(cityNames);
+        setSelectedLocations([cityNames[0]]);
+      }
     } else {
       // Default to Thalwil region if no city selected
       const defaultCities = getCitiesWithinRadius('thalwil', 5);
       const defaultNames = defaultCities.map(city => getCityDisplayName(city, 'de'));
-      setNearbyLocations(defaultNames);
+      setAvailableLocations(defaultNames);
       setSelectedLocations(['Thalwil']);
     }
   }, []);
@@ -227,7 +234,7 @@ export default function Home() {
                 Select multiple locations:
               </div>
               <DropdownMenuSeparator />
-              {nearbyLocations.map((location) => (
+              {availableLocations.map((location: string) => (
                 <DropdownMenuItem
                   key={location}
                   onClick={() => toggleLocation(location)}
