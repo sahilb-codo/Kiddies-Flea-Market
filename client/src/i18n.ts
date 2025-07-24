@@ -309,10 +309,18 @@ const resources = {
         review: 'Review',
       },
       
-
-      
-
-      
+      // Landing page
+      landing: {
+        tagline: 'The Swiss marketplace for kids\' items in your neighborhood',
+        local_focus: 'Local Focus',
+        local_focus_description: 'Find items in your neighborhood',
+        community_driven: 'Community Driven',
+        community_driven_description: 'Connect with local parents and families',
+        easy_communication: 'Easy Communication',
+        easy_communication_description: 'Simple messaging between buyers and sellers',
+        get_started: 'Get Started',
+        join_community: 'Join the local kids\' items community today',
+      },
 
     },
   },
@@ -630,6 +638,18 @@ const resources = {
         german: 'Deutsch',
       },
       
+      // Landing page
+      landing: {
+        tagline: 'Der Schweizer Marktplatz für Kinderartikel in deiner Nachbarschaft',
+        local_focus: 'Lokaler Fokus',
+        local_focus_description: 'Finde Artikel in deiner Nachbarschaft',
+        community_driven: 'Community-orientiert',
+        community_driven_description: 'Verbinde dich mit lokalen Eltern und Familien',
+        easy_communication: 'Einfache Kommunikation',
+        easy_communication_description: 'Einfache Nachrichten zwischen Käufern und Verkäufern',
+        get_started: 'Loslegen',
+        join_community: 'Tritt heute der lokalen Kinderartikel-Community bei',
+      },
 
     },
   },
@@ -640,8 +660,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: localStorage.getItem('language') || 'en',
-    fallbackLng: 'en',
+    lng: localStorage.getItem('language') || 'de', // Default to German for Swiss market
+    fallbackLng: 'de', // German as fallback
     interpolation: {
       escapeValue: false,
     },
