@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MapPin, Plus, ChevronDown, Check, Search, X } from "lucide-react";
 import type { Item } from "@shared/schema";
 import { useTranslatedCategories } from "@/utils/categories";
+import { getClosestCities, getCityDisplayName } from "@shared/cities";
 
 // Extended type for item with seller information
 type ItemWithSeller = Item & {
@@ -38,15 +39,10 @@ export default function Home() {
     ...translatedCategories.map(cat => ({ id: cat.value, label: cat.label }))
   ];
 
-  // Cities near Thalwil (within ~20km radius)
-  const nearbyLocations = [
-    "Thalwil",
-    "Oberrieden",
-    "Rüschlikon",
-    "Horgen",
-    "Kilchberg",
-    "Langnau am Albis",
-  ];
+  // Dynamic nearby locations based on selected city
+  const [nearbyLocations, setNearbyLocations] = useState<string[]>([
+    "Thalwil", "Oberrieden", "Rüschlikon", "Horgen", "Kilchberg", "Langnau am Albis"
+  ]);
 
   // Size options for clothes and shoes
   const clothesSizes = [
@@ -60,17 +56,35 @@ export default function Home() {
   ];
 
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedLocations, setSelectedLocations] = useState<string[]>(["Thalwil"]);
+  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Handle search from localStorage
+  // Handle search and location from localStorage
   useEffect(() => {
     const pendingSearch = localStorage.getItem('pendingSearch');
     if (pendingSearch) {
       setSearchQuery(pendingSearch);
-      // Clear the pending search
       localStorage.removeItem('pendingSearch');
+    }
+    
+    // Set location based on landing page selection
+    const userSelectedCity = localStorage.getItem('userSelectedCity');
+    if (userSelectedCity) {
+      // Get the city and its 5 closest neighbors
+      const closestCities = getClosestCities(userSelectedCity);
+      const cityNames = closestCities.map(city => getCityDisplayName(city, 'de'));
+      
+      // Set the nearby locations for this region
+      setNearbyLocations(cityNames);
+      // Set the primary city as selected
+      setSelectedLocations([cityNames[0]]);
+    } else {
+      // Default to Thalwil region if no city selected
+      const defaultCities = getClosestCities('thalwil');
+      const defaultNames = defaultCities.map(city => getCityDisplayName(city, 'de'));
+      setNearbyLocations(defaultNames);
+      setSelectedLocations(['Thalwil']);
     }
   }, []);
 
