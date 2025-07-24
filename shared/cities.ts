@@ -129,32 +129,20 @@ export function getCitiesWithinRadius(primaryCityId: string, radiusKm: number = 
   });
 }
 
-// Zürich Kreis/Districts (for app interface location dropdown)
+// Zürich Kreis/Districts (for app interface location dropdown) - One line per Kreis
 export const ZURICH_DISTRICTS: City[] = [
-  { id: 'zurich-kreis-1', name: 'Kreis 1 – Altstadt', nameDE: 'Kreis 1 – Altstadt', lat: 47.3708, lng: 8.5422, canton: 'ZH' },
-  { id: 'zurich-kreis-2-enge', name: 'Kreis 2 – Enge', nameDE: 'Kreis 2 – Enge', lat: 47.3594, lng: 8.5311, canton: 'ZH' },
-  { id: 'zurich-kreis-2-wollishofen', name: 'Kreis 2 – Wollishofen', nameDE: 'Kreis 2 – Wollishofen', lat: 47.3450, lng: 8.5281, canton: 'ZH' },
-  { id: 'zurich-kreis-2-leimbach', name: 'Kreis 2 – Leimbach', nameDE: 'Kreis 2 – Leimbach', lat: 47.3389, lng: 8.5167, canton: 'ZH' },
-  { id: 'zurich-kreis-3', name: 'Kreis 3 – Wiedikon', nameDE: 'Kreis 3 – Wiedikon', lat: 47.3569, lng: 8.5178, canton: 'ZH' },
-  { id: 'zurich-kreis-4', name: 'Kreis 4 – Aussersihl', nameDE: 'Kreis 4 – Aussersihl', lat: 47.3711, lng: 8.5269, canton: 'ZH' },
-  { id: 'zurich-kreis-5', name: 'Kreis 5 – Industriequartier', nameDE: 'Kreis 5 – Industriequartier', lat: 47.3897, lng: 8.5178, canton: 'ZH' },
-  { id: 'zurich-kreis-6-unterstrass', name: 'Kreis 6 – Unterstrass', nameDE: 'Kreis 6 – Unterstrass', lat: 47.3883, lng: 8.5511, canton: 'ZH' },
-  { id: 'zurich-kreis-6-oberstrass', name: 'Kreis 6 – Oberstrass', nameDE: 'Kreis 6 – Oberstrass', lat: 47.3981, lng: 8.5475, canton: 'ZH' },
-  { id: 'zurich-kreis-7-fluntern', name: 'Kreis 7 – Fluntern', nameDE: 'Kreis 7 – Fluntern', lat: 47.3747, lng: 8.5708, canton: 'ZH' },
-  { id: 'zurich-kreis-7-hottingen', name: 'Kreis 7 – Hottingen', nameDE: 'Kreis 7 – Hottingen', lat: 47.3669, lng: 8.5658, canton: 'ZH' },
-  { id: 'zurich-kreis-7-hirslanden', name: 'Kreis 7 – Hirslanden', nameDE: 'Kreis 7 – Hirslanden', lat: 47.3614, lng: 8.5775, canton: 'ZH' },
-  { id: 'zurich-kreis-7-witikon', name: 'Kreis 7 – Witikon', nameDE: 'Kreis 7 – Witikon', lat: 47.3553, lng: 8.5994, canton: 'ZH' },
-  { id: 'zurich-kreis-8-seefeld', name: 'Kreis 8 – Seefeld', nameDE: 'Kreis 8 – Seefeld', lat: 47.3583, lng: 8.5578, canton: 'ZH' },
-  { id: 'zurich-kreis-8-mühlebach', name: 'Kreis 8 – Mühlebach', nameDE: 'Kreis 8 – Mühlebach', lat: 47.3533, lng: 8.5658, canton: 'ZH' },
-  { id: 'zurich-kreis-8-weinegg', name: 'Kreis 8 – Weinegg', nameDE: 'Kreis 8 – Weinegg', lat: 47.3456, lng: 8.5683, canton: 'ZH' },
-  { id: 'zurich-kreis-9-albisrieden', name: 'Kreis 9 – Albisrieden', nameDE: 'Kreis 9 – Albisrieden', lat: 47.3731, lng: 8.4894, canton: 'ZH' },
-  { id: 'zurich-kreis-9-altstetten', name: 'Kreis 9 – Altstetten', nameDE: 'Kreis 9 – Altstetten', lat: 47.3908, lng: 8.4883, canton: 'ZH' },
-  { id: 'zurich-kreis-10-höngg', name: 'Kreis 10 – Höngg', nameDE: 'Kreis 10 – Höngg', lat: 47.4011, lng: 8.4969, canton: 'ZH' },
-  { id: 'zurich-kreis-10-wipkingen', name: 'Kreis 10 – Wipkingen', nameDE: 'Kreis 10 – Wipkingen', lat: 47.4086, lng: 8.5306, canton: 'ZH' },
-  { id: 'zurich-kreis-11-affoltern', name: 'Kreis 11 – Affoltern', nameDE: 'Kreis 11 – Affoltern', lat: 47.4181, lng: 8.5153, canton: 'ZH' },
-  { id: 'zurich-kreis-11-oerlikon', name: 'Kreis 11 – Oerlikon', nameDE: 'Kreis 11 – Oerlikon', lat: 47.4058, lng: 8.5444, canton: 'ZH' },
-  { id: 'zurich-kreis-11-seebach', name: 'Kreis 11 – Seebach', nameDE: 'Kreis 11 – Seebach', lat: 47.4239, lng: 8.5489, canton: 'ZH' },
-  { id: 'zurich-kreis-12', name: 'Kreis 12 – Schwamendingen', nameDE: 'Kreis 12 – Schwamendingen', lat: 47.4144, lng: 8.5769, canton: 'ZH' },
+  { id: 'zurich-altstadt', name: 'Altstadt', nameDE: 'Altstadt', lat: 47.3708, lng: 8.5422, canton: 'ZH' },
+  { id: 'zurich-enge-wollishofen-leimbach', name: 'Enge-Wollishofen-Leimbach', nameDE: 'Enge-Wollishofen-Leimbach', lat: 47.3511, lng: 8.5253, canton: 'ZH' },
+  { id: 'zurich-wiedikon', name: 'Wiedikon', nameDE: 'Wiedikon', lat: 47.3569, lng: 8.5178, canton: 'ZH' },
+  { id: 'zurich-aussersihl', name: 'Aussersihl', nameDE: 'Aussersihl', lat: 47.3711, lng: 8.5269, canton: 'ZH' },
+  { id: 'zurich-industriequartier', name: 'Industriequartier', nameDE: 'Industriequartier', lat: 47.3897, lng: 8.5178, canton: 'ZH' },
+  { id: 'zurich-unterstrass-oberstrass', name: 'Unterstrass-Oberstrass', nameDE: 'Unterstrass-Oberstrass', lat: 47.3932, lng: 8.5493, canton: 'ZH' },
+  { id: 'zurich-fluntern-hottingen-hirslanden-witikon', name: 'Fluntern-Hottingen-Hirslanden-Witikon', nameDE: 'Fluntern-Hottingen-Hirslanden-Witikon', lat: 47.3646, lng: 8.5784, canton: 'ZH' },
+  { id: 'zurich-seefeld-mühlebach-weinegg', name: 'Seefeld-Mühlebach-Weinegg', nameDE: 'Seefeld-Mühlebach-Weinegg', lat: 47.3524, lng: 8.5640, canton: 'ZH' },
+  { id: 'zurich-albisrieden-altstetten', name: 'Albisrieden-Altstetten', nameDE: 'Albisrieden-Altstetten', lat: 47.3820, lng: 8.4889, canton: 'ZH' },
+  { id: 'zurich-höngg-wipkingen', name: 'Höngg-Wipkingen', nameDE: 'Höngg-Wipkingen', lat: 47.4049, lng: 8.5138, canton: 'ZH' },
+  { id: 'zurich-affoltern-oerlikon-seebach', name: 'Affoltern-Oerlikon-Seebach', nameDE: 'Affoltern-Oerlikon-Seebach', lat: 47.4159, lng: 8.5362, canton: 'ZH' },
+  { id: 'zurich-schwamendingen', name: 'Schwamendingen', nameDE: 'Schwamendingen', lat: 47.4144, lng: 8.5769, canton: 'ZH' },
 ];
 
 // Basel Districts (for app interface location dropdown)  

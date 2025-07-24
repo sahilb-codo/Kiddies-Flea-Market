@@ -229,33 +229,34 @@ export default function Home() {
                 <ChevronDown className="w-3 h-3" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
-              <div className="px-2 py-1.5 text-xs font-medium text-text-secondary">
-                Select multiple locations:
+            <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
+              <div className="px-3 py-2 text-xs font-medium text-text-secondary border-b">
+                {t('home.select_multiple_locations')}
               </div>
-              <DropdownMenuSeparator />
-              {availableLocations.map((location: string) => (
-                <DropdownMenuItem
-                  key={location}
-                  onClick={() => toggleLocation(location)}
-                  className="flex items-center space-x-2 px-2 py-1.5"
-                >
-                  <Checkbox
-                    checked={selectedLocations.includes(location)}
-                    className="pointer-events-none"
-                  />
-                  <span className={`${
-                    selectedLocations.includes(location)
-                      ? "font-medium text-primary-teal"
-                      : ""
-                  }`}>
-                    {location}
-                  </span>
-                  {selectedLocations.includes(location) && (
-                    <Check className="w-3 h-3 text-primary-teal ml-auto" />
-                  )}
-                </DropdownMenuItem>
-              ))}
+              <div className="p-2 space-y-1">
+                {availableLocations.map((location: string) => (
+                  <div
+                    key={location}
+                    onClick={() => toggleLocation(location)}
+                    className="flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-gray-50 cursor-pointer"
+                  >
+                    <Checkbox
+                      checked={selectedLocations.includes(location)}
+                      className="pointer-events-none"
+                    />
+                    <span className={`text-sm flex-1 ${
+                      selectedLocations.includes(location)
+                        ? "font-medium text-primary-teal"
+                        : "text-text-dark"
+                    }`}>
+                      {location}
+                    </span>
+                    {selectedLocations.includes(location) && (
+                      <Check className="w-4 h-4 text-primary-teal flex-shrink-0" />
+                    )}
+                  </div>
+                ))}
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
