@@ -53,6 +53,7 @@ export interface IStorage {
   getItem(id: number): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
   updateItem(id: number, updates: Partial<InsertItem>): Promise<Item | undefined>;
+  archiveItem(id: number): Promise<boolean>;
   deleteItem(id: number): Promise<boolean>;
   getAvailableSizes(category: string): Promise<string[]>;
 
@@ -166,6 +167,7 @@ export class DatabaseStorage implements IStorage {
       images: items.images,
       sellerId: items.sellerId,
       status: items.status,
+      isArchived: items.isArchived,
       createdAt: items.createdAt,
       updatedAt: items.updatedAt,
       seller: {
@@ -181,6 +183,11 @@ export class DatabaseStorage implements IStorage {
     // Always filter by environment to separate development and production data
     const environment = getEnvironmentFilter();
     conditions.push(eq(items.environment, environment));
+    
+    // Hide archived items from public listings
+    if (!filters?.sellerId) {
+      conditions.push(eq(items.isArchived, false));
+    }
     
     if (filters?.category) {
       conditions.push(eq(items.category, filters.category));
@@ -301,46 +308,37 @@ export class DatabaseStorage implements IStorage {
     return updatedItem;
   }
 
-  async deleteItem(id: number): Promise<boolean> {
+  async archiveItem(id: number): Promise<boolean> {
     try {
-      console.log('STORAGE - Deleting item independently:', id);
+      console.log('STORAGE - Archiving item (better than deletion):', id);
       
-      // IMPROVED APPROACH: Store item title and details in conversations before deletion
-      // This preserves the conversation context even after item deletion
-      console.log('STORAGE - Preserving item context in conversations for item:', id);
-      
-      // Get the item details first
-      const [item] = await db
-        .select({ title: items.title, images: items.images })
-        .from(items)
+      // Archive the item instead of deleting - this keeps all relationships intact
+      // while hiding it from the seller's active listings
+      const result = await db
+        .update(items)
+        .set({ 
+          isArchived: true,
+          updatedAt: new Date()
+        })
         .where(eq(items.id, id));
       
-      if (item) {
-        // Store item context permanently in conversations before deletion
-        const preserveResult = await db
-          .update(conversations)
-          .set({ 
-            itemId: null,
-            itemTitle: item.title,
-            itemImages: item.images
-          })
-          .where(eq(conversations.itemId, id));
-        console.log('STORAGE - Preserved conversations count:', preserveResult.rowCount);
-      }
-
-      // Now delete the item itself - conversations remain fully functional
-      console.log('STORAGE - Deleting item:', id);
-      const result = await db.delete(items).where(eq(items.id, id));
-      console.log('STORAGE - Deleted item count:', result.rowCount);
+      console.log('STORAGE - Archived item count:', result.rowCount);
       
       const success = (result.rowCount || 0) > 0;
-      console.log('STORAGE - Delete item success:', success);
+      console.log('STORAGE - Archive item success:', success);
       
       return success;
     } catch (error) {
-      console.error('STORAGE - Error deleting item:', error);
+      console.error('STORAGE - Error archiving item:', error);
       return false;
     }
+  }
+
+  // Keep the old deleteItem method for backwards compatibility but rename it
+  async deleteItem(id: number): Promise<boolean> {
+    // For now, just archive the item instead of deleting
+    // This prevents foreign key constraint errors while providing the same UX
+    return this.archiveItem(id);
   }
 
   // Conversation operations
