@@ -133,15 +133,20 @@ export default function Landing() {
                   setSelectedCity(value);
                   setShowLocationError(false);
                 }}>
-                  <SelectTrigger className="w-full h-12 text-left border-2 border-primary-teal/20 focus:border-primary-teal rounded-xl">
-                    <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
+                  <SelectTrigger className="w-full h-12 text-left border-2 border-primary-teal/20 focus:border-primary-teal rounded-xl px-4">
+                    <div className="flex-1 overflow-hidden">
+                      <SelectValue 
+                        placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} 
+                        className="w-full text-left"
+                      />
+                    </div>
                   </SelectTrigger>
                   <SelectContent className="w-80 max-w-none">
                     {SWISS_CITIES.map((city) => (
                       <SelectItem key={city.id} value={city.id} className="cursor-pointer">
-                        <div className="flex items-center justify-between w-full">
-                          <span className="font-medium mr-3">{getCityDisplayName(city, i18n.language)}</span>
-                          <span className="text-xs text-text-secondary bg-gray-100 px-2 py-0.5 rounded">
+                        <div className="flex items-center justify-between w-full min-w-0">
+                          <span className="font-medium mr-3 flex-1 truncate">{getCityDisplayName(city, i18n.language)}</span>
+                          <span className="text-xs text-text-secondary bg-gray-100 px-2 py-0.5 rounded flex-shrink-0">
                             {city.canton}
                           </span>
                         </div>
