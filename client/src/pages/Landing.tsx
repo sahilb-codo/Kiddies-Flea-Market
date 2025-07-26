@@ -133,10 +133,10 @@ export default function Landing() {
                   setSelectedCity(value);
                   setShowLocationError(false);
                 }}>
-                  <SelectTrigger className="w-full h-12 text-left">
+                  <SelectTrigger className="w-full h-12 text-left border-2 border-primary-teal/20 focus:border-primary-teal rounded-xl">
                     <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
                   </SelectTrigger>
-                  <SelectContent className="max-w-none w-[var(--radix-select-trigger-width)]">
+                  <SelectContent className="w-80 max-w-none">
                     {SWISS_CITIES.map((city) => (
                       <SelectItem key={city.id} value={city.id} className="cursor-pointer">
                         <div className="flex items-center justify-between w-full">
