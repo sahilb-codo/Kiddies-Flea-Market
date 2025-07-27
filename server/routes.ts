@@ -965,7 +965,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: isConfigured ? 'Cloudinary is configured and ready' : 'Cloudinary not configured'
       });
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // Test SendGrid endpoint (no auth required)
+  app.get('/api/test-sendgrid', async (req, res) => {
+    try {
+      console.log('Testing SendGrid configuration...');
+      const emailSent = await sendSupportEmail({
+        category: 'Test',
+        subject: 'SendGrid Test Email',
+        message: 'This is a test email to verify SendGrid configuration is working correctly.',
+        userEmail: 'test@example.com',
+        userId: 'test-user'
+      });
+      
+      console.log('SendGrid test result:', emailSent);
+      
+      res.json({ 
+        sendgridConfigured: !!process.env.SENDGRID_API_KEY,
+        emailSent: emailSent,
+        message: emailSent ? 'Test email sent successfully!' : 'Failed to send test email'
+      });
+    } catch (error) {
+      console.error('SendGrid test error:', error);
+      res.status(500).json({ error: (error as Error).message });
     }
   });
 
