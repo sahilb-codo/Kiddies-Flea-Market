@@ -64,14 +64,14 @@ The Kiddies Flea Market Team
       // Email to owner
       mailService.send({
         to: 'sofiemaltha@gmail.com',
-        from: 'support@kiddiesfleamarket.ch',
+        from: 'sofiemaltha@gmail.com', // Use verified sender for now
         subject: `Support Request: ${params.subject}`,
         text: ownerEmailContent,
       }),
       // Confirmation email to user (if email provided)
       ...(params.userEmail ? [mailService.send({
         to: params.userEmail,
-        from: 'support@kiddiesfleamarket.ch',
+        from: 'sofiemaltha@gmail.com', // Use verified sender for now
         subject: 'Support Request Received - Kiddies Flea Market',
         text: userEmailContent,
       })] : [])
