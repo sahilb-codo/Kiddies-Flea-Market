@@ -67,16 +67,22 @@ For fastest support, reply directly to this email or contact us at support@kiddi
       // Email to owner
       mailService.send({
         to: 'sofiemaltha@gmail.com',
-        from: 'sofiemaltha@gmail.com',
-        replyTo: 'support@kiddiesfleamarket.ch', // Professional reply-to address
+        from: {
+          email: 'sofiemaltha@gmail.com',
+          name: 'Kiddies Flea Market Support'
+        },
+        replyTo: 'support@kiddiesfleamarket.ch',
         subject: `Support Request: ${params.subject}`,
         text: ownerEmailContent,
       }),
       // Confirmation email to user (if email provided)
       ...(params.userEmail ? [mailService.send({
         to: params.userEmail,
-        from: 'sofiemaltha@gmail.com',
-        replyTo: 'support@kiddiesfleamarket.ch', // Professional reply-to address
+        from: {
+          email: 'sofiemaltha@gmail.com',
+          name: 'Kiddies Flea Market Support'
+        },
+        replyTo: 'support@kiddiesfleamarket.ch',
         subject: 'Support Request Received - Kiddies Flea Market',
         text: userEmailContent,
       })] : [])
