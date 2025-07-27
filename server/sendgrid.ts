@@ -71,7 +71,7 @@ For fastest support, reply directly to this email or contact us at support@kiddi
           email: 'sofiemaltha@gmail.com',
           name: 'Kiddies Flea Market Support'
         },
-        replyTo: 'support@kiddiesfleamarket.ch',
+        replyTo: 'sofiemaltha@gmail.com',
         subject: `🎯 Support Request: ${params.subject}`,
         text: ownerEmailContent,
         html: `
@@ -101,7 +101,7 @@ For fastest support, reply directly to this email or contact us at support@kiddi
           email: 'sofiemaltha@gmail.com',
           name: 'Kiddies Flea Market Support'
         },
-        replyTo: 'support@kiddiesfleamarket.ch',
+        replyTo: 'sofiemaltha@gmail.com',
         subject: '✅ Support Request Received - Kiddies Flea Market',
         text: userEmailContent,
         html: `
@@ -124,7 +124,7 @@ For fastest support, reply directly to this email or contact us at support@kiddi
             
             <hr style="margin: 30px 0; border: none; border-top: 1px solid #e5e7eb;">
             <p style="color: #64748b; font-size: 14px;">
-              For fastest support, reply directly to this email or contact us at support@kiddiesfleamarket.ch
+              For fastest support, simply reply directly to this email
             </p>
           </div>
         `
