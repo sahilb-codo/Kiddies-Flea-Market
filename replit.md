@@ -621,6 +621,19 @@ Changelog:
    - **Test Results**: Thalwil shows 7 cities within 5km, Zürich shows 1 city (itself only)
    - **PRODUCTION READY**: Intelligent geographic discovery system for Swiss marketplace expansion
 
+ - July 27, 2025. Landing Page City Selector Display Fix:
+   - **SOLVED: City name truncation issue in landing page dropdown**
+   - **Problem**: City names like "Zug (ZG)" were displaying as "Z...ZG" due to text overflow
+   - **Root Cause**: SelectTrigger had insufficient width handling and improper flex layout
+   - **Solution**: Enhanced SelectTrigger with proper padding, flex layout, and overflow handling
+   - **Improvements**: 
+     * Added proper flex-1 container for SelectValue with overflow-hidden
+     * Increased SelectContent width to 320px (w-80) for better dropdown display
+     * Enhanced SelectItem layout with proper truncation only where needed
+     * Made canton badges flex-shrink-0 to ensure they always display
+   - **VERIFIED**: Full city names now display correctly in dropdown selection
+   - **USER CONFIRMED**: Solution tested and working perfectly
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:
