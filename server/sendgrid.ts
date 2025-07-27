@@ -57,6 +57,9 @@ We appreciate your patience and look forward to helping you!
 
 Best regards,
 The Kiddies Flea Market Team
+
+---
+For fastest support, reply directly to this email or contact us at support@kiddiesfleamarket.ch
 `;
 
     // Send both emails
@@ -64,14 +67,16 @@ The Kiddies Flea Market Team
       // Email to owner
       mailService.send({
         to: 'sofiemaltha@gmail.com',
-        from: 'sofiemaltha@gmail.com', // Use verified sender for now
+        from: 'sofiemaltha@gmail.com',
+        replyTo: 'support@kiddiesfleamarket.ch', // Professional reply-to address
         subject: `Support Request: ${params.subject}`,
         text: ownerEmailContent,
       }),
       // Confirmation email to user (if email provided)
       ...(params.userEmail ? [mailService.send({
         to: params.userEmail,
-        from: 'sofiemaltha@gmail.com', // Use verified sender for now
+        from: 'sofiemaltha@gmail.com',
+        replyTo: 'support@kiddiesfleamarket.ch', // Professional reply-to address
         subject: 'Support Request Received - Kiddies Flea Market',
         text: userEmailContent,
       })] : [])
