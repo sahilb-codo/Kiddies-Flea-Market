@@ -945,9 +945,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes
+  // Admin routes  
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
+      console.log('Admin stats - Authentication check passed');
+      console.log('Admin stats - req.user:', req.user);
+
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
@@ -958,20 +961,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if user is admin
       if (user?.email !== 'sofiemaltha@gmail.com') {
+        console.log('Admin access denied for user:', user?.email);
         return res.status(403).json({ message: "Forbidden" });
       }
 
+      console.log('Admin access granted, fetching stats...');
       const stats = await storage.getAdminStats();
       console.log('Admin stats result:', stats);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching admin stats:", error);
-      res.status(500).json({ message: "Failed to fetch admin stats" });
+      console.error("Error stack:", error.stack);
+      res.status(500).json({ message: "Failed to fetch admin stats", error: error.message });
     }
   });
 
   app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
     try {
+
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
@@ -990,6 +997,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/items', isAuthenticated, async (req: any, res) => {
     try {
+
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
