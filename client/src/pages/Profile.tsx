@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import BottomNavigation from "@/components/BottomNavigation";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCircle } from "lucide-react";
+import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCircle, TrendingUp } from "lucide-react";
 import type { Item } from "@shared/schema";
 import RatingDisplay from "@/components/RatingDisplay";
 
@@ -150,7 +150,7 @@ export default function Profile() {
         </div>
 
         {/* Support & Help */}
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
           <Button
             variant="outline"
             className="w-full flex items-center justify-center space-x-2 py-3 rounded-xl hover:bg-light-gray/50"
@@ -159,6 +159,18 @@ export default function Profile() {
             <HelpCircle className="w-5 h-5" />
             <span>{t('support.title')}</span>
           </Button>
+
+          {/* Admin Dashboard - Only show for admin users */}
+          {user?.email === 'sofiemaltha@gmail.com' && (
+            <Button
+              variant="outline"
+              className="w-full flex items-center justify-center space-x-2 py-3 rounded-xl hover:bg-primary-teal/10 border-primary-teal text-primary-teal"
+              onClick={() => setLocation("/admin")}
+            >
+              <TrendingUp className="w-5 h-5" />
+              <span>Admin Dashboard</span>
+            </Button>
+          )}
         </div>
 
         {/* Logout Button */}
