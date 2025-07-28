@@ -693,17 +693,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUnreadMessageCount(userId: string): Promise<number> {
-    const environment = getEnvironmentFilter();
-    
-    // Get all conversations for this user
+    // Get all conversations for this user that are not hidden
     const userConversations = await db
       .select({ id: conversations.id })
       .from(conversations)
-      .leftJoin(items, eq(conversations.itemId, items.id))
       .where(
         and(
           or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
-          eq(items.environment, environment)
+          or(
+            sql`${conversations.hiddenBy} IS NULL`,
+            sql`NOT (${userId} = ANY(${conversations.hiddenBy}))`
+          )
         )
       );
     
