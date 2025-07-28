@@ -246,6 +246,15 @@ const resources = {
         confirm_password_placeholder: 'Confirm your new password',
         changing_password: 'Changing Password...',
         password_note: 'Your password is securely managed. Click "Change Password" to update it.',
+        email_preferences: 'Email Preferences',
+        email_preferences_description: 'Choose what emails you\'d like to receive from us',
+        email_feature_updates: 'Feature Updates & New Features',
+        email_feature_updates_description: 'Get notified about new app features and improvements',
+        email_community_news: 'Community News & Events',
+        email_community_news_description: 'Local community updates and marketplace events',
+        email_seller_tips: 'Seller Tips & Best Practices',
+        email_seller_tips_description: 'Tips to help you sell items more effectively',
+        email_preferences_note: 'You can change these preferences anytime. We respect your privacy and will never share your email.',
       },
       
       // Languages
@@ -552,6 +561,15 @@ const resources = {
         confirm_password_placeholder: 'Bestätigen Sie Ihr neues Passwort',
         changing_password: 'Passwort wird geändert...',
         password_note: 'Ihr Passwort wird sicher verwaltet. Klicken Sie auf "Passwort ändern", um es zu aktualisieren.',
+        email_preferences: 'E-Mail-Einstellungen',
+        email_preferences_description: 'Wählen Sie aus, welche E-Mails Sie von uns erhalten möchten',
+        email_feature_updates: 'Feature-Updates & Neue Funktionen',
+        email_feature_updates_description: 'Benachrichtigungen über neue App-Features und Verbesserungen erhalten',
+        email_community_news: 'Community-News & Events',
+        email_community_news_description: 'Lokale Community-Updates und Marktplatz-Events',
+        email_seller_tips: 'Verkäufer-Tipps & Best Practices',
+        email_seller_tips_description: 'Tipps, um Ihre Artikel effektiver zu verkaufen',
+        email_preferences_note: 'Sie können diese Einstellungen jederzeit ändern. Wir respektieren Ihre Privatsphäre und geben Ihre E-Mail niemals weiter.',
       },
       
       // Languages

@@ -49,9 +49,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName, phone, location, email } = req.body;
+      const { 
+        firstName, 
+        lastName, 
+        phone, 
+        location, 
+        email, 
+        emailFeatureUpdates, 
+        emailCommunityNews, 
+        emailSellerTips 
+      } = req.body;
       
-      console.log("Profile update request:", { userId, firstName, lastName, phone, location, email });
+      console.log("Profile update request:", { 
+        userId, 
+        firstName, 
+        lastName, 
+        phone, 
+        location, 
+        email,
+        emailFeatureUpdates,
+        emailCommunityNews,
+        emailSellerTips
+      });
       
       const updatedUser = await storage.updateUserProfile(userId, {
         firstName,
@@ -59,6 +78,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         phone,
         location,
         email,
+        emailFeatureUpdates,
+        emailCommunityNews,
+        emailSellerTips,
+        // Set opt-in timestamp when any marketing email is enabled
+        emailMarketingOptIn: (emailFeatureUpdates || emailCommunityNews || emailSellerTips) 
+          ? new Date() 
+          : null,
       });
       
       console.log("Profile updated successfully:", updatedUser);
