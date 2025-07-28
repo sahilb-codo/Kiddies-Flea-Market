@@ -692,6 +692,32 @@ Changelog:
    - **Authentication Debugging**: Fixed database schema column name issues (authorId → sellerId) for proper admin dashboard functionality
    - **Production Ready**: Clean database with 7 authentic users, fully functional admin dashboard with accurate analytics
 
+- July 28, 2025. Authentic Brand Icon Implementation:
+   - **COMPLETED: Implementation of actual rocking horse logo images for PWA icons**
+   - **Authentic Branding**: Replaced recreated SVG icons with user's actual rocking horse logo PNG images
+   - **PNG Format**: Converted from SVG to PNG format using provided logo images for better browser compatibility
+   - **Icon Files**: Copied authentic rocking horse images to icon-192.png, icon-512.png, and logo.png
+   - **PWA Manifest Update**: Updated manifest.json to reference PNG icons instead of SVG recreations
+   - **Cache Busting**: Implemented v=4 cache parameters to force browser refresh of new icons
+   - **Apple Touch Icons**: Updated apple-touch-icon references to use authentic logo images
+   - **Professional Identity**: App now displays actual brand logo when added to home screen instead of generic recreations
+   - **Browser Compatibility**: PNG format provides better cross-browser support for PWA icons
+   - **Production Ready**: Swiss marketplace ready with authentic visual branding across all platforms
+
+- July 28, 2025. Push Notification Language Fix and Green Badge Implementation:
+   - **SOLVED: Push notification language localization issue**
+   - **Language Detection**: Push notifications now respect user's selected app language (English/German)
+   - **Dynamic Notification Text**: Notification titles and messages automatically switch based on localStorage language setting
+   - **Consistent Brand Colors**: App icon badge uses green brand color (primary-teal) instead of default red
+   - **Native App Badge**: Implemented proper app icon badge count display for iOS/Android using Capacitor Badge plugin
+   - **Badge Functionality**: Badge shows unread message count on app icon (like Skool: 1, 2, 3, etc.)
+   - **Language Fixes Applied**:
+     * Web notifications: "X new messages" / "X neue Nachrichten"
+     * Native notifications: "Tap here" / "Tippen Sie hier"
+     * Foreground notifications: "New Message" / "Neue Nachricht"
+   - **Brand Consistency**: Green badges throughout app maintain visual brand identity
+   - **Production Ready**: Complete notification system with proper localization and brand-consistent badge styling
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:

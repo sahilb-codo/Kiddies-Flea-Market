@@ -72,13 +72,30 @@ class CapacitorNotificationService implements NotificationService {
       return;
     }
 
-    // Update app badge
     try {
+      // Get current language from localStorage
+      const currentLanguage = localStorage.getItem('i18nextLng') || 'de';
+      const isEnglish = currentLanguage === 'en';
+
+      // Set app icon badge number (iOS/Android)
+      if ((window as any).Capacitor?.Plugins?.Badge) {
+        await (window as any).Capacitor.Plugins.Badge.set({ count });
+      }
+
+      // Show notification for new messages
       if (count > 0) {
+        const title = isEnglish 
+          ? `${count} new message${count > 1 ? 's' : ''}`
+          : `${count} neue Nachricht${count > 1 ? 'en' : ''}`;
+        
+        const body = isEnglish
+          ? 'Tap here to read your messages'
+          : 'Tippen Sie hier, um Ihre Nachrichten zu lesen';
+
         await LocalNotifications.schedule({
           notifications: [{
-            title: `${count} neue Nachricht${count > 1 ? 'en' : ''}`,
-            body: 'Tippen Sie hier, um Ihre Nachrichten zu lesen',
+            title,
+            body,
             id: 1,
             schedule: { at: new Date(Date.now() + 1000) },
             actionTypeId: 'OPEN_MESSAGES',
@@ -97,6 +114,12 @@ class CapacitorNotificationService implements NotificationService {
     }
 
     try {
+      // Clear app icon badge
+      if ((window as any).Capacitor?.Plugins?.Badge) {
+        await (window as any).Capacitor.Plugins.Badge.clear();
+      }
+      
+      // Cancel scheduled notifications
       await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
     } catch (error) {
       console.error('Failed to clear badge:', error);
@@ -122,11 +145,20 @@ class CapacitorNotificationService implements NotificationService {
   }
 
   private async handleForegroundNotification(notification: PushNotificationSchema): Promise<void> {
+    // Get current language from localStorage
+    const currentLanguage = localStorage.getItem('i18nextLng') || 'de';
+    const isEnglish = currentLanguage === 'en';
+    
+    const defaultTitle = isEnglish ? 'New Message' : 'Neue Nachricht';
+    const defaultBody = isEnglish 
+      ? 'You have received a new message'
+      : 'Sie haben eine neue Nachricht erhalten';
+
     // Show local notification when app is in foreground
     await LocalNotifications.schedule({
       notifications: [{
-        title: notification.title || 'Neue Nachricht',
-        body: notification.body || 'Sie haben eine neue Nachricht erhalten',
+        title: notification.title || defaultTitle,
+        body: notification.body || defaultBody,
         id: Date.now(),
         actionTypeId: 'OPEN_MESSAGES',
         extra: { route: '/messages' }
@@ -163,10 +195,22 @@ class WebNotificationService implements NotificationService {
     }
 
     if (count > 0) {
-      new Notification(`${count} neue Nachricht${count > 1 ? 'en' : ''}`, {
-        body: 'Klicken Sie hier, um Ihre Nachrichten zu lesen',
-        icon: '/icon-192x192.png',
-        badge: '/badge-72x72.png',
+      // Get current language from localStorage
+      const currentLanguage = localStorage.getItem('i18nextLng') || 'de';
+      const isEnglish = currentLanguage === 'en';
+      
+      const title = isEnglish 
+        ? `${count} new message${count > 1 ? 's' : ''}`
+        : `${count} neue Nachricht${count > 1 ? 'en' : ''}`;
+      
+      const body = isEnglish
+        ? 'Click here to read your messages'
+        : 'Klicken Sie hier, um Ihre Nachrichten zu lesen';
+
+      new Notification(title, {
+        body,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
         tag: 'unread-messages',
         requireInteraction: true
       });
