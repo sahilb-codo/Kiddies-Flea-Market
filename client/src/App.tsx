@@ -25,6 +25,9 @@ import Support from "@/pages/Support";
 import RegistrationComplete from "@/pages/RegistrationComplete";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
+import NotificationSetup from "@/components/NotificationSetup";
+import { notificationService } from "@/services/pushNotifications";
+import { useState } from "react";
 
 
 
@@ -55,6 +58,8 @@ function Router() {
       localStorage.removeItem('selectedCity');
     }
   }, [i18n, isAuthenticated]);
+
+  // This will be handled in the App component where showNotificationSetup state exists
 
   // Show minimal loading screen while checking authentication
   if (isLoading) {
@@ -96,15 +101,53 @@ function Router() {
   );
 }
 
+function AppContent() {
+  const [showNotificationSetup, setShowNotificationSetup] = useState(false);
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  // Check if user needs to complete registration (new user without profile)
+  const needsRegistration = isAuthenticated && user && (
+    !user.firstName || 
+    !user.lastName || 
+    !user.location
+  );
+
+  // Initialize notifications for authenticated users
+  useEffect(() => {
+    if (isAuthenticated && user && !isLoading && !needsRegistration) {
+      // Check if user has dismissed notification setup before
+      const notificationSetupDismissed = localStorage.getItem('notificationSetupDismissed');
+      
+      if (!notificationSetupDismissed) {
+        // Show notification setup after a brief delay
+        setTimeout(() => {
+          setShowNotificationSetup(true);
+        }, 1000);
+      }
+    }
+  }, [isAuthenticated, user, isLoading, needsRegistration]);
+
+  const handleNotificationSetupComplete = () => {
+    setShowNotificationSetup(false);
+    localStorage.setItem('notificationSetupDismissed', 'true');
+  };
+
+  return (
+    <div className="app-container bg-bg-cream">
+      <Toaster />
+      <Router />
+      {showNotificationSetup && (
+        <NotificationSetup onComplete={handleNotificationSetupComplete} />
+      )}
+    </div>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="app-container bg-bg-cream">
-          <Toaster />
-          <Router />
-
-        </div>
+        <AppContent />
       </TooltipProvider>
     </QueryClientProvider>
   );
