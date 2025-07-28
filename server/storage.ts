@@ -1006,58 +1006,36 @@ export class DatabaseStorage implements IStorage {
     return messagesWithReactions;
   }
 
-  // Admin methods
+  // Admin methods - Show ALL data across environments for comprehensive analytics
   async getAdminStats() {
-    const environment = getEnvironmentFilter();
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
     const [totalUsersResult, totalItemsResult, totalMessagesResult, totalConversationsResult] = await Promise.all([
       db.select({ count: sql<number>`count(*)` }).from(users),
-      db.select({ count: sql<number>`count(*)` }).from(items).where(eq(items.environment, environment)),
-      db.select({ count: sql<number>`count(*)` }).from(messages)
-        .leftJoin(conversations, eq(messages.conversationId, conversations.id))
-        .leftJoin(items, eq(conversations.itemId, items.id))
-        .where(eq(items.environment, environment)),
+      db.select({ count: sql<number>`count(*)` }).from(items),
+      db.select({ count: sql<number>`count(*)` }).from(messages),
       db.select({ count: sql<number>`count(*)` }).from(conversations)
-        .leftJoin(items, eq(conversations.itemId, items.id))
-        .where(eq(items.environment, environment))
     ]);
 
     const [newUsersResult, itemsThisWeekResult, messagesThisWeekResult] = await Promise.all([
       db.select({ count: sql<number>`count(*)` }).from(users).where(sql`${users.createdAt} >= ${oneWeekAgo.toISOString()}`),
       db.select({ count: sql<number>`count(*)` }).from(items)
-        .where(and(
-          eq(items.environment, environment),
-          sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`
-        )),
+        .where(sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`),
       db.select({ count: sql<number>`count(*)` }).from(messages)
-        .leftJoin(conversations, eq(messages.conversationId, conversations.id))
-        .leftJoin(items, eq(conversations.itemId, items.id))
-        .where(and(
-          eq(items.environment, environment),
-          sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`
-        ))
+        .where(sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`)
     ]);
 
     // Count active users (users who posted items or sent messages this week)
     const activeUsersResult = await db
       .selectDistinct({ userId: items.authorId })
       .from(items)
-      .where(and(
-        eq(items.environment, environment),
-        sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`
-      ));
+      .where(sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`);
 
     const activeMessagingUsersResult = await db
       .selectDistinct({ userId: messages.senderId })
       .from(messages)
-      .leftJoin(conversations, eq(messages.conversationId, conversations.id))
-      .leftJoin(items, eq(conversations.itemId, items.id))
-      .where(and(
-        eq(items.environment, environment),
-        sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`
-      ));
+      .where(sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`);
 
     const uniqueActiveUsers = new Set([
       ...activeUsersResult.map(u => u.userId),
@@ -1091,18 +1069,13 @@ export class DatabaseStorage implements IStorage {
       })
       .from(users);
 
-    const environment = getEnvironmentFilter();
-
-    // Get item counts and message counts for each user
+    // Get item counts and message counts for each user across ALL environments
     const enrichedUsers = await Promise.all(
       usersWithStats.map(async (user) => {
         const [itemCountResult, messageCountResult] = await Promise.all([
           db.select({ count: sql<number>`count(*)` })
             .from(items)
-            .where(and(
-              eq(items.authorId, user.id),
-              eq(items.environment, environment)
-            )),
+            .where(eq(items.authorId, user.id)),
           db.select({ count: sql<number>`count(*)` })
             .from(messages)
             .where(eq(messages.senderId, user.id))
@@ -1120,8 +1093,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllItemsWithStats() {
-    const environment = getEnvironmentFilter();
-    
     const itemsWithStats = await db
       .select({
         id: items.id,
@@ -1136,8 +1107,7 @@ export class DatabaseStorage implements IStorage {
         lastName: users.lastName,
       })
       .from(items)
-      .innerJoin(users, eq(items.authorId, users.id))
-      .where(eq(items.environment, environment));
+      .innerJoin(users, eq(items.authorId, users.id));
 
     // Get message counts and saved counts for each item
     const enrichedItems = await Promise.all(
