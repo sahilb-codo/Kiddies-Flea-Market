@@ -135,7 +135,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn'>>): Promise<User> {
+  async updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'pushToken'>>): Promise<User> {
     const [updatedUser] = await db
       .update(users)
       .set({
@@ -145,6 +145,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+
+  async updateUserPushToken(userId: string, pushToken: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ pushToken, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   // Item operations

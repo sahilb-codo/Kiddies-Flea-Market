@@ -45,6 +45,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Push token registration
+  app.post('/api/push-token', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { token } = req.body;
+      
+      if (!token) {
+        return res.status(400).json({ message: "Push token required" });
+      }
+
+      // Store push token for user
+      await storage.updateUserPushToken(userId, token);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error storing push token:", error);
+      res.status(500).json({ message: "Failed to store push token" });
+    }
+  });
+
   // Profile update route
   app.put('/api/profile', isAuthenticated, async (req: any, res) => {
     try {

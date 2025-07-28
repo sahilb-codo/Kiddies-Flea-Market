@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Plus, Users, User } from "lucide-react";
+import { notificationService } from "@/services/pushNotifications";
 
 interface BottomNavigationProps {
   currentPage: "home" | "messages" | "post" | "community" | "profile";
@@ -27,8 +28,19 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   useEffect(() => {
     if (currentPage === "messages") {
       queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
+      // Clear notifications when user opens messages
+      notificationService.clearBadge();
     }
   }, [currentPage, queryClient]);
+
+  // Handle push notification badge updates
+  useEffect(() => {
+    if (unreadCount > 0) {
+      notificationService.scheduleBadgeUpdate(unreadCount);
+    } else {
+      notificationService.clearBadge();
+    }
+  }, [unreadCount]);
 
   const navItems = [
     { id: "home", label: t('nav.home'), icon: Home, path: "/" },

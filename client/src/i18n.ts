@@ -237,6 +237,21 @@ const resources = {
         submit_error: 'Failed to submit support request. Please try again.',
       },
       
+      // Notifications
+      notifications: {
+        enable_push_title: 'Enable Push Notifications',
+        enable_web_title: 'Enable Notifications', 
+        push_description: 'Get instant notifications when you receive new messages, even when the app is closed.',
+        web_description: 'Get notified when you receive new messages while browsing.',
+        feature_instant: 'Instant message alerts',
+        feature_messages: 'Never miss important conversations', 
+        feature_privacy: 'You can disable anytime in settings',
+        enable_button: 'Enable Notifications',
+        enabling: 'Enabling...',
+        skip_button: 'Maybe Later',
+        native_note: 'Notifications work best in the native app'
+      },
+      
       // Settings
       settings: {
         title: 'Settings',
@@ -713,6 +728,21 @@ const resources = {
         select_location: 'Wähle deinen Standort',
         choose_city: 'Wähle deine Stadt, um relevante Artikel zu sehen und dich mit lokalen Familien zu vernetzen',
         location_required: 'Bitte wähle deinen Standort aus, um fortzufahren',
+      },
+      
+      // Notifications (German)
+      notifications: {
+        enable_push_title: 'Push-Benachrichtigungen aktivieren',
+        enable_web_title: 'Benachrichtigungen aktivieren',
+        push_description: 'Erhalten Sie sofortige Benachrichtigungen bei neuen Nachrichten, auch wenn die App geschlossen ist.',
+        web_description: 'Lassen Sie sich benachrichtigen, wenn Sie neue Nachrichten erhalten.',
+        feature_instant: 'Sofortige Nachrichten-Alerts',
+        feature_messages: 'Verpassen Sie keine wichtigen Gespräche',
+        feature_privacy: 'Sie können jederzeit in den Einstellungen deaktivieren',
+        enable_button: 'Benachrichtigungen aktivieren',
+        enabling: 'Aktiviere...',
+        skip_button: 'Vielleicht später',
+        native_note: 'Benachrichtigungen funktionieren am besten in der nativen App'
       },
 
     },
