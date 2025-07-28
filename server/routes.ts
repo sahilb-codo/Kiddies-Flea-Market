@@ -971,8 +971,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(stats);
     } catch (error) {
       console.error("Error fetching admin stats:", error);
-      console.error("Error stack:", error.stack);
-      res.status(500).json({ message: "Failed to fetch admin stats", error: error.message });
+      console.error("Error stack:", (error as Error).stack);
+      res.status(500).json({ message: "Failed to fetch admin stats", error: (error as Error).message });
     }
   });
 
