@@ -23,9 +23,21 @@ export function useNotifications() {
 
   const checkPermissions = async () => {
     try {
+      // Check if user has already made a choice and we shouldn't ask again
+      const userChoice = localStorage.getItem('notificationChoice');
+      if (userChoice === 'skipped') {
+        setPermissions({
+          isSupported: false,
+          isGranted: false,
+          isNative: Capacitor.isNativePlatform()
+        });
+        return;
+      }
+
       if (Capacitor.isNativePlatform()) {
-        // Native platform - check Capacitor push notifications
-        const granted = await notificationService.requestPermissions();
+        // Native platform - check existing permissions without requesting
+        const permission = await (window as any).Capacitor?.Plugins?.PushNotifications?.checkPermissions?.() || { receive: 'prompt' };
+        const granted = permission.receive === 'granted';
         setPermissions({
           isSupported: true,
           isGranted: granted,

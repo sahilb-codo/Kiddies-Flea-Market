@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { notificationService } from '@/services/pushNotifications';
+import { Capacitor } from '@capacitor/core';
 
 export default function NotificationTest() {
   const [testCount, setTestCount] = useState(0);
@@ -9,14 +10,31 @@ export default function NotificationTest() {
     const newCount = testCount + 1;
     setTestCount(newCount);
     
+    console.log('=== NOTIFICATION TEST ===');
     console.log('Testing notification with count:', newCount);
+    console.log('Is native platform:', Capacitor.isNativePlatform());
+    console.log('Available Capacitor plugins:', Object.keys((window as any).Capacitor?.Plugins || {}));
+    console.log('Badge plugin available:', !!(window as any).Capacitor?.Plugins?.Badge);
+    
     await notificationService.scheduleBadgeUpdate(newCount);
+    console.log('=== END TEST ===');
   };
   
   const clearNotifications = async () => {
     setTestCount(0);
-    console.log('Clearing all notifications');
+    console.log('=== CLEARING NOTIFICATIONS ===');
     await notificationService.clearBadge();
+  };
+  
+  const checkAvailablePlugins = () => {
+    console.log('=== PLUGIN AVAILABILITY CHECK ===');
+    console.log('Capacitor available:', !!(window as any).Capacitor);
+    console.log('Plugins available:', !!(window as any).Capacitor?.Plugins);
+    console.log('All plugins:', Object.keys((window as any).Capacitor?.Plugins || {}));
+    console.log('Badge plugin:', (window as any).Capacitor?.Plugins?.Badge);
+    console.log('PushNotifications plugin:', (window as any).Capacitor?.Plugins?.PushNotifications);
+    console.log('LocalNotifications plugin:', (window as any).Capacitor?.Plugins?.LocalNotifications);
+    console.log('=== END CHECK ===');
   };
   
   return (
@@ -28,6 +46,9 @@ export default function NotificationTest() {
         </Button>
         <Button onClick={clearNotifications} variant="outline">
           Clear Notifications
+        </Button>
+        <Button onClick={checkAvailablePlugins} variant="secondary">
+          Check Plugin Availability
         </Button>
       </div>
     </div>

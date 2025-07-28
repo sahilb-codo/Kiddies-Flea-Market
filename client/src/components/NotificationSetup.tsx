@@ -27,12 +27,14 @@ export default function NotificationSetup({ onComplete }: NotificationSetupProps
   const handleEnableNotifications = async () => {
     const granted = await requestPermissions();
     if (granted) {
+      localStorage.setItem('notificationChoice', 'granted');
       setShowSetup(false);
       onComplete?.();
     }
   };
 
   const handleSkip = () => {
+    localStorage.setItem('notificationChoice', 'skipped');
     setShowSetup(false);
     onComplete?.();
   };
