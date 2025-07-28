@@ -1,6 +1,7 @@
 import { PushNotifications, Token, PushNotificationSchema, ActionPerformed } from '@capacitor/push-notifications';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 
 export interface NotificationService {
   requestPermissions(): Promise<boolean>;
@@ -78,11 +79,24 @@ class CapacitorNotificationService implements NotificationService {
       const isEnglish = currentLanguage === 'en';
 
       // Set app icon badge number (iOS/Android)
-      if ((window as any).Capacitor?.Plugins?.Badge) {
-        await (window as any).Capacitor.Plugins.Badge.set({ count });
+      try {
+        if (Capacitor.isNativePlatform()) {
+          // Try multiple badge approaches
+          if ((window as any).Capacitor?.Plugins?.Badge) {
+            await (window as any).Capacitor.Plugins.Badge.set({ count });
+            console.log(`Badge count set via Capacitor.Plugins.Badge: ${count}`);
+          } else if ((window as any).Badge) {
+            await (window as any).Badge.set({ count });
+            console.log(`Badge count set via Badge: ${count}`);
+          } else {
+            console.log('Badge plugin not available - checking available plugins:', Object.keys((window as any).Capacitor?.Plugins || {}));
+          }
+        }
+      } catch (badgeError) {
+        console.log('Badge error:', badgeError);
       }
 
-      // Show notification for new messages
+      // Show immediate notification for new messages (not just when app is clicked)
       if (count > 0) {
         const title = isEnglish 
           ? `${count} new message${count > 1 ? 's' : ''}`
@@ -92,16 +106,19 @@ class CapacitorNotificationService implements NotificationService {
           ? 'Tap here to read your messages'
           : 'Tippen Sie hier, um Ihre Nachrichten zu lesen';
 
+        // Schedule immediate notification
         await LocalNotifications.schedule({
           notifications: [{
             title,
             body,
-            id: 1,
-            schedule: { at: new Date(Date.now() + 1000) },
+            id: Date.now(), // Use unique ID to avoid conflicts
+            schedule: { at: new Date(Date.now() + 100) }, // Show almost immediately
             actionTypeId: 'OPEN_MESSAGES',
             extra: { route: '/messages' }
           }]
         });
+        
+        console.log(`Notification scheduled: ${title}`);
       }
     } catch (error) {
       console.error('Failed to update badge:', error);
@@ -115,12 +132,15 @@ class CapacitorNotificationService implements NotificationService {
 
     try {
       // Clear app icon badge
-      if ((window as any).Capacitor?.Plugins?.Badge) {
+      if (Capacitor.isNativePlatform() && (window as any).Capacitor?.Plugins?.Badge) {
         await (window as any).Capacitor.Plugins.Badge.clear();
+        console.log('Badge cleared');
       }
       
-      // Cancel scheduled notifications
-      await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
+      // Cancel all notifications with our tag
+      await LocalNotifications.cancel({ 
+        notifications: [{ id: 1 }, { id: 999999 }] 
+      });
     } catch (error) {
       console.error('Failed to clear badge:', error);
     }

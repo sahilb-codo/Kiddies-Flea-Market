@@ -16,6 +16,7 @@ const config: CapacitorConfig = {
       iconColor: "#7BA5A3",
       sound: "beep.wav"
     },
+    Badge: {},
     SplashScreen: {
       launchShowDuration: 2000,
       backgroundColor: "#ffffff",
