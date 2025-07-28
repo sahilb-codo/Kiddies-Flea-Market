@@ -36,6 +36,11 @@ export const users = pgTable("users", {
   phone: varchar("phone"),
   location: varchar("location").default("Thalwil"),
   preferredLanguage: varchar("preferred_language").default("en"),
+  // Email preferences for marketing communications
+  emailFeatureUpdates: boolean("email_feature_updates").default(false),
+  emailCommunityNews: boolean("email_community_news").default(false),
+  emailSellerTips: boolean("email_seller_tips").default(false),
+  emailMarketingOptIn: timestamp("email_marketing_opt_in"), // When user consented
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

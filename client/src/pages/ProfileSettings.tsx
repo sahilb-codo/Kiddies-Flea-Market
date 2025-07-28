@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -21,6 +22,9 @@ const profileSchema = z.object({
   location: z.string().min(1, "Location is required"),
   preferredLanguage: z.string().min(1, "Language is required"),
   email: z.string().email("Please enter a valid email address"),
+  emailFeatureUpdates: z.boolean().default(false),
+  emailCommunityNews: z.boolean().default(false),
+  emailSellerTips: z.boolean().default(false),
 });
 
 const passwordSchema = z.object({
@@ -57,6 +61,9 @@ export default function ProfileSettings() {
       location: (user as any)?.location || "Thalwil",
       preferredLanguage: (user as any)?.preferredLanguage || "en",
       email: (user as any)?.email || "",
+      emailFeatureUpdates: (user as any)?.emailFeatureUpdates || false,
+      emailCommunityNews: (user as any)?.emailCommunityNews || false,
+      emailSellerTips: (user as any)?.emailSellerTips || false,
     },
   });
 
@@ -366,6 +373,81 @@ export default function ProfileSettings() {
               <p className="text-sm text-text-secondary">
                 {t('settings.email_editable_note')}
               </p>
+            </div>
+          </div>
+
+          {/* Email Preferences */}
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <h2 className="text-lg font-semibold text-text-dark mb-4">{t('settings.email_preferences')}</h2>
+            <div className="space-y-4">
+              <p className="text-sm text-text-secondary mb-4">
+                {t('settings.email_preferences_description')}
+              </p>
+              
+              <div className="space-y-3">
+                <div className="flex items-start space-x-3">
+                  <Checkbox
+                    id="emailFeatureUpdates"
+                    checked={form.watch("emailFeatureUpdates")}
+                    onCheckedChange={(checked) => {
+                      form.setValue("emailFeatureUpdates", !!checked);
+                    }}
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="emailFeatureUpdates" className="text-sm font-medium cursor-pointer">
+                      {t('settings.email_feature_updates')}
+                    </Label>
+                    <p className="text-xs text-text-secondary mt-1">
+                      {t('settings.email_feature_updates_description')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3">
+                  <Checkbox
+                    id="emailCommunityNews"
+                    checked={form.watch("emailCommunityNews")}
+                    onCheckedChange={(checked) => {
+                      form.setValue("emailCommunityNews", !!checked);
+                    }}
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="emailCommunityNews" className="text-sm font-medium cursor-pointer">
+                      {t('settings.email_community_news')}
+                    </Label>
+                    <p className="text-xs text-text-secondary mt-1">
+                      {t('settings.email_community_news_description')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3">
+                  <Checkbox
+                    id="emailSellerTips"
+                    checked={form.watch("emailSellerTips")}
+                    onCheckedChange={(checked) => {
+                      form.setValue("emailSellerTips", !!checked);
+                    }}
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="emailSellerTips" className="text-sm font-medium cursor-pointer">
+                      {t('settings.email_seller_tips')}
+                    </Label>
+                    <p className="text-xs text-text-secondary mt-1">
+                      {t('settings.email_seller_tips_description')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-blue-50 p-3 rounded-lg mt-4">
+                <p className="text-xs text-blue-700">
+                  {t('settings.email_preferences_note')}
+                </p>
+              </div>
             </div>
           </div>
 
