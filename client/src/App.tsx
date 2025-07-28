@@ -23,6 +23,7 @@ import PurchaseHistory from "@/pages/PurchaseHistory";
 import Reviews from "@/pages/Reviews";
 import Support from "@/pages/Support";
 import RegistrationComplete from "@/pages/RegistrationComplete";
+import RegistrationDemo from "@/pages/RegistrationDemo";
 import NotFound from "@/pages/not-found";
 
 
@@ -67,7 +68,10 @@ function Router() {
   return (
     <Switch>
       {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/registration-demo" component={RegistrationDemo} />
+        </>
       ) : needsRegistration ? (
         // Show registration completion for new users
         <Route path="*" component={RegistrationComplete} />
