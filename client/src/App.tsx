@@ -22,13 +22,21 @@ import SavedItems from "@/pages/SavedItems";
 import PurchaseHistory from "@/pages/PurchaseHistory";
 import Reviews from "@/pages/Reviews";
 import Support from "@/pages/Support";
+import RegistrationComplete from "@/pages/RegistrationComplete";
 import NotFound from "@/pages/not-found";
 
 
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const { i18n } = useTranslation();
+
+  // Check if user needs to complete registration (new user without profile)
+  const needsRegistration = isAuthenticated && user && (
+    !user.firstName || 
+    !user.lastName || 
+    !user.location
+  );
 
   // Ensure language and location preferences are restored on app load
   useEffect(() => {
@@ -60,6 +68,9 @@ function Router() {
     <Switch>
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
+      ) : needsRegistration ? (
+        // Show registration completion for new users
+        <Route path="*" component={RegistrationComplete} />
       ) : (
         <>
           <Route path="/" component={Home} />

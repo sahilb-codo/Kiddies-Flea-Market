@@ -645,6 +645,22 @@ Changelog:
    - **VERIFIED**: Full city names now display correctly in dropdown selection
    - **USER CONFIRMED**: Solution tested and working perfectly
 
+- July 28, 2025. Complete GDPR-Compliant Email Marketing System Implementation:
+   - **IMPLEMENTED: Comprehensive email preferences system with registration consent**
+   - **Database Schema**: Added email preference fields to users table (emailFeatureUpdates, emailCommunityNews, emailSellerTips, emailMarketingOptIn timestamp)
+   - **Profile Settings Enhancement**: Added email preferences section with individual checkboxes for each email type
+   - **Registration Flow**: Created new RegistrationComplete page with email consent during user onboarding
+   - **GDPR Compliance**: Explicit opt-in consent required with timestamped emailMarketingOptIn field for legal compliance
+   - **Email Categories**:
+     * Feature Updates & New Features - App improvements and new functionality notifications
+     * Community News & Events - Local community updates and marketplace events  
+     * Seller Tips & Best Practices - Tips to help users sell items more effectively
+   - **Full Localization**: Complete German/English translations for all email preference interfaces
+   - **Smart Registration Detection**: App automatically detects new users missing profile data and shows registration completion
+   - **User Experience**: Clear consent information, privacy assurance, and easy preference management
+   - **Marketing Ready**: System enables targeted email campaigns (e.g., users without profile pictures) while respecting user consent
+   - **Professional Implementation**: Production-ready GDPR-compliant consent system for Swiss marketplace expansion
+
 ## Profile Deletion Best Practices (Future Implementation)
 
 Based on GDPR compliance and user experience requirements, the following approach should be used for profile deletion:

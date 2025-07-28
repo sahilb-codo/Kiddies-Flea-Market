@@ -107,6 +107,25 @@ const resources = {
         terms_privacy: 'By continuing, you agree to our terms of service and privacy policy.',
       },
 
+      // Registration
+      registration: {
+        complete_title: 'Complete Your Profile',
+        complete_subtitle: 'Just a few more details to get you started',
+        personal_info: 'Personal Information',
+        first_name_placeholder: 'Enter your first name',
+        last_name_placeholder: 'Enter your last name',
+        select_location: 'Select your location',
+        email_preferences: 'Email Preferences',
+        email_consent_info: 'Choose what emails you\'d like to receive. You can change these preferences anytime in your profile settings.',
+        email_preferences_note: 'We respect your privacy and will never share your email address. You can unsubscribe from any email type at any time.',
+        complete_registration: 'Complete Registration',
+        completing: 'Completing...',
+        success_title: 'Welcome to Kiddies Flea Market!',
+        success_message: 'Your profile has been created successfully.',
+        error_title: 'Registration Error',
+        error_message: 'Failed to complete registration. Please try again.',
+      },
+
       // Profile
       profile: {
         new_member: 'New',
@@ -439,6 +458,25 @@ const resources = {
         secure_signin_desc: 'Wir verwenden ein sicheres Authentifizierungssystem zum Schutz Ihres Kontos. Sie werden zu unserer sicheren Anmeldeseite weitergeleitet.',
         get_started: 'Loslegen',
         terms_privacy: 'Durch Fortfahren stimmen Sie unseren Nutzungsbedingungen und Datenschutzrichtlinien zu.',
+      },
+
+      // Registration
+      registration: {
+        complete_title: 'Profil vervollständigen',
+        complete_subtitle: 'Nur noch ein paar Details, um loszulegen',
+        personal_info: 'Persönliche Informationen',
+        first_name_placeholder: 'Geben Sie Ihren Vornamen ein',
+        last_name_placeholder: 'Geben Sie Ihren Nachnamen ein',
+        select_location: 'Wählen Sie Ihren Standort',
+        email_preferences: 'E-Mail-Einstellungen',
+        email_consent_info: 'Wählen Sie aus, welche E-Mails Sie erhalten möchten. Sie können diese Einstellungen jederzeit in Ihren Profileinstellungen ändern.',
+        email_preferences_note: 'Wir respektieren Ihre Privatsphäre und geben Ihre E-Mail-Adresse niemals weiter. Sie können sich jederzeit von jeder E-Mail-Art abmelden.',
+        complete_registration: 'Registrierung abschließen',
+        completing: 'Wird abgeschlossen...',
+        success_title: 'Willkommen bei Kiddies Flea Market!',
+        success_message: 'Ihr Profil wurde erfolgreich erstellt.',
+        error_title: 'Registrierungsfehler',
+        error_message: 'Registrierung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
       },
 
       // Profile
