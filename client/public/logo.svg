@@ -2,32 +2,24 @@
   <rect width="180" height="180" rx="32" fill="#2DD4BF"/>
   <rect x="12" y="12" width="156" height="156" rx="24" fill="white"/>
   
-  <!-- Teddy bear icon -->
-  <g transform="translate(54, 36)">
-    <!-- Head -->
-    <circle cx="36" cy="36" r="28" fill="#8B4513"/>
-    <!-- Left ear -->
-    <circle cx="22" cy="22" r="10" fill="#8B4513"/>
-    <!-- Right ear -->
-    <circle cx="50" cy="22" r="10" fill="#8B4513"/>
-    <!-- Eyes -->
-    <circle cx="30" cy="32" r="3" fill="#000"/>
-    <circle cx="42" cy="32" r="3" fill="#000"/>
+  <!-- Rocking Horse -->
+  <g transform="translate(36, 42)">
+    <!-- Horse body -->
+    <path d="M20 40 Q25 35 35 35 Q45 35 50 40 Q55 45 60 50 Q65 55 70 60 Q75 65 75 70 Q75 75 70 80 Q65 85 60 85 Q55 85 50 80 Q45 75 40 70 Q35 65 30 60 Q25 55 20 50 Q15 45 15 40 Q15 35 20 35 Q25 35 30 40" fill="#7DD3FC"/>
+    <!-- Horse head -->
+    <path d="M70 35 Q75 30 80 30 Q85 30 90 35 Q95 40 95 45 Q95 50 90 55 Q85 60 80 60 Q75 60 70 55 Q65 50 65 45 Q65 40 70 35" fill="#7DD3FC"/>
+    <!-- Mane -->
+    <path d="M70 30 Q75 25 80 25 Q85 25 90 30 Q85 35 80 35 Q75 35 70 35" fill="#0891B2"/>
+    <!-- Eye -->
+    <circle cx="80" cy="40" r="2" fill="#000"/>
     <!-- Nose -->
-    <circle cx="36" cy="40" r="2" fill="#000"/>
-    <!-- Mouth -->
-    <path d="M32 44 Q36 48 40 44" stroke="#000" stroke-width="2" fill="none"/>
-    
-    <!-- Body -->
-    <ellipse cx="36" cy="72" rx="20" ry="24" fill="#8B4513"/>
-    <!-- Arms -->
-    <circle cx="16" cy="64" r="8" fill="#8B4513"/>
-    <circle cx="56" cy="64" r="8" fill="#8B4513"/>
+    <circle cx="88" cy="45" r="1" fill="#000"/>
+    <!-- Saddle -->
+    <ellipse cx="55" cy="50" rx="12" ry="8" fill="#F97316"/>
     <!-- Legs -->
-    <circle cx="26" cy="92" r="6" fill="#8B4513"/>
-    <circle cx="46" cy="92" r="6" fill="#8B4513"/>
+    <rect x="45" y="70" width="4" height="15" fill="#7DD3FC"/>
+    <rect x="55" y="70" width="4" height="15" fill="#7DD3FC"/>
+    <!-- Rocker base -->
+    <path d="M15 85 Q50 95 85 85" stroke="#F97316" stroke-width="6" fill="none"/>
   </g>
-  
-  <!-- Text -->
-  <text x="90" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2DD4BF">KFM</text>
 </svg>
