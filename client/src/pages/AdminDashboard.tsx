@@ -102,6 +102,15 @@ export default function AdminDashboard() {
           <p className="text-text-secondary mt-2">
             Monitor your Swiss marketplace performance and user activity
           </p>
+          
+          {/* Debug info visible on mobile */}
+          <div className="mt-4 p-3 bg-gray-100 rounded-lg text-sm">
+            <div><strong>Debug Info:</strong></div>
+            <div>User: {user?.email || 'Not logged in'}</div>
+            <div>Admin Access: {isAdmin ? 'Yes' : 'No'}</div>
+            <div>Stats Loading: {statsLoading ? 'Yes' : 'No'}</div>
+            <div>Stats Data: {stats ? 'Loaded' : 'None'}</div>
+          </div>
         </div>
 
         {/* Stats Overview */}
