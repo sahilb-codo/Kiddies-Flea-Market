@@ -23,6 +23,7 @@ import PurchaseHistory from "@/pages/PurchaseHistory";
 import Reviews from "@/pages/Reviews";
 import Support from "@/pages/Support";
 import RegistrationComplete from "@/pages/RegistrationComplete";
+import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
 
 
@@ -87,6 +88,7 @@ function Router() {
           <Route path="/purchase-history" component={PurchaseHistory} />
           <Route path="/reviews" component={Reviews} />
           <Route path="/support" component={Support} />
+          <Route path="/admin" component={AdminDashboard} />
         </>
       )}
       <Route component={NotFound} />
