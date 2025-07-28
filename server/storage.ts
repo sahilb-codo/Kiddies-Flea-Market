@@ -24,7 +24,7 @@ import {
   type InsertReview,
 } from "@shared/schema";
 import { db, dbConfig } from "./db";
-import { eq, desc, and, or, sql, inArray, ilike, isNull } from "drizzle-orm";
+import { eq, desc, and, or, sql, inArray, ilike, isNull, count, gte, ne } from "drizzle-orm";
 
 // Environment filtering helper
 const getEnvironmentFilter = () => {
@@ -106,6 +106,11 @@ export interface IStorage {
   canUserReviewPurchase(userId: string, purchaseId: number): Promise<boolean>;
   createReview(review: InsertReview): Promise<Review>;
   getUserPurchasesForReview(userId: string): Promise<any[]>;
+
+  // Admin operations
+  getAdminStats(): Promise<any>;
+  getAllUsersWithStats(): Promise<any[]>;
+  getAllItemsWithStats(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -999,6 +1004,170 @@ export class DatabaseStorage implements IStorage {
       .orderBy(messages.createdAt);
 
     return messagesWithReactions;
+  }
+
+  // Admin methods
+  async getAdminStats() {
+    const environment = getEnvironmentFilter();
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    const [totalUsersResult, totalItemsResult, totalMessagesResult, totalConversationsResult] = await Promise.all([
+      db.select({ count: sql<number>`count(*)` }).from(users),
+      db.select({ count: sql<number>`count(*)` }).from(items).where(eq(items.environment, environment)),
+      db.select({ count: sql<number>`count(*)` }).from(messages)
+        .leftJoin(conversations, eq(messages.conversationId, conversations.id))
+        .leftJoin(items, eq(conversations.itemId, items.id))
+        .where(eq(items.environment, environment)),
+      db.select({ count: sql<number>`count(*)` }).from(conversations)
+        .leftJoin(items, eq(conversations.itemId, items.id))
+        .where(eq(items.environment, environment))
+    ]);
+
+    const [newUsersResult, itemsThisWeekResult, messagesThisWeekResult] = await Promise.all([
+      db.select({ count: sql<number>`count(*)` }).from(users).where(sql`${users.createdAt} >= ${oneWeekAgo.toISOString()}`),
+      db.select({ count: sql<number>`count(*)` }).from(items)
+        .where(and(
+          eq(items.environment, environment),
+          sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`
+        )),
+      db.select({ count: sql<number>`count(*)` }).from(messages)
+        .leftJoin(conversations, eq(messages.conversationId, conversations.id))
+        .leftJoin(items, eq(conversations.itemId, items.id))
+        .where(and(
+          eq(items.environment, environment),
+          sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`
+        ))
+    ]);
+
+    // Count active users (users who posted items or sent messages this week)
+    const activeUsersResult = await db
+      .selectDistinct({ userId: items.authorId })
+      .from(items)
+      .where(and(
+        eq(items.environment, environment),
+        sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`
+      ));
+
+    const activeMessagingUsersResult = await db
+      .selectDistinct({ userId: messages.senderId })
+      .from(messages)
+      .leftJoin(conversations, eq(messages.conversationId, conversations.id))
+      .leftJoin(items, eq(conversations.itemId, items.id))
+      .where(and(
+        eq(items.environment, environment),
+        sql`${messages.createdAt} >= ${oneWeekAgo.toISOString()}`
+      ));
+
+    const uniqueActiveUsers = new Set([
+      ...activeUsersResult.map(u => u.userId),
+      ...activeMessagingUsersResult.map(u => u.userId)
+    ]);
+
+    return {
+      totalUsers: totalUsersResult[0]?.count || 0,
+      totalItems: totalItemsResult[0]?.count || 0,
+      totalMessages: totalMessagesResult[0]?.count || 0,
+      totalConversations: totalConversationsResult[0]?.count || 0,
+      newUsersThisWeek: newUsersResult[0]?.count || 0,
+      activeUsersThisWeek: uniqueActiveUsers.size,
+      itemsPostedThisWeek: itemsThisWeekResult[0]?.count || 0,
+      messagesThisWeek: messagesThisWeekResult[0]?.count || 0,
+    };
+  }
+
+  async getAllUsersWithStats() {
+    const usersWithStats = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        location: users.location,
+        createdAt: users.createdAt,
+        emailFeatureUpdates: users.emailFeatureUpdates,
+        emailCommunityNews: users.emailCommunityNews,
+        emailSellerTips: users.emailSellerTips,
+      })
+      .from(users);
+
+    const environment = getEnvironmentFilter();
+
+    // Get item counts and message counts for each user
+    const enrichedUsers = await Promise.all(
+      usersWithStats.map(async (user) => {
+        const [itemCountResult, messageCountResult] = await Promise.all([
+          db.select({ count: sql<number>`count(*)` })
+            .from(items)
+            .where(and(
+              eq(items.authorId, user.id),
+              eq(items.environment, environment)
+            )),
+          db.select({ count: sql<number>`count(*)` })
+            .from(messages)
+            .where(eq(messages.senderId, user.id))
+        ]);
+
+        return {
+          ...user,
+          itemCount: itemCountResult[0]?.count || 0,
+          messageCount: messageCountResult[0]?.count || 0,
+        };
+      })
+    );
+
+    return enrichedUsers.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getAllItemsWithStats() {
+    const environment = getEnvironmentFilter();
+    
+    const itemsWithStats = await db
+      .select({
+        id: items.id,
+        title: items.title,
+        category: items.category,
+        price: items.price,
+        location: items.location,
+        status: items.status,
+        createdAt: items.createdAt,
+        authorId: items.authorId,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      })
+      .from(items)
+      .innerJoin(users, eq(items.authorId, users.id))
+      .where(eq(items.environment, environment));
+
+    // Get message counts and saved counts for each item
+    const enrichedItems = await Promise.all(
+      itemsWithStats.map(async (item) => {
+        const [messageCountResult, savedCountResult] = await Promise.all([
+          db.select({ count: sql<number>`count(*)` })
+            .from(messages)
+            .leftJoin(conversations, eq(messages.conversationId, conversations.id))
+            .where(eq(conversations.itemId, item.id)),
+          db.select({ count: sql<number>`count(*)` })
+            .from(savedItems)
+            .where(eq(savedItems.itemId, item.id))
+        ]);
+
+        return {
+          id: item.id,
+          title: item.title,
+          category: item.category,
+          price: item.price,
+          location: item.location,
+          status: item.status,
+          createdAt: item.createdAt,
+          authorName: `${item.firstName} ${item.lastName}`,
+          messageCount: messageCountResult[0]?.count || 0,
+          savedCount: savedCountResult[0]?.count || 0,
+        };
+      })
+    );
+
+    return enrichedItems.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 }
 
