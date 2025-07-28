@@ -1,0 +1,33 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="64" fill="#2DD4BF"/>
+  <rect x="32" y="32" width="448" height="448" rx="48" fill="white"/>
+  
+  <!-- Teddy bear -->
+  <g transform="translate(160, 120)">
+    <!-- Head -->
+    <circle cx="96" cy="96" r="64" fill="#8B4513"/>
+    <!-- Left ear -->
+    <circle cx="64" cy="64" r="24" fill="#8B4513"/>
+    <!-- Right ear -->
+    <circle cx="128" cy="64" r="24" fill="#8B4513"/>
+    <!-- Eyes -->
+    <circle cx="80" cy="84" r="8" fill="#000"/>
+    <circle cx="112" cy="84" r="8" fill="#000"/>
+    <!-- Nose -->
+    <circle cx="96" cy="104" r="4" fill="#000"/>
+    <!-- Mouth -->
+    <path d="M84 116 Q96 128 108 116" stroke="#000" stroke-width="4" fill="none"/>
+    
+    <!-- Body -->
+    <ellipse cx="96" cy="180" rx="48" ry="56" fill="#8B4513"/>
+    <!-- Arms -->
+    <circle cx="48" cy="160" r="20" fill="#8B4513"/>
+    <circle cx="144" cy="160" r="20" fill="#8B4513"/>
+    <!-- Legs -->
+    <circle cx="72" cy="224" r="16" fill="#8B4513"/>
+    <circle cx="120" cy="224" r="16" fill="#8B4513"/>
+  </g>
+  
+  <!-- Text -->
+  <text x="256" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2DD4BF">Kiddies Flea Market</text>
+</svg>
