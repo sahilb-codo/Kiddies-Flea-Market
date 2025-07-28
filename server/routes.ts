@@ -951,12 +951,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
+      console.log('Admin stats request - userId:', userId);
+      console.log('Admin stats request - user:', user);
+      console.log('Admin stats request - user email:', user?.email);
+      console.log('Admin stats request - is admin?', user?.email === 'sofiemaltha@gmail.com');
+      
       // Check if user is admin
       if (user?.email !== 'sofiemaltha@gmail.com') {
         return res.status(403).json({ message: "Forbidden" });
       }
 
       const stats = await storage.getAdminStats();
+      console.log('Admin stats result:', stats);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching admin stats:", error);
