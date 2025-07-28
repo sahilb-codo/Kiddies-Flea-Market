@@ -48,6 +48,11 @@ interface ItemAnalytics {
 export default function AdminDashboard() {
   const { user } = useAuth();
 
+  // Debug logging for admin access
+  console.log('AdminDashboard - Current user:', user);
+  console.log('AdminDashboard - User email:', user?.email);
+  console.log('AdminDashboard - Is admin?', user?.email === 'sofiemaltha@gmail.com');
+
   // Check if user is admin (you can modify this logic)
   const isAdmin = user?.email === 'sofiemaltha@gmail.com';
 
