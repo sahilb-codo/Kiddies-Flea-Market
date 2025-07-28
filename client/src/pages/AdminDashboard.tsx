@@ -103,16 +103,7 @@ export default function AdminDashboard() {
             Monitor your Swiss marketplace performance and user activity
           </p>
           
-          {/* Debug info visible on mobile */}
-          <div className="mt-4 p-3 bg-gray-100 rounded-lg text-sm">
-            <div><strong>Debug Info:</strong></div>
-            <div>User: {user?.email || 'Not logged in'}</div>
-            <div>User ID: {(user as any)?.id || 'None'}</div>
-            <div>Admin Access: {isAdmin ? 'Yes' : 'No'}</div>
-            <div>Stats Loading: {statsLoading ? 'Yes' : 'No'}</div>
-            <div>Stats Data: {stats ? JSON.stringify(stats) : 'None'}</div>
-            <div>Environment: {import.meta.env.NODE_ENV || 'production'}</div>
-          </div>
+
         </div>
 
         {/* Stats Overview */}
