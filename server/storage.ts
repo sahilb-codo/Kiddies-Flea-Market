@@ -1028,7 +1028,7 @@ export class DatabaseStorage implements IStorage {
 
     // Count active users (users who posted items or sent messages this week)
     const activeUsersResult = await db
-      .selectDistinct({ userId: items.authorId })
+      .selectDistinct({ userId: items.sellerId })
       .from(items)
       .where(sql`${items.createdAt} >= ${oneWeekAgo.toISOString()}`);
 
@@ -1075,7 +1075,7 @@ export class DatabaseStorage implements IStorage {
         const [itemCountResult, messageCountResult] = await Promise.all([
           db.select({ count: sql<number>`count(*)` })
             .from(items)
-            .where(eq(items.authorId, user.id)),
+            .where(eq(items.sellerId, user.id)),
           db.select({ count: sql<number>`count(*)` })
             .from(messages)
             .where(eq(messages.senderId, user.id))
@@ -1089,7 +1089,11 @@ export class DatabaseStorage implements IStorage {
       })
     );
 
-    return enrichedUsers.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return enrichedUsers.sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    });
   }
 
   async getAllItemsWithStats() {
@@ -1102,12 +1106,12 @@ export class DatabaseStorage implements IStorage {
         location: items.location,
         status: items.status,
         createdAt: items.createdAt,
-        authorId: items.authorId,
+        sellerId: items.sellerId,
         firstName: users.firstName,
         lastName: users.lastName,
       })
       .from(items)
-      .innerJoin(users, eq(items.authorId, users.id));
+      .innerJoin(users, eq(items.sellerId, users.id));
 
     // Get message counts and saved counts for each item
     const enrichedItems = await Promise.all(
@@ -1137,7 +1141,11 @@ export class DatabaseStorage implements IStorage {
       })
     );
 
-    return enrichedItems.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return enrichedItems.sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    });
   }
 }
 
