@@ -2,32 +2,24 @@
   <rect width="512" height="512" rx="64" fill="#2DD4BF"/>
   <rect x="32" y="32" width="448" height="448" rx="48" fill="white"/>
   
-  <!-- Teddy bear -->
-  <g transform="translate(160, 120)">
-    <!-- Head -->
-    <circle cx="96" cy="96" r="64" fill="#8B4513"/>
-    <!-- Left ear -->
-    <circle cx="64" cy="64" r="24" fill="#8B4513"/>
-    <!-- Right ear -->
-    <circle cx="128" cy="64" r="24" fill="#8B4513"/>
-    <!-- Eyes -->
-    <circle cx="80" cy="84" r="8" fill="#000"/>
-    <circle cx="112" cy="84" r="8" fill="#000"/>
+  <!-- Rocking Horse -->
+  <g transform="translate(128, 128)">
+    <!-- Horse body -->
+    <path d="M40 64 Q56 48 80 48 Q104 48 120 64 Q136 80 152 96 Q168 112 168 128 Q168 144 152 160 Q136 176 120 176 Q104 176 88 160 Q72 144 56 128 Q40 112 32 96 Q24 80 32 64 Q40 48 56 48 Q72 48 80 64" fill="#7DD3FC"/>
+    <!-- Horse head -->
+    <path d="M152 48 Q168 32 184 32 Q200 32 216 48 Q232 64 232 80 Q232 96 216 112 Q200 128 184 128 Q168 128 152 112 Q136 96 136 80 Q136 64 152 48" fill="#7DD3FC"/>
+    <!-- Mane -->
+    <path d="M152 32 Q168 16 184 16 Q200 16 216 32 Q200 48 184 48 Q168 48 152 48" fill="#0891B2"/>
+    <!-- Eye -->
+    <circle cx="184" cy="64" r="6" fill="#000"/>
     <!-- Nose -->
-    <circle cx="96" cy="104" r="4" fill="#000"/>
-    <!-- Mouth -->
-    <path d="M84 116 Q96 128 108 116" stroke="#000" stroke-width="4" fill="none"/>
-    
-    <!-- Body -->
-    <ellipse cx="96" cy="180" rx="48" ry="56" fill="#8B4513"/>
-    <!-- Arms -->
-    <circle cx="48" cy="160" r="20" fill="#8B4513"/>
-    <circle cx="144" cy="160" r="20" fill="#8B4513"/>
+    <circle cx="208" cy="80" r="4" fill="#000"/>
+    <!-- Saddle -->
+    <ellipse cx="120" cy="80" rx="32" ry="20" fill="#F97316"/>
     <!-- Legs -->
-    <circle cx="72" cy="224" r="16" fill="#8B4513"/>
-    <circle cx="120" cy="224" r="16" fill="#8B4513"/>
+    <rect x="96" y="144" width="12" height="40" fill="#7DD3FC"/>
+    <rect x="128" y="144" width="12" height="40" fill="#7DD3FC"/>
+    <!-- Rocker base -->
+    <path d="M24 176 Q120 200 216 176" stroke="#F97316" stroke-width="16" fill="none"/>
   </g>
-  
-  <!-- Text -->
-  <text x="256" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2DD4BF">Kiddies Flea Market</text>
 </svg>
