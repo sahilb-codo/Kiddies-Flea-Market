@@ -134,8 +134,14 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
+  
+  console.log('Auth check - req.isAuthenticated():', req.isAuthenticated());
+  console.log('Auth check - req.user:', req.user);
+  console.log('Auth check - user.expires_at:', user?.expires_at);
+  console.log('Auth check - current time:', Math.floor(Date.now() / 1000));
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated() || !user?.expires_at) {
+    console.log('Auth failed - no user or expires_at missing');
     return res.status(401).json({ message: "Unauthorized" });
   }
 
