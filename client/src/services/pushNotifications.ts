@@ -2,6 +2,7 @@ import { PushNotifications, Token, PushNotificationSchema, ActionPerformed } fro
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { Badge } from '@capawesome/capacitor-badge';
 
 export interface NotificationService {
   requestPermissions(): Promise<boolean>;
@@ -81,15 +82,13 @@ class CapacitorNotificationService implements NotificationService {
       // Set app icon badge number (iOS/Android)
       try {
         if (Capacitor.isNativePlatform()) {
-          // Try multiple badge approaches
-          if ((window as any).Capacitor?.Plugins?.Badge) {
-            await (window as any).Capacitor.Plugins.Badge.set({ count });
-            console.log(`Badge count set via Capacitor.Plugins.Badge: ${count}`);
-          } else if ((window as any).Badge) {
-            await (window as any).Badge.set({ count });
-            console.log(`Badge count set via Badge: ${count}`);
+          // Use the @capawesome/capacitor-badge plugin
+          const isSupported = await Badge.isSupported();
+          if (isSupported.isSupported) {
+            await Badge.set({ count });
+            console.log(`Badge count set to ${count} using @capawesome/capacitor-badge`);
           } else {
-            console.log('Badge plugin not available - checking available plugins:', Object.keys((window as any).Capacitor?.Plugins || {}));
+            console.log('Badge plugin not supported on this platform');
           }
         }
       } catch (badgeError) {
@@ -131,10 +130,13 @@ class CapacitorNotificationService implements NotificationService {
     }
 
     try {
-      // Clear app icon badge
-      if (Capacitor.isNativePlatform() && (window as any).Capacitor?.Plugins?.Badge) {
-        await (window as any).Capacitor.Plugins.Badge.clear();
-        console.log('Badge cleared');
+      // Clear app icon badge using @capawesome/capacitor-badge
+      if (Capacitor.isNativePlatform()) {
+        const isSupported = await Badge.isSupported();
+        if (isSupported.isSupported) {
+          await Badge.clear();
+          console.log('Badge cleared using @capawesome/capacitor-badge');
+        }
       }
       
       // Cancel all notifications with our tag
