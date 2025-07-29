@@ -1,6 +1,6 @@
 {
-  "name": "Kiddies Flea Market",
-  "short_name": "Kiddies Flea Market",
+  "name": "Kiddies",
+  "short_name": "Kiddies",
   "description": "Der Schweizer Marktplatz für Kinderartikel in deiner Nachbarschaft",
   "start_url": "/",
   "display": "standalone",

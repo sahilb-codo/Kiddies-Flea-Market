@@ -7,7 +7,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCircle, TrendingUp } from "lucide-react";
 import type { Item } from "@shared/schema";
 import RatingDisplay from "@/components/RatingDisplay";
-import NotificationTest from "@/components/NotificationTest";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -150,10 +149,7 @@ export default function Profile() {
           ))}
         </div>
 
-        {/* Notification Test - Temporary for debugging */}
-        {user?.email === 'sofiemaltha@gmail.com' && (
-          <NotificationTest />
-        )}
+
 
         {/* Support & Help */}
         <div className="mt-6 space-y-3">
