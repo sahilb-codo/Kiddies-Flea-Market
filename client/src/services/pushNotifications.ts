@@ -72,7 +72,9 @@ class CapacitorNotificationService implements NotificationService {
   }
 
   async scheduleBadgeUpdate(count: number): Promise<void> {
+    // For PWA/Web: Only update badge count, NO popup notifications
     if (!Capacitor.isNativePlatform()) {
+      console.log(`Web badge update: ${count} unread messages`);
       return;
     }
 
@@ -232,31 +234,10 @@ class WebNotificationService implements NotificationService {
   }
 
   async scheduleBadgeUpdate(count: number): Promise<void> {
-    if (!('Notification' in window) || Notification.permission !== 'granted') {
-      return;
-    }
-
-    if (count > 0) {
-      // Get current language from localStorage
-      const currentLanguage = localStorage.getItem('i18nextLng') || 'de';
-      const isEnglish = currentLanguage === 'en';
-      
-      const title = isEnglish 
-        ? `${count} new message${count > 1 ? 's' : ''}`
-        : `${count} neue Nachricht${count > 1 ? 'en' : ''}`;
-      
-      const body = isEnglish
-        ? 'Click here to read your messages'
-        : 'Klicken Sie hier, um Ihre Nachrichten zu lesen';
-
-      new Notification(title, {
-        body,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
-        tag: 'unread-messages',
-        requireInteraction: true
-      });
-    }
+    // DISABLED: No web notifications for PWA version to prevent spam
+    // Only native apps will show badge notifications
+    console.log(`Web PWA: ${count} unread messages (notifications disabled)`);
+    return;
   }
 
   async clearBadge(): Promise<void> {
@@ -265,6 +246,7 @@ class WebNotificationService implements NotificationService {
 }
 
 // Export singleton instance
+// Note: Web notifications disabled in WebNotificationService to prevent popup spam in PWA
 export const notificationService: NotificationService = Capacitor.isNativePlatform() 
   ? new CapacitorNotificationService()
   : new WebNotificationService();
