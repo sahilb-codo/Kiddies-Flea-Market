@@ -26,14 +26,37 @@ export default function NotificationTest() {
     await notificationService.clearBadge();
   };
   
-  const checkAvailablePlugins = () => {
+  const checkAvailablePlugins = async () => {
     console.log('=== PLUGIN AVAILABILITY CHECK ===');
+    console.log('Platform:', Capacitor.getPlatform());
+    console.log('Is native platform:', Capacitor.isNativePlatform());
     console.log('Capacitor available:', !!(window as any).Capacitor);
     console.log('Plugins available:', !!(window as any).Capacitor?.Plugins);
     console.log('All plugins:', Object.keys((window as any).Capacitor?.Plugins || {}));
-    console.log('Badge plugin:', (window as any).Capacitor?.Plugins?.Badge);
-    console.log('PushNotifications plugin:', (window as any).Capacitor?.Plugins?.PushNotifications);
-    console.log('LocalNotifications plugin:', (window as any).Capacitor?.Plugins?.LocalNotifications);
+    
+    // Test the new Badge plugin
+    try {
+      const { Badge } = await import('@capawesome/capacitor-badge');
+      const isSupported = await Badge.isSupported();
+      console.log('Badge plugin supported:', isSupported);
+      
+      if (isSupported.isSupported) {
+        console.log('✅ Badge plugin is working!');
+        // Test setting a badge
+        await Badge.set({ count: 42 });
+        console.log('Badge set to 42 for testing');
+        
+        setTimeout(async () => {
+          await Badge.clear();
+          console.log('Badge cleared after test');
+        }, 2000);
+      } else {
+        console.log('❌ Badge plugin not supported on this platform');
+      }
+    } catch (error) {
+      console.error('Badge plugin error:', error);
+    }
+    
     console.log('=== END CHECK ===');
   };
   
