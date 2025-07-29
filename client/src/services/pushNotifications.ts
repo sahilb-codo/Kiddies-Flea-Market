@@ -13,6 +13,8 @@ export interface NotificationService {
 
 class CapacitorNotificationService implements NotificationService {
   private isInitialized = false;
+  private lastNotificationCount = 0;
+  private lastNotificationTime = 0;
 
   async initialize(): Promise<void> {
     if (this.isInitialized || !Capacitor.isNativePlatform()) {
@@ -95,8 +97,16 @@ class CapacitorNotificationService implements NotificationService {
         console.log('Badge error:', badgeError);
       }
 
-      // Show immediate notification for new messages (not just when app is clicked)
-      if (count > 0) {
+      // Only show notification if:
+      // 1. Count increased from last time (new messages)
+      // 2. At least 30 seconds have passed since last notification
+      // 3. App is in background (user is not actively using it)
+      const now = Date.now();
+      const hasNewMessages = count > this.lastNotificationCount;
+      const enoughTimePassed = now - this.lastNotificationTime > 30000; // 30 seconds
+      const isAppInBackground = document.hidden || !document.hasFocus();
+      
+      if (count > 0 && hasNewMessages && enoughTimePassed && isAppInBackground) {
         const title = isEnglish 
           ? `${count} new message${count > 1 ? 's' : ''}`
           : `${count} neue Nachricht${count > 1 ? 'en' : ''}`;
@@ -117,8 +127,14 @@ class CapacitorNotificationService implements NotificationService {
           }]
         });
         
-        console.log(`Notification scheduled: ${title}`);
+        this.lastNotificationTime = now;
+        console.log(`Notification scheduled: ${title} (was ${this.lastNotificationCount}, now ${count})`);
+      } else {
+        console.log(`Notification skipped - count: ${count}, hasNew: ${hasNewMessages}, timePassed: ${enoughTimePassed}, inBackground: ${isAppInBackground}`);
       }
+      
+      // Always update the last count for comparison
+      this.lastNotificationCount = count;
     } catch (error) {
       console.error('Failed to update badge:', error);
     }
@@ -143,6 +159,10 @@ class CapacitorNotificationService implements NotificationService {
       await LocalNotifications.cancel({ 
         notifications: [{ id: 1 }, { id: 999999 }] 
       });
+      
+      // Reset notification tracking when clearing
+      this.lastNotificationCount = 0;
+      this.lastNotificationTime = 0;
     } catch (error) {
       console.error('Failed to clear badge:', error);
     }

@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Plus, Users, User } from "lucide-react";
 import { notificationService } from "@/services/pushNotifications";
@@ -14,6 +14,7 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const previousUnreadCount = useRef(0);
 
   // Get unread message count
   const { data: unreadData } = useQuery<{ count: number }>({
@@ -33,12 +34,17 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
     }
   }, [currentPage, queryClient]);
 
-  // Handle push notification badge updates
+  // Handle push notification badge updates - only when count actually changes
   useEffect(() => {
-    if (unreadCount > 0) {
-      notificationService.scheduleBadgeUpdate(unreadCount);
-    } else {
-      notificationService.clearBadge();
+    // Only update if the count actually changed
+    if (previousUnreadCount.current !== unreadCount) {
+      previousUnreadCount.current = unreadCount;
+      
+      if (unreadCount > 0) {
+        notificationService.scheduleBadgeUpdate(unreadCount);
+      } else {
+        notificationService.clearBadge();
+      }
     }
   }, [unreadCount]);
 
