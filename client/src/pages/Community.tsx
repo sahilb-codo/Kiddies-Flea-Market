@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import BottomNavigation from "@/components/BottomNavigation";
-import { Plus, Megaphone, ThumbsUp, MessageCircle, Send, MoreHorizontal, Trash2 } from "lucide-react";
+import { Plus, Megaphone, ThumbsUp, MessageCircle, Send, MoreHorizontal, Trash2, MapPin } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,7 +92,15 @@ export default function Community() {
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-text-dark">Community</h1>
+          <div>
+            <h1 className="text-lg font-semibold text-text-dark">Community</h1>
+            <div className="flex items-center space-x-1">
+              <MapPin className="w-3 h-3 text-text-secondary" />
+              <span className="text-xs text-text-secondary">
+                {user?.location || 'Thalwil'} {t('community.area')}
+              </span>
+            </div>
+          </div>
           <Button
             variant="ghost"
             size="sm"

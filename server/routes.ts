@@ -802,9 +802,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Community routes
-  app.get('/api/community', async (req, res) => {
+  app.get('/api/community', isAuthenticated, async (req: any, res) => {
     try {
-      const posts = await storage.getCommunityPosts();
+      const userId = req.user.claims.sub;
+      
+      // Get user's location and nearby cities for community filtering
+      const user = await storage.getUser(userId);
+      const userLocation = user?.location || 'Thalwil';
+      const nearbyLocations = storage.getNearbyLocations(userLocation);
+      
+      const posts = await storage.getCommunityPosts(nearbyLocations);
       res.json(posts);
     } catch (error) {
       console.error("Error fetching community posts:", error);
@@ -815,9 +822,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/community', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      
+      // Get user's location for community post
+      const user = await storage.getUser(userId);
+      const userLocation = user?.location || 'Thalwil';
+      
       const postData = {
         ...req.body,
         authorId: userId,
+        location: userLocation,
       };
 
       const validatedData = insertCommunityPostSchema.parse(postData);

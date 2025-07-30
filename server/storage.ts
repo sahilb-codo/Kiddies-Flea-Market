@@ -25,6 +25,7 @@ import {
 } from "@shared/schema";
 import { db, dbConfig } from "./db";
 import { eq, desc, and, or, sql, inArray, ilike, isNull, count, gte, ne } from "drizzle-orm";
+import { getCitiesWithinRadius, getDistrictsForCity, getCityDisplayName } from "@shared/cities";
 
 // Environment filtering helper
 const getEnvironmentFilter = () => {
@@ -81,9 +82,12 @@ export interface IStorage {
   getMessagesWithReactions(conversationId: number): Promise<any[]>;
 
   // Community operations
-  getCommunityPosts(): Promise<CommunityPost[]>;
+  getCommunityPosts(userLocations?: string[]): Promise<any[]>;
   createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
   deleteCommunityPost(postId: number, userId: string): Promise<boolean>;
+  
+  // Location operations
+  getNearbyLocations(userLocation: string): string[];
 
   // Saved items operations
   getSavedItems(userId: string): Promise<Item[]>;
@@ -729,13 +733,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Community operations
-  async getCommunityPosts(): Promise<any[]> {
-    const result = await db
+  async getCommunityPosts(userLocations?: string[]): Promise<any[]> {
+    const baseQuery = db
       .select({
         id: communityPosts.id,
         authorId: communityPosts.authorId,
         title: communityPosts.title,
         content: communityPosts.content,
+        location: communityPosts.location,
         type: communityPosts.type,
         likesCount: communityPosts.likesCount,
         commentsCount: communityPosts.commentsCount,
@@ -748,10 +753,14 @@ export class DatabaseStorage implements IStorage {
         },
       })
       .from(communityPosts)
-      .innerJoin(users, eq(communityPosts.authorId, users.id))
-      .orderBy(desc(communityPosts.createdAt));
+      .innerJoin(users, eq(communityPosts.authorId, users.id));
     
-    return result;
+    // Filter by user's location(s) if provided
+    const query = userLocations && userLocations.length > 0
+      ? baseQuery.where(inArray(communityPosts.location, userLocations))
+      : baseQuery;
+    
+    return await query.orderBy(desc(communityPosts.createdAt));
   }
 
   async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
@@ -771,6 +780,21 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return result.length > 0;
+  }
+
+  // Location operations
+  getNearbyLocations(userLocation: string): string[] {
+    // Check if this is a major city with districts (Zürich, Basel)
+    const districts = getDistrictsForCity(userLocation.toLowerCase());
+    
+    if (districts.length > 0) {
+      // For major cities, return districts
+      return districts.map(district => getCityDisplayName(district, 'de'));
+    } else {
+      // For other cities, return cities within 5km radius
+      const citiesInRadius = getCitiesWithinRadius(userLocation.toLowerCase(), 5);
+      return citiesInRadius.map(city => getCityDisplayName(city, 'de'));
+    }
   }
 
   // Saved items operations
