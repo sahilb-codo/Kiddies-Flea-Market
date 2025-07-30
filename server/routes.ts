@@ -88,7 +88,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         emailFeatureUpdates,
         emailCommunityNews,
-        emailSellerTips
+        emailSellerTips,
+        rawBody: req.body
       });
       
       const updatedUser = await storage.updateUserProfile(userId, {
