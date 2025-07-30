@@ -341,6 +341,7 @@ const resources = {
         delete_post: 'Delete Post',
         post_deleted: 'Post Deleted',
         post_deleted_success: 'Your post has been deleted successfully',
+        area: 'area',
       },
       
       // Reviews
@@ -668,6 +669,7 @@ const resources = {
         posting: 'Wird gepostet...',
         announcement: 'Ankündigung',
         community: 'Community',
+        area: 'Gebiet',
         member: 'Mitglied',
         posted_by_admin: 'Von Admin gepostet • ',
         likes: 'Likes',
