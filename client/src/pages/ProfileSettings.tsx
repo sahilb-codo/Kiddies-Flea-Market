@@ -127,7 +127,10 @@ export default function ProfileSettings() {
         title: "Profile Updated",
         description: "Your profile has been updated successfully.",
       });
+      // Invalidate auth cache and community posts when location changes
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       setProfileImage(null);
       setProfileImagePreview(null);
       setLocation("/profile");

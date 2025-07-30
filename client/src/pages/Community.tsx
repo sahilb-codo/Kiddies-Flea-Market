@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +18,7 @@ import type { CommunityPost } from "@shared/schema";
 export default function Community() {
   const [newPostContent, setNewPostContent] = useState("");
   const [showNewPostForm, setShowNewPostForm] = useState(false);
-  const { user } = useAuth();
+  const { user, refetchUser } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -26,6 +26,11 @@ export default function Community() {
   const { data: posts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/community"],
   });
+
+  // Refresh community posts when user location changes
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ["/api/community"] });
+  }, [user?.location, queryClient]);
 
   const createPostMutation = useMutation({
     mutationFn: async (content: string) => {
