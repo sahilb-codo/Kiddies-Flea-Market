@@ -131,6 +131,8 @@ export default function ProfileSettings() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       queryClient.invalidateQueries({ queryKey: ["/api/community"] });
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
+      // Force immediate refetch to clear cache
+      queryClient.refetchQueries({ queryKey: ["/api/auth/user"] });
       setProfileImage(null);
       setProfileImagePreview(null);
       setLocation("/profile");
