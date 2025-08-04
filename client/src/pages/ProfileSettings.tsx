@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Save, Camera, Edit2, Eye, EyeOff } from "lucide-react";
+import { SWISS_CITIES, getCitiesWithinRadius, getCityDisplayName, getDistrictsForCity } from "@shared/cities";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -38,6 +39,43 @@ const passwordSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 type PasswordFormData = z.infer<typeof passwordSchema>;
+
+// LocationDropdown component
+function LocationDropdown({ value, onValueChange }: { value: string; onValueChange: (value: string) => void }) {
+  // Get available locations based on user's selected area from localStorage
+  const getAvailableLocations = () => {
+    const userSelectedCity = localStorage.getItem('userSelectedCity') || 'thalwil';
+    
+    // Check if this is a major city with districts
+    const districts = getDistrictsForCity(userSelectedCity);
+    
+    if (districts.length > 0) {
+      // For major cities, show districts
+      return districts.map(district => getCityDisplayName(district, 'de'));
+    } else {
+      // For other cities, show nearby cities within 5km radius
+      const citiesInRadius = getCitiesWithinRadius(userSelectedCity, 5);
+      return citiesInRadius.map(city => getCityDisplayName(city, 'de'));
+    }
+  };
+
+  const availableLocations = getAvailableLocations();
+
+  return (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="mt-1">
+        <SelectValue placeholder="Select your location" />
+      </SelectTrigger>
+      <SelectContent>
+        {availableLocations.map((location) => (
+          <SelectItem key={location} value={location}>
+            {location}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 export default function ProfileSettings() {
   const [, setLocation] = useLocation();
@@ -319,11 +357,9 @@ export default function ProfileSettings() {
 
               <div>
                 <Label htmlFor="location">{t('settings.location')}</Label>
-                <Input
-                  id="location"
-                  {...form.register("location")}
-                  className="mt-1"
-                  placeholder="Enter your location"
+                <LocationDropdown
+                  value={form.watch("location") || ""}
+                  onValueChange={(value) => form.setValue("location", value)}
                 />
                 {form.formState.errors.location && (
                   <p className="text-red-500 text-sm mt-1">

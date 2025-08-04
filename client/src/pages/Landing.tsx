@@ -132,6 +132,8 @@ export default function Landing() {
                 <Select value={selectedCity} onValueChange={(value) => {
                   setSelectedCity(value);
                   setShowLocationError(false);
+                  // Set flag to indicate user selected a new area (for profile sync)
+                  localStorage.setItem('newAreaSelected', 'true');
                 }}>
                   <SelectTrigger className="w-full h-12 text-left border-2 border-primary-teal/20 focus:border-primary-teal rounded-xl px-4">
                     <div className="flex-1 overflow-hidden">
