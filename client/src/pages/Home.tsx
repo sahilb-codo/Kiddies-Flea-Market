@@ -60,7 +60,7 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Auto-sync location to profile settings
+  // Auto-sync location to profile settings only when entering a new area
   const syncLocationToProfile = async (cityName: string) => {
     try {
       await fetch("/api/profile", {
@@ -85,6 +85,7 @@ export default function Home() {
     
     // Set location based on landing page selection
     const userSelectedCity = localStorage.getItem('userSelectedCity');
+    const wasNewAreaSelected = localStorage.getItem('newAreaSelected') === 'true';
     let primaryLocationName = '';
     
     if (userSelectedCity) {
@@ -105,18 +106,18 @@ export default function Home() {
         setSelectedLocations([cityNames[0]]);
         primaryLocationName = cityNames[0];
       }
+      
+      // Only auto-sync location to profile if user selected a new area from entry page
+      if (wasNewAreaSelected && primaryLocationName) {
+        syncLocationToProfile(primaryLocationName);
+        localStorage.removeItem('newAreaSelected'); // Clear flag after syncing
+      }
     } else {
       // Default to Thalwil region if no city selected
       const defaultCities = getCitiesWithinRadius('thalwil', 5);
       const defaultNames = defaultCities.map(city => getCityDisplayName(city, 'de'));
       setAvailableLocations(defaultNames);
       setSelectedLocations(['Thalwil']);
-      primaryLocationName = 'Thalwil';
-    }
-    
-    // Auto-sync the primary location to profile settings
-    if (primaryLocationName) {
-      syncLocationToProfile(primaryLocationName);
     }
   }, []);
 
