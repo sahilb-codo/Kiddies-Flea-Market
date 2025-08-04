@@ -60,6 +60,21 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Auto-sync location to profile settings
+  const syncLocationToProfile = async (cityName: string) => {
+    try {
+      await fetch("/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ location: cityName }),
+      });
+    } catch (error) {
+      console.error("Failed to sync location to profile:", error);
+    }
+  };
+
   // Handle search and location from localStorage
   useEffect(() => {
     const pendingSearch = localStorage.getItem('pendingSearch');
@@ -70,6 +85,8 @@ export default function Home() {
     
     // Set location based on landing page selection
     const userSelectedCity = localStorage.getItem('userSelectedCity');
+    let primaryLocationName = '';
+    
     if (userSelectedCity) {
       // Check if this is a major city with districts (Zürich, Basel)
       const districts = getDistrictsForCity(userSelectedCity);
@@ -79,12 +96,14 @@ export default function Home() {
         const districtNames = districts.map(district => getCityDisplayName(district, 'de'));
         setAvailableLocations(districtNames);
         setSelectedLocations([districtNames[0]]); // Select first district by default
+        primaryLocationName = districtNames[0];
       } else {
         // For other cities, show nearby cities within 5km radius
         const citiesInRadius = getCitiesWithinRadius(userSelectedCity, 5);
         const cityNames = citiesInRadius.map(city => getCityDisplayName(city, 'de'));
         setAvailableLocations(cityNames);
         setSelectedLocations([cityNames[0]]);
+        primaryLocationName = cityNames[0];
       }
     } else {
       // Default to Thalwil region if no city selected
@@ -92,6 +111,12 @@ export default function Home() {
       const defaultNames = defaultCities.map(city => getCityDisplayName(city, 'de'));
       setAvailableLocations(defaultNames);
       setSelectedLocations(['Thalwil']);
+      primaryLocationName = 'Thalwil';
+    }
+    
+    // Auto-sync the primary location to profile settings
+    if (primaryLocationName) {
+      syncLocationToProfile(primaryLocationName);
     }
   }, []);
 
