@@ -190,3 +190,57 @@ export function getDistrictsForCity(cityId: string): City[] {
       return [];
   }
 }
+
+// Map specific location to main area for community display
+export function getMainAreaForLocation(location: string): string {
+  if (!location) return '';
+  
+  // Check if it's a Zürich district
+  const zurichDistrict = ZURICH_DISTRICTS.find(district => 
+    getCityDisplayName(district, 'de') === location || getCityDisplayName(district, 'en') === location
+  );
+  if (zurichDistrict) return 'zurich';
+  
+  // Check if it's a Basel district
+  const baselDistrict = BASEL_DISTRICTS.find(district => 
+    getCityDisplayName(district, 'de') === location || getCityDisplayName(district, 'en') === location
+  );
+  if (baselDistrict) return 'basel';
+  
+  // Check if it's a Geneva district
+  const genevaDistrict = GENEVA_DISTRICTS.find(district => 
+    getCityDisplayName(district, 'de') === location || getCityDisplayName(district, 'en') === location
+  );
+  if (genevaDistrict) return 'geneva';
+  
+  // Check if it's a Bern district
+  const bernDistrict = BERN_DISTRICTS.find(district => 
+    getCityDisplayName(district, 'de') === location || getCityDisplayName(district, 'en') === location
+  );
+  if (bernDistrict) return 'bern';
+  
+  // Check if it's a regular city and find its main area based on proximity
+  const city = SWISS_CITIES.find(c => 
+    getCityDisplayName(c, 'de') === location || getCityDisplayName(c, 'en') === location
+  );
+  
+  if (city) {
+    // For Thalwil area cities (within 15km of Thalwil)
+    const thalwilCity = SWISS_CITIES.find(c => c.id === 'thalwil');
+    if (thalwilCity) {
+      const distanceToThalwil = calculateDistance(city.lat, city.lng, thalwilCity.lat, thalwilCity.lng);
+      if (distanceToThalwil <= 15) return 'thalwil';
+    }
+    
+    // For other areas, return the city's own ID if it's a main city
+    const mainCities = ['zurich', 'basel', 'geneva', 'bern', 'lucerne', 'st-gallen', 'lausanne'];
+    if (mainCities.includes(city.id)) {
+      return city.id;
+    }
+    
+    // Default to the closest main city
+    return 'thalwil'; // Default fallback
+  }
+  
+  return '';
+}
