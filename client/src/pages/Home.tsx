@@ -248,43 +248,45 @@ export default function Home() {
               : `${selectedLocations.length} locations`
             }
           </span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto flex items-center space-x-1">
-                <span>{t('home.change')}</span>
-                <ChevronDown className="w-3 h-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
-              <div className="px-3 py-2 text-xs font-medium text-text-secondary border-b">
-                {t('home.select_multiple_locations')}
-              </div>
-              <div className="p-2 space-y-1">
-                {availableLocations.map((location: string) => (
-                  <div
-                    key={location}
-                    onClick={() => toggleLocation(location)}
-                    className="flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-gray-50 cursor-pointer"
-                  >
-                    <Checkbox
-                      checked={selectedLocations.includes(location)}
-                      className="pointer-events-none"
-                    />
-                    <span className={`text-sm flex-1 ${
-                      selectedLocations.includes(location)
-                        ? "font-medium text-primary-teal"
-                        : "text-text-dark"
-                    }`}>
-                      {location}
-                    </span>
-                    {selectedLocations.includes(location) && (
-                      <Check className="w-4 h-4 text-primary-teal flex-shrink-0" />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {availableLocations.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto flex items-center space-x-1">
+                  <span>{t('home.change')}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
+                <div className="px-3 py-2 text-xs font-medium text-text-secondary border-b">
+                  {t('home.select_multiple_locations')}
+                </div>
+                <div className="p-2 space-y-1">
+                  {availableLocations.map((location: string) => (
+                    <div
+                      key={location}
+                      onClick={() => toggleLocation(location)}
+                      className="flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-gray-50 cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={selectedLocations.includes(location)}
+                        className="pointer-events-none"
+                      />
+                      <span className={`text-sm flex-1 ${
+                        selectedLocations.includes(location)
+                          ? "font-medium text-primary-teal"
+                          : "text-text-dark"
+                      }`}>
+                        {location}
+                      </span>
+                      {selectedLocations.includes(location) && (
+                        <Check className="w-4 h-4 text-primary-teal flex-shrink-0" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
 
