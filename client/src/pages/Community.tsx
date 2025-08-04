@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import type { CommunityPost } from "@shared/schema";
+import { getMainAreaForLocation, getCityRegionDisplay } from "@shared/cities";
 
 export default function Community() {
   const [newPostContent, setNewPostContent] = useState("");
@@ -102,7 +103,10 @@ export default function Community() {
             <div className="flex items-center space-x-1">
               <MapPin className="w-3 h-3 text-text-secondary" />
               <span className="text-xs text-text-secondary">
-                {user?.location || 'Loading...'} {t('community.area')}
+                {user?.location ? 
+                  getCityRegionDisplay(getMainAreaForLocation(user.location), 'de') || `${user.location} ${t('community.area')}` : 
+                  'Loading...'
+                }
               </span>
             </div>
           </div>
