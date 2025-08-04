@@ -233,13 +233,13 @@ export function getMainAreaForLocation(location: string): string {
     }
     
     // For other areas, return the city's own ID if it's a main city
-    const mainCities = ['zurich', 'basel', 'geneva', 'bern', 'lucerne', 'st-gallen', 'lausanne'];
+    const mainCities = ['zurich', 'basel', 'geneva', 'bern', 'lucerne', 'st-gallen', 'lausanne', 'zug'];
     if (mainCities.includes(city.id)) {
       return city.id;
     }
     
-    // Default to the closest main city
-    return 'thalwil'; // Default fallback
+    // Default to the city itself if no main area found
+    return city.id;
   }
   
   return '';
