@@ -298,12 +298,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/items', isAuthenticated, (req: any, res: any, next: any) => {
-    upload.array('images', 5)(req, res, (err) => {
+    upload.array('images', 3)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
           return res.status(400).json({ message: "Image file too large. Maximum file size is 5MB." });
         } else if (err.code === 'LIMIT_FILE_COUNT') {
-          return res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
+          return res.status(400).json({ message: "Too many files. Maximum 3 images allowed." });
         } else {
           return res.status(400).json({ message: "File upload error: " + err.message });
         }
@@ -369,12 +369,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.patch('/api/items/:id', isAuthenticated, (req: any, res: any, next: any) => {
-    upload.array('images', 5)(req, res, (err) => {
+    upload.array('images', 3)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
           return res.status(400).json({ message: "Image file too large. Maximum file size is 5MB." });
         } else if (err.code === 'LIMIT_FILE_COUNT') {
-          return res.status(400).json({ message: "Too many files. Maximum 5 images allowed." });
+          return res.status(400).json({ message: "Too many files. Maximum 3 images allowed." });
         } else {
           return res.status(400).json({ message: "File upload error: " + err.message });
         }
