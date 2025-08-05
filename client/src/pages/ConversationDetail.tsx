@@ -246,9 +246,9 @@ export default function ConversationDetail() {
   const otherUser = currentUser && conversation.sellerId === currentUser.id ? conversation.buyer : conversation.seller;
 
   return (
-    <div className="h-screen flex flex-col bg-bg-cream overflow-hidden">
+    <div className="chat-container flex flex-col bg-bg-cream">
       {/* Fixed Header - Always visible even with keyboard */}
-      <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 fixed top-0 left-0 right-0 z-50 shadow-sm">
+      <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -278,8 +278,8 @@ export default function ConversationDetail() {
         </div>
       </header>
 
-      {/* Messages - Scrollable area with top padding for fixed header */}
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4 pt-20">
+      {/* Messages - Scrollable area */}
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4 min-h-0">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
           const messageUser = isCurrentUser ? currentUser : otherUser;
@@ -444,8 +444,8 @@ export default function ConversationDetail() {
         onImageUploaded={handleImageUploaded}
       />
 
-      {/* Message Input - Fixed at bottom for mobile */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 z-40 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
+      {/* Message Input - Sticky at bottom */}
+      <div className="bg-white border-t border-light-gray/50 flex-shrink-0">
         <div className="flex items-end space-x-3 p-4">
           {/* Image attach button */}
           <Button
