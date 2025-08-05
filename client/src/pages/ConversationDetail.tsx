@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Send } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, Send, Paperclip, Image } from "lucide-react";
+import { ChatImageUploader } from "@/components/ChatImageUploader";
 import { queryClient } from "@/lib/queryClient";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,6 +36,8 @@ export default function ConversationDetail() {
   const [, setLocation] = useLocation();
   const [newMessage, setNewMessage] = useState("");
   const [showReactionMenu, setShowReactionMenu] = useState<number | null>(null);
+  const [showImageUploader, setShowImageUploader] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { user } = useAuth();
   const { sendMessage } = useWebSocket();
 
@@ -137,6 +141,24 @@ export default function ConversationDetail() {
     }
   };
 
+  const handleImageUploaded = (imageUrl: string) => {
+    // Send the image as a message
+    sendMessageMutation.mutate(`[Image: ${imageUrl}]`);
+    setShowImageUploader(false);
+  };
+
+  // Auto-resize textarea when typing
+  const adjustTextareaHeight = () => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+    }
+  };
+
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [newMessage]);
+
   const reactionMutation = useMutation({
     mutationFn: async ({ messageId, reaction }: { messageId: number; reaction: string }) => {
       const response = await fetch(`/api/messages/${messageId}/reactions`, {
@@ -222,8 +244,8 @@ export default function ConversationDetail() {
 
   return (
     <div className="h-screen flex flex-col bg-bg-cream overflow-hidden">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 z-50">
+      {/* Sticky Header - Always visible */}
+      <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -318,14 +340,39 @@ export default function ConversationDetail() {
                     }
                   }}
                 >
-                  <p className="text-sm">{message.content}</p>
-                  <p
-                    className={`text-xs mt-1 ${
-                      isCurrentUser ? "text-white/70" : "text-text-secondary"
-                    }`}
-                  >
-                    {formatTime(message.createdAt || new Date())}
-                  </p>
+                  {/* Handle image messages */}
+                  {message.content.startsWith('[Image: ') && message.content.endsWith(']') ? (
+                    <div className="space-y-2">
+                      <img
+                        src={message.content.slice(8, -1)} // Extract URL from [Image: URL]
+                        alt="Shared image"
+                        className="max-w-xs rounded-lg object-cover cursor-pointer"
+                        style={{ maxHeight: '200px' }}
+                        onClick={() => {
+                          // Open image in new tab for full view
+                          window.open(message.content.slice(8, -1), '_blank');
+                        }}
+                      />
+                      <p
+                        className={`text-xs ${
+                          isCurrentUser ? "text-white/70" : "text-text-secondary"
+                        }`}
+                      >
+                        {formatTime(message.createdAt || new Date())}
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                      <p
+                        className={`text-xs mt-1 ${
+                          isCurrentUser ? "text-white/70" : "text-text-secondary"
+                        }`}
+                      >
+                        {formatTime(message.createdAt || new Date())}
+                      </p>
+                    </>
+                  )}
                 </div>
                 
                 {/* Show reactions */}
@@ -388,24 +435,50 @@ export default function ConversationDetail() {
         })}
       </div>
 
+      {/* Image Uploader */}
+      {showImageUploader && (
+        <ChatImageUploader
+          onImageUploaded={handleImageUploaded}
+          onCancel={() => setShowImageUploader(false)}
+        />
+      )}
+
       {/* Message Input - Fixed at bottom for mobile */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-light-gray/50 z-50 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
-        <div className="flex space-x-3">
-          <Input
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 z-50 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
+        <div className="flex items-end space-x-3 p-4">
+          {/* Image attach button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full text-gray-500 hover:text-primary-teal hover:bg-primary-teal/10"
+            onClick={() => setShowImageUploader(!showImageUploader)}
+          >
+            <Paperclip className="w-5 h-5" />
+          </Button>
+          
+          {/* Expandable textarea */}
+          <Textarea
+            ref={textareaRef}
             value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
+            onChange={(e) => {
+              setNewMessage(e.target.value);
+              adjustTextareaHeight();
+            }}
             placeholder="Type a message..."
-            className="flex-1"
+            className="flex-1 min-h-[40px] max-h-[120px] resize-none border-2 border-gray-200 rounded-xl px-4 py-2 focus:border-primary-teal"
+            rows={1}
             onKeyPress={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
                 handleSendMessage();
               }
             }}
           />
+          
           <Button
             onClick={handleSendMessage}
             disabled={!newMessage.trim() || sendMessageMutation.isPending}
-            className="bg-primary-teal hover:bg-primary-teal/90 text-white px-4"
+            className="bg-primary-teal hover:bg-primary-teal/90 text-white px-4 py-2 rounded-xl"
           >
             <Send className="w-4 h-4" />
           </Button>
