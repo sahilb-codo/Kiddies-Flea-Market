@@ -172,7 +172,7 @@ export default function PostItem() {
     // Clean up price for database
     const cleanedData = {
       ...data,
-      price: data.isFree ? null : (data.price && data.price.trim() !== '' ? data.price : null),
+      price: data.isFree ? undefined : (data.price && data.price.trim() !== '' ? data.price : undefined),
       isFree
     };
     
@@ -224,7 +224,7 @@ export default function PostItem() {
                 setImageError("");
               }
             }}
-            maxImages={5}
+            maxImages={3}
           />
           {imageError && (
             <p className="text-sm text-red-500 mt-1">{imageError}</p>
