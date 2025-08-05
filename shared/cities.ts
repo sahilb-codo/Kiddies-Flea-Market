@@ -225,17 +225,17 @@ export function getMainAreaForLocation(location: string): string {
   );
   
   if (city) {
-    // For Thalwil area cities (within 15km of Thalwil)
+    // FIRST: Check if it's a main city itself - this takes priority
+    const mainCities = ['zurich', 'basel', 'geneva', 'bern', 'lucerne', 'st-gallen', 'lausanne', 'zug'];
+    if (mainCities.includes(city.id)) {
+      return city.id;
+    }
+    
+    // THEN: For smaller cities, check if they belong to Thalwil area (within 15km of Thalwil)
     const thalwilCity = SWISS_CITIES.find(c => c.id === 'thalwil');
     if (thalwilCity) {
       const distanceToThalwil = calculateDistance(city.lat, city.lng, thalwilCity.lat, thalwilCity.lng);
       if (distanceToThalwil <= 15) return 'thalwil';
-    }
-    
-    // For other areas, return the city's own ID if it's a main city
-    const mainCities = ['zurich', 'basel', 'geneva', 'bern', 'lucerne', 'st-gallen', 'lausanne', 'zug'];
-    if (mainCities.includes(city.id)) {
-      return city.id;
     }
     
     // Default to the city itself if no main area found
