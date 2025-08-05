@@ -107,7 +107,8 @@ export const communityPosts = pgTable("community_posts", {
   authorId: varchar("author_id").notNull().references(() => users.id),
   title: text("title"),
   content: text("content").notNull(),
-  location: varchar("location").default("Thalwil"), // Location-based community
+  location: varchar("location").default("Thalwil"), // Original location for reference
+  area: varchar("area").default("thalwil"), // Main area for filtering (thalwil, zurich, basel, etc.)
   type: varchar("type").default("post"), // post, announcement
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),

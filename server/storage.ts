@@ -25,7 +25,7 @@ import {
 } from "@shared/schema";
 import { db, dbConfig } from "./db";
 import { eq, desc, and, or, sql, inArray, ilike, isNull, count, gte, ne } from "drizzle-orm";
-import { getCitiesWithinRadius, getDistrictsForCity, getCityDisplayName } from "@shared/cities";
+import { getCitiesWithinRadius, getDistrictsForCity, getCityDisplayName, getMainAreaForLocation, SWISS_CITIES } from "@shared/cities";
 
 // Environment filtering helper
 const getEnvironmentFilter = () => {
@@ -82,7 +82,7 @@ export interface IStorage {
   getMessagesWithReactions(conversationId: number): Promise<any[]>;
 
   // Community operations
-  getCommunityPosts(userLocations?: string[]): Promise<any[]>;
+  getCommunityPosts(userArea?: string): Promise<any[]>;
   createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
   deleteCommunityPost(postId: number, userId: string): Promise<boolean>;
   
@@ -733,7 +733,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Community operations
-  async getCommunityPosts(userLocations?: string[]): Promise<any[]> {
+  async getCommunityPosts(userArea?: string): Promise<any[]> {
     const baseQuery = db
       .select({
         id: communityPosts.id,
@@ -741,6 +741,7 @@ export class DatabaseStorage implements IStorage {
         title: communityPosts.title,
         content: communityPosts.content,
         location: communityPosts.location,
+        area: communityPosts.area,
         type: communityPosts.type,
         likesCount: communityPosts.likesCount,
         commentsCount: communityPosts.commentsCount,
@@ -755,9 +756,9 @@ export class DatabaseStorage implements IStorage {
       .from(communityPosts)
       .innerJoin(users, eq(communityPosts.authorId, users.id));
     
-    // Filter by user's location(s) if provided
-    const query = userLocations && userLocations.length > 0
-      ? baseQuery.where(inArray(communityPosts.location, userLocations))
+    // Filter by user's area if provided (much more accurate filtering)
+    const query = userArea
+      ? baseQuery.where(eq(communityPosts.area, userArea))
       : baseQuery;
     
     return await query.orderBy(desc(communityPosts.createdAt));
@@ -782,19 +783,21 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-  // Location operations
+  // Location operations - deprecated but kept for backward compatibility
   getNearbyLocations(userLocation: string): string[] {
-    // Check if this is a major city with districts (Zürich, Basel)
-    const districts = getDistrictsForCity(userLocation.toLowerCase());
+    // This method is now deprecated in favor of area-based filtering
+    // but kept for backward compatibility with other parts that might use it
+    const userMainArea = getMainAreaForLocation(userLocation);
+    const allCitiesInArea: string[] = [];
     
-    if (districts.length > 0) {
-      // For major cities, return districts
-      return districts.map(district => getCityDisplayName(district, 'de'));
-    } else {
-      // For other cities, return cities within 5km radius
-      const citiesInRadius = getCitiesWithinRadius(userLocation.toLowerCase(), 5);
-      return citiesInRadius.map(city => getCityDisplayName(city, 'de'));
+    for (const city of SWISS_CITIES) {
+      const cityMainArea = getMainAreaForLocation(city.id);
+      if (cityMainArea === userMainArea) {
+        allCitiesInArea.push(getCityDisplayName(city, 'de'));
+      }
     }
+    
+    return allCitiesInArea;
   }
 
   // Saved items operations
