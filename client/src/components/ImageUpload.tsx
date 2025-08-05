@@ -15,7 +15,7 @@ export default function ImageUpload({
   onImagesChange, 
   existingImages = [], 
   onExistingImagesChange,
-  maxImages = 5 
+  maxImages = 3 
 }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
