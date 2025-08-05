@@ -34,10 +34,10 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Features & Design Choices
 - **Authentication**: Secure user authentication via Replit Auth.
-- **Item Management**: Ultra-simple listing, image upload, support for free/paid items, location-based filtering (5km radius system), and extensive categories. Includes comprehensive item editing, status management (Available, Reserved, Sold), and archiving.
+- **Item Management**: Ultra-simple listing, image upload (max 3 images), support for free/paid items, location-based filtering (5km radius system), and extensive categories. Includes comprehensive item editing, status management (Available, Reserved, Sold), and archiving.
 - **Messaging System**: Real-time, WebSocket-based messaging with unread notifications and conversation soft-delete.
-- **Community Features**: Posts for discussions and announcements, filtered by user's location area.
-- **File Handling**: Multiple image support, Cloudinary integration for scalable and persistent image storage in production.
+- **Community Features**: Posts for discussions and announcements, filtered by user's location area with intelligent main city detection (prevents incorrect area mapping for cities like Zug).
+- **File Handling**: Optimized 3-image upload system, Cloudinary integration for scalable and persistent image storage in production.
 - **Localization**: Comprehensive German and English localization using `react-i18next`, with a German-first default for the Swiss market.
 - **Profile Management**: Full native profile management including picture upload, password change, email editing, and personal information directly within the app.
 - **Review System**: Comprehensive review and rating system tied to actual purchase transactions.
@@ -47,8 +47,9 @@ Preferred communication style: Simple, everyday language.
 - **Admin Dashboard**: Comprehensive admin dashboard for database monitoring, user analytics, and item performance tracking, restricted to authorized users.
 - **Monorepo Structure**: Client, server, and shared code in a single repository.
 - **TypeScript Throughout**: Full type safety from database to frontend.
-- **Location System**: Intelligent 5km radius system for item discovery and community filtering.
+- **Location System**: Intelligent 5km radius system for item discovery and community filtering with proper main city priority (Zug, Zürich, Basel areas detected correctly).
 - **Buyer Selection**: Accurate purchase tracking with a buyer selection dialog when marking items as sold.
+- **UI/UX Optimizations**: Clean 3-slot image upload interface (1 camera icon + 2 plus signs) for intuitive user experience.
 
 ## External Dependencies
 
