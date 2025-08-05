@@ -46,6 +46,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Chat image upload endpoint
+  app.post('/api/upload-chat-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
+    try {
+      const file = req.file;
+      
+      if (!file) {
+        return res.status(400).json({ message: "No image file uploaded" });
+      }
+
+      let imageUrl;
+      
+      if (isCloudinaryConfigured()) {
+        // Upload to Cloudinary
+        const uploadResult = await uploadToCloudinary(file.buffer, {
+          folder: 'chat-images',
+          public_id: `chat-${Date.now()}-${file.originalname.split('.')[0]}`,
+          transformation: [
+            { width: 800, height: 800, crop: 'limit' },
+            { quality: 'auto', format: 'auto' }
+          ]
+        });
+        imageUrl = uploadResult.secure_url;
+      } else {
+        // Save to local uploads directory
+        const uploadDir = path.join(process.cwd(), 'client/public/uploads');
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        
+        const filename = `chat-${Date.now()}-${file.originalname}`;
+        const filepath = path.join(uploadDir, filename);
+        fs.writeFileSync(filepath, file.buffer);
+        imageUrl = `/uploads/${filename}`;
+      }
+
+      res.json({ imageUrl });
+    } catch (error) {
+      console.error("Error uploading chat image:", error);
+      res.status(500).json({ message: "Failed to upload chat image" });
+    }
+  });
+
   // Push token registration
   app.post('/api/push-token', isAuthenticated, async (req: any, res) => {
     try {
