@@ -468,10 +468,11 @@ export default function ConversationDetail() {
             placeholder="Type a message..."
             className="flex-1 min-h-[40px] max-h-[120px] resize-none border-2 border-gray-200 rounded-xl px-4 py-2 focus:border-primary-teal"
             rows={1}
-            onKeyPress={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSendMessage();
+            onKeyDown={(e) => {
+              // Allow Enter for line breaks, only send on button click
+              if (e.key === "Enter") {
+                // Allow normal Enter behavior for line breaks
+                return;
               }
             }}
           />
