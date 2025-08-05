@@ -5,6 +5,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema, users, items, conversations } from "@shared/schema";
+import { getMainAreaForLocation } from "@shared/cities";
 import { sendSupportEmail } from "./sendgrid";
 import { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured } from "./cloudinary";
 import { db } from "./db";
@@ -807,12 +808,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Get user's location and nearby cities for community filtering
+      // Get user's location and determine their main area for community filtering
       const user = await storage.getUser(userId);
       const userLocation = user?.location || 'Thalwil';
-      const nearbyLocations = storage.getNearbyLocations(userLocation);
+      const userMainArea = getMainAreaForLocation(userLocation);
       
-      const posts = await storage.getCommunityPosts(nearbyLocations);
+      console.log(`Community GET: User location "${userLocation}" -> area "${userMainArea}"`);
+      
+      const posts = await storage.getCommunityPosts(userMainArea);
       res.json(posts);
     } catch (error) {
       console.error("Error fetching community posts:", error);
@@ -824,14 +827,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Get user's location for community post
+      // Get user's location and determine main area for community post
       const user = await storage.getUser(userId);
       const userLocation = user?.location || 'Thalwil';
+      const userMainArea = getMainAreaForLocation(userLocation);
+      
+      console.log(`Creating community post: User location "${userLocation}" -> area "${userMainArea}"`);
       
       const postData = {
         ...req.body,
         authorId: userId,
-        location: userLocation,
+        location: userLocation, // Store original location for reference
+        area: userMainArea,     // Store the area for filtering
       };
 
       const validatedData = insertCommunityPostSchema.parse(postData);
