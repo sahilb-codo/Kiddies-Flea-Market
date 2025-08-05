@@ -269,7 +269,7 @@ export default function EditItem() {
             onImagesChange={setImages}
             existingImages={existingImages}
             onExistingImagesChange={setExistingImages}
-            maxImages={5}
+            maxImages={3}
           />
         </div>
 
