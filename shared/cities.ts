@@ -231,11 +231,11 @@ export function getMainAreaForLocation(location: string): string {
       return city.id;
     }
     
-    // THEN: For smaller cities, check if they belong to Thalwil area (within 15km of Thalwil)
+    // THEN: For smaller cities, check if they belong to Thalwil area (within 5km of Thalwil)
     const thalwilCity = SWISS_CITIES.find(c => c.id === 'thalwil');
     if (thalwilCity) {
       const distanceToThalwil = calculateDistance(city.lat, city.lng, thalwilCity.lat, thalwilCity.lng);
-      if (distanceToThalwil <= 15) return 'thalwil';
+      if (distanceToThalwil <= 5) return 'thalwil';
     }
     
     // Default to the city itself if no main area found
