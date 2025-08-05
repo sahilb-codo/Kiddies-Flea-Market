@@ -36,7 +36,7 @@ export default function ConversationDetail() {
   const [, setLocation] = useLocation();
   const [newMessage, setNewMessage] = useState("");
   const [showReactionMenu, setShowReactionMenu] = useState<number | null>(null);
-  const [showImageUploader, setShowImageUploader] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { user } = useAuth();
   const { sendMessage } = useWebSocket();
@@ -144,7 +144,10 @@ export default function ConversationDetail() {
   const handleImageUploaded = (imageUrl: string) => {
     // Send the image as a message
     sendMessageMutation.mutate(`[Image: ${imageUrl}]`);
-    setShowImageUploader(false);
+  };
+
+  const handleImageButtonClick = () => {
+    fileInputRef.current?.click();
   };
 
   // Auto-resize textarea when typing
@@ -244,8 +247,8 @@ export default function ConversationDetail() {
 
   return (
     <div className="h-screen flex flex-col bg-bg-cream overflow-hidden">
-      {/* Sticky Header - Always visible */}
-      <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 sticky top-0 z-50 shadow-sm">
+      {/* Fixed Header - Always visible even with keyboard */}
+      <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 fixed top-0 left-0 right-0 z-50 shadow-sm">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -275,8 +278,8 @@ export default function ConversationDetail() {
         </div>
       </header>
 
-      {/* Messages - Scrollable area */}
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4">
+      {/* Messages - Scrollable area with top padding for fixed header */}
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4 pt-20">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
           const messageUser = isCurrentUser ? currentUser : otherUser;
@@ -435,23 +438,21 @@ export default function ConversationDetail() {
         })}
       </div>
 
-      {/* Image Uploader */}
-      {showImageUploader && (
-        <ChatImageUploader
-          onImageUploaded={handleImageUploaded}
-          onCancel={() => setShowImageUploader(false)}
-        />
-      )}
+      {/* Hidden file input for image selection */}
+      <ChatImageUploader
+        ref={fileInputRef}
+        onImageUploaded={handleImageUploaded}
+      />
 
       {/* Message Input - Fixed at bottom for mobile */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 z-50 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-light-gray/50 z-40 md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto">
         <div className="flex items-end space-x-3 p-4">
           {/* Image attach button */}
           <Button
             variant="ghost"
             size="sm"
             className="p-2 rounded-full text-gray-500 hover:text-primary-teal hover:bg-primary-teal/10"
-            onClick={() => setShowImageUploader(!showImageUploader)}
+            onClick={handleImageButtonClick}
           >
             <Paperclip className="w-5 h-5" />
           </Button>
