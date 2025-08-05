@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fix for mobile keyboard viewport issues */
+@supports (height: 100dvh) {
+  .mobile-viewport {
+    height: 100dvh;
+  }
+}
+
+/* Ensure chat header stays visible on iOS Safari */
+.chat-container {
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+@media screen and (max-width: 768px) {
+  .chat-container {
+    /* Use the smallest possible viewport height to prevent header hiding */
+    height: 100svh;
+  }
+}
+
 :root {
   --background: hsl(39, 27%, 97%); /* #F8F7F4 */
   --foreground: hsl(0, 0%, 18%); /* #2D2D2D */
