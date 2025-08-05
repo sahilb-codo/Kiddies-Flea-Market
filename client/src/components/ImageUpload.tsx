@@ -56,82 +56,78 @@ export default function ImageUpload({
         className="hidden"
       />
 
-      {/* Show "Add Photo" button only when no images exist */}
-      {totalImages === 0 && (
-        <button
-          type="button"
-          onClick={triggerFileSelect}
-          className="aspect-square bg-light-gray/50 rounded-xl flex items-center justify-center border-2 border-dashed border-primary-teal/30 hover:border-primary-teal/50 transition-colors"
-        >
-          <div className="text-center">
-            <Camera className="w-8 h-8 text-primary-teal mx-auto mb-2" />
-            <p className="text-xs text-text-secondary">Add Photo</p>
-          </div>
-        </button>
-      )}
-
-      {/* Existing Images (always show first) */}
-      {existingImages.map((imageUrl, index) => (
-        <div key={`existing-${index}`} className="relative aspect-square">
-          <img
-            src={imageUrl}
-            alt={`Existing ${index + 1}`}
-            className="w-full h-full object-cover rounded-xl"
-          />
-          {onExistingImagesChange && (
-            <Button
+      {/* Always show exactly 3 slots */}
+      {Array.from({ length: maxImages }, (_, index) => {
+        // Check if this slot has an existing image
+        const existingImage = existingImages[index];
+        // Check if this slot has a new uploaded image (after existing images)
+        const newImageIndex = index - existingImages.length;
+        const newImage = newImageIndex >= 0 ? images[newImageIndex] : null;
+        
+        if (existingImage) {
+          // Show existing image
+          return (
+            <div key={`existing-${index}`} className="relative aspect-square">
+              <img
+                src={existingImage}
+                alt={`Existing ${index + 1}`}
+                className="w-full h-full object-cover rounded-xl"
+              />
+              {onExistingImagesChange && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
+                  onClick={() => removeExistingImage(index)}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
+          );
+        } else if (newImage) {
+          // Show new uploaded image
+          return (
+            <div key={`new-${newImageIndex}`} className="relative aspect-square">
+              <img
+                src={URL.createObjectURL(newImage)}
+                alt={`Preview ${index + 1}`}
+                className="w-full h-full object-cover rounded-xl"
+              />
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
+                onClick={() => removeImage(newImageIndex)}
+              >
+                <X className="w-3 h-3" />
+              </Button>
+            </div>
+          );
+        } else {
+          // Show empty slot - camera icon for first slot, plus for others
+          const isFirstSlot = index === 0;
+          return (
+            <button
+              key={`empty-${index}`}
               type="button"
-              variant="destructive"
-              size="sm"
-              className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
-              onClick={() => removeExistingImage(index)}
+              onClick={triggerFileSelect}
+              className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center hover:bg-light-gray/50 transition-colors group"
             >
-              <X className="w-3 h-3" />
-            </Button>
-          )}
-        </div>
-      ))}
-
-      {/* New Image Previews */}
-      {images.map((image, index) => (
-        <div key={`new-${index}`} className="relative aspect-square">
-          <img
-            src={URL.createObjectURL(image)}
-            alt={`Preview ${index + 1}`}
-            className="w-full h-full object-cover rounded-xl"
-          />
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
-            onClick={() => removeImage(index)}
-          >
-            <X className="w-3 h-3" />
-          </Button>
-        </div>
-      ))}
-
-      {/* Plus signs for remaining slots (when images exist) */}
-      {totalImages > 0 && totalImages < maxImages && (
-        <button
-          type="button"
-          onClick={triggerFileSelect}
-          className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center hover:bg-light-gray/50 transition-colors"
-        >
-          <Plus className="w-6 h-6 text-text-secondary" />
-        </button>
-      )}
-
-      {/* Additional empty slots - show up to 2 total plus signs */}
-      {Array.from({ length: Math.max(0, Math.min(1, maxImages - totalImages - 1)) }).map((_, index) => (
-        <div
-          key={`empty-${index}`}
-          className="aspect-square bg-light-gray/30 rounded-xl flex items-center justify-center"
-        >
-          <Plus className="w-6 h-6 text-text-secondary" />
-        </div>
-      ))}
+              {isFirstSlot ? (
+                <div className="text-center">
+                  <Camera className="w-8 h-8 text-text-secondary group-hover:text-text-primary transition-colors mx-auto mb-1" />
+                  <p className="text-xs text-text-secondary">Add Photo</p>
+                </div>
+              ) : (
+                <Plus className="w-6 h-6 text-text-secondary group-hover:text-text-primary transition-colors" />
+              )}
+            </button>
+          );
+        }
+      })}
     </div>
   );
 }
