@@ -447,19 +447,11 @@ export default function ProfileSettings() {
                   <h3 className="font-medium text-text-dark">Email Notifications</h3>
                   <p className="text-sm text-text-secondary">Get email alerts for new messages</p>
                 </div>
-                <FormField
-                  control={form.control}
-                  name="emailNotifications"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
+                <Switch
+                  checked={form.watch("emailNotifications")}
+                  onCheckedChange={(checked) => {
+                    form.setValue("emailNotifications", !!checked);
+                  }}
                 />
               </div>
 
@@ -468,19 +460,11 @@ export default function ProfileSettings() {
                   <h3 className="font-medium text-text-dark">SMS Notifications</h3>
                   <p className="text-sm text-text-secondary">Get SMS alerts for new messages</p>
                 </div>
-                <FormField
-                  control={form.control}
-                  name="smsNotifications"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
+                <Switch
+                  checked={form.watch("smsNotifications")}
+                  onCheckedChange={(checked) => {
+                    form.setValue("smsNotifications", !!checked);
+                  }}
                 />
               </div>
             </div>
