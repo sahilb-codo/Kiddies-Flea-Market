@@ -752,6 +752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    console.log(`🚀 MESSAGE ENDPOINT HIT - POST /api/conversations/${req.params.id}/messages`);
     try {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;

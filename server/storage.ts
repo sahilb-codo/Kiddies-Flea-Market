@@ -672,7 +672,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMessage(message: InsertMessage): Promise<Message> {
+    console.log(`🗂️ STORAGE - Creating message:`, { 
+      conversationId: message.conversationId, 
+      senderId: message.senderId, 
+      content: message.content?.substring(0, 50) + '...' 
+    });
     const [newMessage] = await db.insert(messages).values(message).returning();
+    console.log(`✅ STORAGE - Message created with ID:`, newMessage.id);
     
     // Update conversation's lastMessageAt
     await db
