@@ -9,21 +9,29 @@ if (process.env.SENDGRID_API_KEY) {
 // Send notification email directly
 async function sendNotificationEmail(to: string, subject: string, text: string, html: string): Promise<boolean> {
   if (!process.env.SENDGRID_API_KEY) {
-    console.log("SendGrid not configured - email notification skipped");
+    console.log("❌ SendGrid not configured - email notification skipped");
     return false;
   }
 
+  console.log(`📧 Attempting to send email to: ${to}`);
+  console.log(`📧 Subject: ${subject}`);
+  console.log(`📧 From: noreply@kiddiesfleamarket.ch`);
+
   try {
-    await mailService.send({
+    const result = await mailService.send({
       to,
       from: 'noreply@kiddiesfleamarket.ch', // Use your domain
       subject,
       text,
       html,
     });
+    console.log(`✅ SendGrid API response:`, result[0]?.statusCode);
     return true;
-  } catch (error) {
-    console.error('Failed to send notification email:', error);
+  } catch (error: any) {
+    console.error('❌ Failed to send notification email:', error);
+    if (error.response) {
+      console.error('SendGrid error details:', error.response.body);
+    }
     return false;
   }
 }
@@ -41,7 +49,13 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
   try {
     const recipient = await storage.getUser(data.recipientId);
     
+    console.log(`Email notification check for user ${data.recipientId}:`);
+    console.log(`- User exists: ${!!recipient}`);
+    console.log(`- Has email: ${!!recipient?.email} (${recipient?.email})`);
+    console.log(`- Email notifications enabled: ${recipient?.emailNotifications}`);
+    
     if (!recipient || !recipient.email || !recipient.emailNotifications) {
+      console.log("Email notification skipped - user preferences or missing email");
       return; // User doesn't want email notifications or no email
     }
 
@@ -88,9 +102,13 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
       You can change your notification preferences in your profile settings.
     `;
 
-    await sendNotificationEmail(recipient.email, subject, textContent, htmlContent);
+    const emailSent = await sendNotificationEmail(recipient.email, subject, textContent, htmlContent);
 
-    console.log(`Email notification sent to ${recipient.email} for new message`);
+    if (emailSent) {
+      console.log(`✅ Email notification sent successfully to ${recipient.email} for new message`);
+    } else {
+      console.log(`❌ Failed to send email notification to ${recipient.email}`);
+    }
   } catch (error) {
     console.error("Failed to send email notification:", error);
   }

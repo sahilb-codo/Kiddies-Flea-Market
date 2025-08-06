@@ -770,16 +770,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const sender = await storage.getUser(userId);
           const recipientId = conversation.sellerId === userId ? conversation.buyerId : conversation.sellerId;
           
+          console.log(`🔔 Message sent, preparing notifications:`);
+          console.log(`- Conversation ID: ${conversationId}`);
+          console.log(`- Sender: ${userId} (${sender?.firstName} ${sender?.lastName})`);
+          console.log(`- Recipient: ${recipientId}`);
+          console.log(`- Item: ${conversation.item?.title || conversation.itemTitle}`);
+          
           // Send notifications in the background (don't await to avoid slowing down message sending)
           sendMessageNotifications({
             recipientId,
             senderName: `${sender?.firstName || 'Someone'} ${sender?.lastName || ''}`.trim(),
-            itemTitle: conversation.item.title,
+            itemTitle: conversation.item?.title || conversation.itemTitle || 'Unknown Item',
             messagePreview: content.length > 100 ? content.substring(0, 100) + '...' : content,
             conversationId
           }).catch(error => {
             console.error("Failed to send message notifications:", error);
           });
+        } else {
+          console.log(`❌ Could not find conversation ${conversationId} for notifications`);
         }
       } catch (notificationError) {
         console.error("Error preparing notifications:", notificationError);
