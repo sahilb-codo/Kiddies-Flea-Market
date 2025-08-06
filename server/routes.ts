@@ -757,11 +757,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { content } = req.body;
 
+      console.log(`📨 Creating message - Conversation: ${conversationId}, Sender: ${userId}, Content: ${content?.substring(0, 50)}...`);
+
       const message = await storage.createMessage({
         conversationId,
         senderId: userId,
         content,
       });
+
+      console.log(`✅ Message created:`, message);
 
       // Send notifications to the other participant
       try {
