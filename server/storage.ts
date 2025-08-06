@@ -85,6 +85,7 @@ export interface IStorage {
   getCommunityPosts(userArea?: string): Promise<any[]>;
   createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
   deleteCommunityPost(postId: number, userId: string): Promise<boolean>;
+  toggleCommunityPostLike(postId: number, userId: string): Promise<void>;
   
   // Location operations
   getNearbyLocations(userLocation: string): string[];
@@ -781,6 +782,17 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return result.length > 0;
+  }
+
+  async toggleCommunityPostLike(postId: number, userId: string): Promise<void> {
+    // Simply increment the like count since we don't track individual likes
+    // This is a simple implementation that just increments the counter
+    await db
+      .update(communityPosts)
+      .set({
+        likesCount: sql`${communityPosts.likesCount} + 1`
+      })
+      .where(eq(communityPosts.id, postId));
   }
 
   // Location operations - deprecated but kept for backward compatibility

@@ -24,6 +24,11 @@ export default function Community() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const { data: posts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/community"],
   });
@@ -73,6 +78,20 @@ export default function Community() {
         title: t('community.post_deleted'),
         description: t('community.post_deleted_success'),
       });
+    },
+  });
+
+  const likePostMutation = useMutation({
+    mutationFn: async (postId: number) => {
+      const response = await fetch(`/api/community/${postId}/like`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to like post");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/community"] });
     },
   });
 
@@ -273,7 +292,13 @@ export default function Community() {
                 <p className="text-text-dark mb-3">{post.content}</p>
 
                 <div className="flex items-center space-x-4">
-                  <Button variant="ghost" size="sm" className="text-primary-teal p-0 h-auto">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-primary-teal p-0 h-auto hover:bg-primary-teal/10"
+                    onClick={() => likePostMutation.mutate(post.id)}
+                    disabled={likePostMutation.isPending}
+                  >
                     <ThumbsUp className="w-4 h-4 mr-1" />
                     <span className="text-sm">{post.likesCount || 0} {t('community.likes')}</span>
                   </Button>

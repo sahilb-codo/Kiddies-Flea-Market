@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -73,6 +73,11 @@ export default function PostItem() {
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
