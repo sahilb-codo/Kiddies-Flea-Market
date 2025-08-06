@@ -455,16 +455,7 @@ export default function ProfileSettings() {
                 />
               </div>
 
-              <div className="flex items-center justify-between opacity-50">
-                <div>
-                  <h3 className="font-medium text-text-dark">SMS Notifications</h3>
-                  <p className="text-sm text-text-secondary">Coming soon - requires SMS service setup</p>
-                </div>
-                <Switch
-                  checked={false}
-                  disabled={true}
-                />
-              </div>
+
             </div>
           </div>
 

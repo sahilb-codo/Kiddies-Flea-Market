@@ -120,7 +120,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email, 
         emailFeatureUpdates, 
         emailCommunityNews, 
-        emailSellerTips 
+        emailSellerTips,
+        emailNotifications 
       } = req.body;
       
       console.log("Profile update request:", { 
@@ -133,6 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emailFeatureUpdates,
         emailCommunityNews,
         emailSellerTips,
+        emailNotifications,
         rawBody: req.body
       });
       
@@ -145,6 +147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emailFeatureUpdates,
         emailCommunityNews,
         emailSellerTips,
+        emailNotifications,
         // Set opt-in timestamp when any marketing email is enabled
         emailMarketingOptIn: (emailFeatureUpdates || emailCommunityNews || emailSellerTips) 
           ? new Date() 
