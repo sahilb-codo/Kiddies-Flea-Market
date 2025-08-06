@@ -38,7 +38,7 @@ export interface IStorage {
   // User operations - mandatory for Replit Auth
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
-  updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn'>>): Promise<User>;
+  updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'emailNotifications'>>): Promise<User>;
 
   // Item operations
   getItems(filters?: {
