@@ -36,10 +36,8 @@ export default function ConversationDetail() {
   const [, setLocation] = useLocation();
   const [newMessage, setNewMessage] = useState("");
   const [showReactionMenu, setShowReactionMenu] = useState<number | null>(null);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { sendMessage } = useWebSocket();
 
@@ -164,64 +162,6 @@ export default function ConversationDetail() {
     adjustTextareaHeight();
   }, [newMessage]);
 
-  // Handle mobile keyboard visibility for header positioning
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleViewportChange = () => {
-      const currentHeight = window.visualViewport?.height || window.innerHeight;
-      const fullHeight = window.screen.height;
-      const isKeyboardOpen = currentHeight < fullHeight * 0.75;
-      
-      setKeyboardVisible(isKeyboardOpen);
-      
-      // Force header to stay at top when keyboard opens
-      if (containerRef.current) {
-        if (isKeyboardOpen) {
-          containerRef.current.style.position = 'fixed';
-          containerRef.current.style.top = '0';
-          containerRef.current.style.left = '0';
-          containerRef.current.style.right = '0';
-          containerRef.current.style.bottom = '0';
-          containerRef.current.style.height = `${currentHeight}px`;
-        } else {
-          containerRef.current.style.position = '';
-          containerRef.current.style.top = '';
-          containerRef.current.style.left = '';
-          containerRef.current.style.right = '';
-          containerRef.current.style.bottom = '';
-          containerRef.current.style.height = '';
-        }
-      }
-    };
-
-    // Listen for viewport changes
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', handleViewportChange);
-    } else {
-      window.addEventListener('resize', handleViewportChange);
-    }
-
-    // Also listen for focus events on text inputs
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.addEventListener('focus', handleViewportChange);
-      textarea.addEventListener('blur', handleViewportChange);
-    }
-
-    return () => {
-      if (window.visualViewport) {
-        window.visualViewport.removeEventListener('resize', handleViewportChange);
-      } else {
-        window.removeEventListener('resize', handleViewportChange);
-      }
-      if (textarea) {
-        textarea.removeEventListener('focus', handleViewportChange);
-        textarea.removeEventListener('blur', handleViewportChange);
-      }
-    };
-  }, []);
-
   const reactionMutation = useMutation({
     mutationFn: async ({ messageId, reaction }: { messageId: number; reaction: string }) => {
       const response = await fetch(`/api/messages/${messageId}/reactions`, {
@@ -306,7 +246,7 @@ export default function ConversationDetail() {
   const otherUser = currentUser && conversation.sellerId === currentUser.id ? conversation.buyer : conversation.seller;
 
   return (
-    <div ref={containerRef} className="chat-container flex flex-col bg-bg-cream">
+    <div className="chat-container flex flex-col bg-bg-cream">
       {/* Fixed Header - Always visible even with keyboard */}
       <header className="bg-white/95 backdrop-blur-md flex-shrink-0 px-4 py-3 border-b border-light-gray/50 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center space-x-3">
