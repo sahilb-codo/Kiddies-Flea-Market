@@ -8,6 +8,7 @@ import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema, users
 import { getMainAreaForLocation } from "@shared/cities";
 import { sendSupportEmail } from "./sendgrid";
 import { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured } from "./cloudinary";
+import { sendMessageNotifications } from "./notifications";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import multer from "multer";
@@ -758,6 +759,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         senderId: userId,
         content,
       });
+
+      // Send notifications to the other participant
+      try {
+        const conversation = await storage.getConversationWithDetails(conversationId);
+        if (conversation) {
+          const sender = await storage.getUser(userId);
+          const recipientId = conversation.sellerId === userId ? conversation.buyerId : conversation.sellerId;
+          
+          // Send notifications in the background (don't await to avoid slowing down message sending)
+          sendMessageNotifications({
+            recipientId,
+            senderName: `${sender?.firstName || 'Someone'} ${sender?.lastName || ''}`.trim(),
+            itemTitle: conversation.item.title,
+            messagePreview: content.length > 100 ? content.substring(0, 100) + '...' : content,
+            conversationId
+          }).catch(error => {
+            console.error("Failed to send message notifications:", error);
+          });
+        }
+      } catch (notificationError) {
+        console.error("Error preparing notifications:", notificationError);
+        // Don't fail the message creation if notifications fail
+      }
 
       res.json(message);
     } catch (error) {
