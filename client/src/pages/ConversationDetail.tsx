@@ -77,8 +77,11 @@ export default function ConversationDetail() {
     },
   });
 
-  // Mark messages as read when conversation is opened
+  // Mark messages as read when conversation is opened and scroll to top
   useEffect(() => {
+    // Scroll to top when conversation opens
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
     if (conversationId && user) {
       const markAsRead = async () => {
         try {
@@ -121,6 +124,7 @@ export default function ConversationDetail() {
       return response.json();
     },
     onSuccess: (newMessage) => {
+      console.log("✅ Message sent successfully:", newMessage);
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", conversationId, "messages-with-reactions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
       queryClient.invalidateQueries({ queryKey: ["/api/unread-count"] });
@@ -133,10 +137,14 @@ export default function ConversationDetail() {
         message: newMessage,
       });
     },
+    onError: (error) => {
+      console.error("❌ Failed to send message:", error);
+    },
   });
 
   const handleSendMessage = () => {
     if (newMessage.trim()) {
+      console.log("📤 Attempting to send message:", newMessage.trim());
       sendMessageMutation.mutate(newMessage.trim());
     }
   };
@@ -279,7 +287,7 @@ export default function ConversationDetail() {
       </header>
 
       {/* Messages - Scrollable area */}
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-20 md:pb-4 min-h-0">
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto pb-4 min-h-0">
         {messages.map((message) => {
           const isCurrentUser = message.senderId === currentUser?.id;
           const messageUser = isCurrentUser ? currentUser : otherUser;
