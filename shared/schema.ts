@@ -41,6 +41,9 @@ export const users = pgTable("users", {
   emailCommunityNews: boolean("email_community_news").default(false),
   emailSellerTips: boolean("email_seller_tips").default(false),
   emailMarketingOptIn: timestamp("email_marketing_opt_in"),
+  // Notification preferences for messages
+  emailNotifications: boolean("email_notifications").default(true),
+  smsNotifications: boolean("sms_notifications").default(false),
   pushToken: text("push_token"), // When user consented
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

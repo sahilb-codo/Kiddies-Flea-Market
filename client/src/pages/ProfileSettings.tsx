@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,6 +25,8 @@ const profileSchema = z.object({
   location: z.string().min(1, "Location is required"),
   preferredLanguage: z.string().min(1, "Language is required"),
   email: z.string().email("Please enter a valid email address"),
+  emailNotifications: z.boolean().default(true),
+  smsNotifications: z.boolean().default(false),
   emailFeatureUpdates: z.boolean().default(false),
   emailCommunityNews: z.boolean().default(false),
   emailSellerTips: z.boolean().default(false),
@@ -99,6 +103,8 @@ export default function ProfileSettings() {
       location: (user as any)?.location || "Thalwil",
       preferredLanguage: (user as any)?.preferredLanguage || "en",
       email: (user as any)?.email || "",
+      emailNotifications: (user as any)?.emailNotifications ?? true,
+      smsNotifications: (user as any)?.smsNotifications ?? false,
       emailFeatureUpdates: (user as any)?.emailFeatureUpdates || false,
       emailCommunityNews: (user as any)?.emailCommunityNews || false,
       emailSellerTips: (user as any)?.emailSellerTips || false,
@@ -414,6 +420,58 @@ export default function ProfileSettings() {
               <p className="text-sm text-text-secondary">
                 {t('settings.email_editable_note')}
               </p>
+            </div>
+          </div>
+
+          {/* Message Notifications */}
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <h2 className="text-lg font-semibold text-text-dark mb-4">Message Notifications</h2>
+            <div className="space-y-4">
+              <p className="text-sm text-text-secondary mb-4">
+                Choose how you want to be notified when you receive new messages.
+              </p>
+              
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium text-text-dark">Email Notifications</h3>
+                  <p className="text-sm text-text-secondary">Get email alerts for new messages</p>
+                </div>
+                <FormField
+                  control={form.control}
+                  name="emailNotifications"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium text-text-dark">SMS Notifications</h3>
+                  <p className="text-sm text-text-secondary">Get SMS alerts for new messages</p>
+                </div>
+                <FormField
+                  control={form.control}
+                  name="smsNotifications"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
           </div>
 
