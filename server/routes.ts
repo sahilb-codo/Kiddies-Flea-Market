@@ -941,6 +941,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/community/:postId/like', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const postId = parseInt(req.params.postId);
+      
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Invalid post ID" });
+      }
+
+      await storage.toggleCommunityPostLike(postId, userId);
+      res.json({ message: "Like toggled successfully" });
+    } catch (error) {
+      console.error("Error toggling post like:", error);
+      res.status(500).json({ message: "Failed to toggle like" });
+    }
+  });
+
   // Saved items routes
   app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
     try {
