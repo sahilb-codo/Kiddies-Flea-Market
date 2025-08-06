@@ -94,6 +94,17 @@ export default function ProfileSettings() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  console.log('ProfileSettings rendering, user:', user);
+
+  // Early return if no user data
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-bg-cream flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-primary-teal border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
