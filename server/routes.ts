@@ -1238,7 +1238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   wss.on('connection', (ws, req) => {
     let userId: string | null = null;
 
-    ws.on('message', (data) => {
+    ws.on('message', async (data) => {
       try {
         const message = JSON.parse(data.toString());
         
@@ -1251,6 +1251,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Broadcast message to conversation participants
           const { conversationId, content, recipientId } = message;
           
+          console.log(`🌐 WebSocket message received:`);
+          console.log(`- Conversation: ${conversationId}, Sender: ${userId}, Recipient: ${recipientId}`);
+          console.log(`- Content: ${content?.substring(0, 50)}...`);
+          
           if (recipientId) {
             const recipientWs = clients.get(recipientId);
             if (recipientWs && recipientWs.readyState === 1) {
@@ -1261,6 +1265,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 content,
                 timestamp: new Date().toISOString(),
               }));
+            }
+            
+            // Send notifications for WebSocket messages (this was missing!)
+            console.log(`🔔 Sending notifications for WebSocket message...`);
+            try {
+              const conversation = await storage.getConversationWithDetails(conversationId);
+              if (conversation) {
+                const sender = await storage.getUser(userId);
+                
+                console.log(`🔔 WebSocket message notification details:`);
+                console.log(`- Sender: ${userId} (${sender?.firstName} ${sender?.lastName})`);
+                console.log(`- Recipient: ${recipientId}`);
+                console.log(`- Item: ${conversation.item?.title || conversation.itemTitle}`);
+                
+                // Send notifications in the background
+                sendMessageNotifications({
+                  recipientId,
+                  senderName: `${sender?.firstName || 'Someone'} ${sender?.lastName || ''}`.trim(),
+                  itemTitle: conversation.item?.title || conversation.itemTitle || 'Unknown Item',
+                  messagePreview: content.length > 100 ? content.substring(0, 100) + '...' : content,
+                  conversationId: parseInt(conversationId)
+                }).catch(error => {
+                  console.error("Failed to send WebSocket message notifications:", error);
+                });
+              } else {
+                console.log(`❌ Could not find conversation ${conversationId} for WebSocket notifications`);
+              }
+            } catch (notificationError) {
+              console.error("Error preparing WebSocket notifications:", notificationError);
             }
           }
         }
