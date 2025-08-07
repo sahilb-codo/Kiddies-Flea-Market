@@ -2,7 +2,9 @@
 
 ## Current Status
 ✅ Email notifications are working with personal Gmail address (`sofiemaltha@gmail.com`)
-🔄 Ready to switch to company email when available
+✅ Company email created: `sofie@kiddiesfleamarket.ch`
+⚠️ **DNS setup required** - Email not yet active (see Step 1.5)
+🔄 Ready to switch to company email when DNS is configured
 
 ## Setting Up Company Email with Dynadot
 
@@ -11,7 +13,18 @@
 2. Navigate to "Email Hosting" or "Email Services"
 3. Select your domain (`kiddiesfleamarket.ch`)
 4. Purchase email hosting plan if not already active
-5. Create your desired email address (recommended: `hello@kiddiesfleamarket.ch`)
+5. Create your desired email address (e.g., `sofie@kiddiesfleamarket.ch`)
+
+### Step 1.5: CRITICAL - Configure DNS for Email
+**This step is required for email to work!**
+1. In Dynadot, look for the banner message "Update your DNS to use your Email plan"
+2. Click "Learn how to setup your Email using our DNS"
+3. Follow the instructions to add MX records to your domain
+4. Common MX records needed:
+   - `mail.dynadot.com` with priority 10
+   - May also need A records or CNAME records
+5. Wait 24-48 hours for DNS propagation
+6. Test by sending an email to your new address
 
 ### Step 2: SendGrid Domain Authentication
 1. Log into SendGrid
