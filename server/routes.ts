@@ -752,15 +752,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
-    console.error(`🚀🚀🚀 MESSAGE ENDPOINT HIT - POST /api/conversations/${req.params.id}/messages 🚀🚀🚀`);
-    console.error(`🚀🚀🚀 REQUEST BODY:`, req.body);
-    console.error(`🚀🚀🚀 USER:`, req.user?.claims?.sub);
+    console.log(`🚀🚀🚀 MESSAGE ENDPOINT HIT - POST /api/conversations/${req.params.id}/messages 🚀🚀🚀`);
+    console.log(`🚀🚀🚀 REQUEST BODY:`, req.body);
+    console.log(`🚀🚀🚀 USER:`, req.user?.claims?.sub);
     try {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
       const { content } = req.body;
 
-      console.error(`📨 Creating message - Conversation: ${conversationId}, Sender: ${userId}, Content: ${content?.substring(0, 50)}...`);
+      console.log(`📨 Creating message - Conversation: ${conversationId}, Sender: ${userId}, Content: ${content?.substring(0, 50)}...`);
 
       const message = await storage.createMessage({
         conversationId,
@@ -1192,6 +1192,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
     }
+  });
+
+  // Test message endpoint debugging
+  app.post('/api/test-message-debug', async (req, res) => {
+    console.error(`🧪🧪🧪 TEST MESSAGE DEBUG ENDPOINT HIT 🧪🧪🧪`);
+    console.error(`🧪🧪🧪 BODY:`, req.body);
+    res.json({ success: true, message: "Debug test successful" });
   });
 
   // Test SendGrid endpoint (no auth required)
