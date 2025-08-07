@@ -1198,6 +1198,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
+  // Trigger notification for latest message
+  app.post('/api/trigger-notification', async (req, res) => {
+    try {
+      console.log('🧪 Manually triggering notification for latest message');
+      const conversation = await storage.getConversationWithDetails(29);
+      const sender = await storage.getUser('45034140'); // Sofie Biehle
+      const recipient = await storage.getUser('44510632'); // Sofie Maltha
+      
+      console.log('Conversation:', conversation);
+      console.log('Sender:', sender);
+      console.log('Recipient:', recipient);
+      
+      await sendMessageNotifications({
+        recipientId: '44510632',
+        senderName: `${sender?.firstName || 'Someone'} ${sender?.lastName || ''}`.trim(),
+        itemTitle: conversation?.item?.title || conversation?.itemTitle || 'Test Item',
+        messagePreview: 'Manual test notification',
+        conversationId: 29
+      });
+      
+      res.json({ success: true, message: "Notification triggered" });
+    } catch (error) {
+      console.error('Manual notification error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // Test SendGrid endpoint (no auth required)
   app.get('/api/test-sendgrid', async (req, res) => {
     try {
