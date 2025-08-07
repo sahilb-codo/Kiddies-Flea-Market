@@ -20,7 +20,7 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
   try {
     const result = await mailService.send({
       to,
-      from: 'noreply@kiddiesfleamarket.ch', // Use your domain
+      from: 'noreply@kiddiesfleamarket.ch', // Verified sender
       subject,
       text,
       html,
@@ -56,7 +56,10 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
     console.log(`📧 - Email notifications enabled: ${recipient?.emailNotifications}`);
     
     if (!recipient || !recipient.email || !recipient.emailNotifications) {
-      console.log("Email notification skipped - user preferences or missing email");
+      console.log(`📧 Email notification SKIPPED for ${data.recipientId}:`);
+      console.log(`📧 - Recipient exists: ${!!recipient}`);
+      console.log(`📧 - Has email: ${!!recipient?.email}`);
+      console.log(`📧 - Email notifications enabled: ${recipient?.emailNotifications}`);
       return; // User doesn't want email notifications or no email
     }
 
