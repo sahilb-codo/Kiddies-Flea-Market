@@ -43,6 +43,7 @@ Preferred communication style: Simple, everyday language.
 - **Review System**: Comprehensive review and rating system tied to actual purchase transactions.
 - **Search Functionality**: Search across item titles, descriptions, and categories.
 - **Email Marketing System**: GDPR-compliant email preferences with explicit consent during registration.
+- **Email Notifications**: Real-time email alerts for new chat messages with configurable sender identity.
 - **Native Mobile App**: Capacitor integration for iOS and Android native apps with push notifications.
 - **Admin Dashboard**: Comprehensive admin dashboard for database monitoring, user analytics, and item performance tracking, restricted to authorized users.
 - **Monorepo Structure**: Client, server, and shared code in a single repository.
@@ -64,7 +65,7 @@ Preferred communication style: Simple, everyday language.
 - **ws**: WebSocket implementation
 - **cloudinary**: Cloud-based image storage and management
 - **react-i18next**: Internationalization framework
-- **sendgrid**: Email service integration for support form submissions
+- **sendgrid**: Email service integration for support forms and message notifications
 - **firebase-admin**: For Firebase Cloud Messaging (FCM) integration
 - **@capacitor/core**: Core Capacitor library for native app functionality
 - **@capacitor/push-notifications**: Capacitor plugin for push notifications
