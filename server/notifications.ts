@@ -46,13 +46,14 @@ interface MessageNotificationData {
 
 // Send email notification for new message
 export async function sendMessageEmailNotification(data: MessageNotificationData) {
+  console.log(`📧📧📧 EMAIL NOTIFICATION - Processing for recipient: ${data.recipientId} 📧📧📧`);
   try {
     const recipient = await storage.getUser(data.recipientId);
     
-    console.log(`Email notification check for user ${data.recipientId}:`);
-    console.log(`- User exists: ${!!recipient}`);
-    console.log(`- Has email: ${!!recipient?.email} (${recipient?.email})`);
-    console.log(`- Email notifications enabled: ${recipient?.emailNotifications}`);
+    console.log(`📧 Email notification check for user ${data.recipientId}:`);
+    console.log(`📧 - User exists: ${!!recipient}`);
+    console.log(`📧 - Has email: ${!!recipient?.email} (${recipient?.email})`);
+    console.log(`📧 - Email notifications enabled: ${recipient?.emailNotifications}`);
     
     if (!recipient || !recipient.email || !recipient.emailNotifications) {
       console.log("Email notification skipped - user preferences or missing email");
@@ -151,9 +152,17 @@ export async function sendMessageSMSNotification(data: MessageNotificationData) 
 
 // Main function to send all enabled notifications
 export async function sendMessageNotifications(data: MessageNotificationData) {
-  // Send notifications in parallel
-  await Promise.all([
-    sendMessageEmailNotification(data),
-    sendMessageSMSNotification(data)
-  ]);
+  console.log(`🔔🔔🔔 NOTIFICATIONS - sendMessageNotifications called 🔔🔔🔔`);
+  console.log(`🔔 Data:`, data);
+  
+  try {
+    // Send notifications in parallel
+    await Promise.all([
+      sendMessageEmailNotification(data),
+      sendMessageSMSNotification(data)
+    ]);
+    console.log(`✅ NOTIFICATIONS - All notifications processed for recipient: ${data.recipientId}`);
+  } catch (error) {
+    console.error(`❌ NOTIFICATIONS - Error processing notifications:`, error);
+  }
 }
