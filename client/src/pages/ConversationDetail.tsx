@@ -114,14 +114,19 @@ export default function ConversationDetail() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
+      console.log(`🌐🌐🌐 FRONTEND: Sending message to /api/conversations/${conversationId}/messages`);
+      console.log(`🌐🌐🌐 FRONTEND: Content:`, content);
       const response = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
         credentials: "include",
       });
+      console.log(`🌐🌐🌐 FRONTEND: Response status:`, response.status);
       if (!response.ok) throw new Error("Failed to send message");
-      return response.json();
+      const result = await response.json();
+      console.log(`🌐🌐🌐 FRONTEND: Response data:`, result);
+      return result;
     },
     onSuccess: (newMessage) => {
       console.log("✅ Message sent successfully:", newMessage);
