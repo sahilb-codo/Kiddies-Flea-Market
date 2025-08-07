@@ -1241,11 +1241,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on('message', async (data) => {
       try {
         const message = JSON.parse(data.toString());
+        console.log(`🌐 WebSocket received:`, message);
         
         if (message.type === 'auth') {
           userId = message.userId;
+          console.log(`🌐 WebSocket auth for user: ${userId}`);
           if (userId) {
             clients.set(userId, ws);
+            console.log(`🌐 WebSocket client registered: ${userId}`);
           }
         } else if (message.type === 'message' && userId) {
           // Broadcast message to conversation participants
