@@ -1194,12 +1194,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Test message endpoint debugging
-  app.post('/api/test-message-debug', async (req, res) => {
-    console.error(`🧪🧪🧪 TEST MESSAGE DEBUG ENDPOINT HIT 🧪🧪🧪`);
-    console.error(`🧪🧪🧪 BODY:`, req.body);
-    res.json({ success: true, message: "Debug test successful" });
-  });
+
+
+
 
   // Test SendGrid endpoint (no auth required)
   app.get('/api/test-sendgrid', async (req, res) => {
