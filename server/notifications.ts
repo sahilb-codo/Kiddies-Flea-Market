@@ -15,12 +15,12 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
 
   console.log(`📧 Attempting to send email to: ${to}`);
   console.log(`📧 Subject: ${subject}`);
-  console.log(`📧 From: noreply@kiddiesfleamarket.ch`);
+  console.log(`📧 From: hello@kiddiesfleamarket.ch`);
 
   try {
     const result = await mailService.send({
       to,
-      from: 'noreply@kiddiesfleamarket.ch', // Verified sender
+      from: 'hello@kiddiesfleamarket.ch', // Verified sender
       subject,
       text,
       html,
