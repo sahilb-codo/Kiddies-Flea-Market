@@ -20,7 +20,10 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
   try {
     const result = await mailService.send({
       to,
-      from: process.env.NOTIFICATION_FROM_EMAIL || 'sofie@kiddiesfleamarket.ch', // Verified sender
+      from: {
+        email: process.env.NOTIFICATION_FROM_EMAIL || 'sofie@kiddiesfleamarket.ch',
+        name: 'Kiddies Flea Market'
+      },
       subject,
       text,
       html,
