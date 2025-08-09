@@ -43,7 +43,7 @@ Preferred communication style: Simple, everyday language.
 - **Review System**: Comprehensive review and rating system tied to actual purchase transactions.
 - **Search Functionality**: Search across item titles, descriptions, and categories.
 - **Email Marketing System**: GDPR-compliant email preferences with explicit consent during registration.
-- **Email Notifications**: Real-time email alerts for new chat messages with configurable sender identity.
+- **Email Notifications**: Real-time email alerts for new chat messages using company email sender (`sofie@kiddiesfleamarket.ch`).
 - **Native Mobile App**: Capacitor integration for iOS and Android native apps with push notifications.
 - **Admin Dashboard**: Comprehensive admin dashboard for database monitoring, user analytics, and item performance tracking, restricted to authorized users.
 - **Monorepo Structure**: Client, server, and shared code in a single repository.
