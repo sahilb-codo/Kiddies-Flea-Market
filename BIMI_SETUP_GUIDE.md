@@ -29,7 +29,7 @@ Your logo needs to be in SVG format and hosted publicly. I'll help you convert a
 ### BIMI Record
 - **Type**: TXT  
 - **Name**: `default._bimi`
-- **Value**: `v=BIMI1; l=https://kiddiesfleamarket.ch/logo.svg`
+- **Value**: `v=BIMI1; l=https://kiddiesfleamarket.ch/public-objects/logo.svg`
 
 ### SPF Record (Email Authentication)
 - **Type**: TXT
@@ -60,4 +60,5 @@ After setup, you can test BIMI compliance at:
 - Google Postmaster Tools
 
 ## Status
-⏳ Ready to implement - awaiting logo file preparation
+✅ Logo uploaded and accessible at https://kiddiesfleamarket.ch/public-objects/logo.svg
+⏳ Ready for DNS record implementation
