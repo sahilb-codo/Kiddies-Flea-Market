@@ -1,0 +1,62 @@
+# BIMI Setup Guide for Kiddies Flea Market
+
+## What is BIMI?
+Brand Indicators for Message Identification (BIMI) is the email industry standard for displaying company logos in email clients like Gmail, Yahoo, and Fastmail.
+
+## Requirements
+1. ✅ Domain email configured (`sofie@kiddiesfleamarket.ch`)
+2. ✅ DMARC policy in place
+3. 🔄 SVG logo file hosted publicly
+4. 🔄 BIMI DNS record
+
+## Step 1: Prepare Your Logo
+Your logo needs to be in SVG format and hosted publicly. I'll help you convert and host it.
+
+**Logo Requirements:**
+- SVG format (scalable vector graphics)
+- Maximum 32KB file size
+- Square aspect ratio (1:1) recommended
+- Clean, simple design for small display
+
+## Step 2: DNS Records to Add in Dynadot
+
+### DMARC Record (Required for BIMI)
+- **Type**: TXT
+- **Name**: `_dmarc`
+- **Value**: `v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch`
+
+### BIMI Record
+- **Type**: TXT  
+- **Name**: `default._bimi`
+- **Value**: `v=BIMI1; l=https://kiddiesfleamarket.ch/logo.svg`
+
+### SPF Record (Email Authentication)
+- **Type**: TXT
+- **Name**: `@` (root domain)
+- **Value**: `v=spf1 include:sendgrid.net include:dynadot.com ~all`
+
+### DKIM Record (Get from SendGrid)
+1. Go to SendGrid → Settings → Sender Authentication
+2. Click "Authenticate Your Domain"
+3. Follow instructions to get DKIM records
+4. Add the provided CNAME records to Dynadot
+
+## Important Note About VMC/CMC
+⚠️ **For full BIMI support in Gmail**: You'll eventually need a Verified Mark Certificate (VMC) or Common Mark Certificate (CMC). This requires:
+- Registered trademark for your logo
+- Certificate from authorized provider ($1000-3000/year)
+
+**For now**: The basic BIMI setup will work with some email providers and prepare your domain for future VMC implementation.
+
+## Timeline
+- DNS changes: 24-48 hours to propagate
+- BIMI recognition: 1-2 weeks after setup
+- Logo display: Gradual rollout by email providers
+
+## Verification
+After setup, you can test BIMI compliance at:
+- https://bimigroup.org/bimi-generator/
+- Google Postmaster Tools
+
+## Status
+⏳ Ready to implement - awaiting logo file preparation
