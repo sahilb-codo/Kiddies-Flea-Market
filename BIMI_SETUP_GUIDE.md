@@ -19,6 +19,7 @@ Your logo needs to be in SVG format and hosted publicly. I'll help you convert a
 - Clean, simple design for small display
 
 ## Step 2: DNS Records to Add in Dynadot
+**Important**: Add these records to your **main domain** (kiddiesfleamarket.ch) DNS settings, NOT the subdomain.
 
 ### DMARC Record (Required for BIMI)
 - **Type**: TXT
