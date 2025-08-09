@@ -22,19 +22,23 @@ Your logo needs to be in SVG format and hosted publicly. I'll help you convert a
 **Important**: Add these records to your **main domain** (kiddiesfleamarket.ch) DNS settings, NOT the subdomain.
 
 ### DMARC Record (Required for BIMI)
-- **Type**: TXT
-- **Name**: `_dmarc`
-- **Value**: `v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch`
+- **Record Type**: TXT
+- **Host/Name/Subdomain**: `_dmarc`
+- **Value/Content**: `v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch`
 
 ### BIMI Record
-- **Type**: TXT  
-- **Name**: `default._bimi`
-- **Value**: `v=BIMI1; l=https://kiddiesfleamarket.ch/public-objects/logo.svg`
+- **Record Type**: TXT
+- **Host/Name/Subdomain**: `default._bimi`
+- **Value/Content**: `v=BIMI1; l=https://kiddiesfleamarket.ch/public-objects/logo.svg`
 
 ### SPF Record (Email Authentication)
-- **Type**: TXT
-- **Name**: `@` (root domain)
-- **Value**: `v=spf1 include:sendgrid.net include:dynadot.com ~all`
+- **Record Type**: TXT
+- **Host/Name/Subdomain**: `@` (or leave blank for root domain)
+- **Value/Content**: `v=spf1 include:sendgrid.net include:dynadot.com ~all`
+
+## Common DNS Interface Names:
+- **"Name" field might be called**: Host, Subdomain, Record Name, or Hostname
+- **"Value" field might be called**: Content, Data, or Target
 
 ### DKIM Record (Get from SendGrid)
 1. Go to SendGrid → Settings → Sender Authentication
