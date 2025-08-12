@@ -38,6 +38,7 @@ export default function ConversationDetail() {
   const [showReactionMenu, setShowReactionMenu] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { sendMessage } = useWebSocket();
 
@@ -171,9 +172,18 @@ export default function ConversationDetail() {
     }
   };
 
+  // Auto-scroll to bottom when messages load or new message is sent
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
   useEffect(() => {
     adjustTextareaHeight();
   }, [newMessage]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]); // Scroll when messages change
 
   const reactionMutation = useMutation({
     mutationFn: async ({ messageId, reaction }: { messageId: number; reaction: string }) => {
@@ -449,6 +459,8 @@ export default function ConversationDetail() {
             </div>
           );
         })}
+        {/* Scroll anchor */}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Hidden file input for image selection */}
