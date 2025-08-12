@@ -68,24 +68,10 @@ export default function ItemDetails() {
     },
   });
 
-  const startConversationMutation = useMutation({
-    mutationFn: async (itemId: number) => {
-      const response = await fetch("/api/conversations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          itemId,
-          sellerId: item?.sellerId 
-        }),
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error("Failed to start conversation");
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setLocation(`/conversation/${data.id}`);
-    },
-  });
+  const handleMessageSeller = () => {
+    // Navigate to message interface without creating conversation yet
+    setLocation(`/compose?itemId=${item.id}&sellerId=${item.sellerId}`);
+  };
 
   const updateStatusMutation = useMutation({
     mutationFn: async (status: string) => {
@@ -336,8 +322,7 @@ export default function ItemDetails() {
                 </Button>
                 <Button
                   className="bg-primary-teal hover:bg-primary-teal/90 text-white py-4 px-6 rounded-xl text-lg font-medium"
-                  onClick={() => startConversationMutation.mutate(item.id)}
-                  disabled={startConversationMutation.isPending}
+                  onClick={handleMessageSeller}
                 >
                   <MessageCircle className="w-5 h-5 mr-2" />
                   Message Seller
