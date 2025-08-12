@@ -43,7 +43,8 @@ Preferred communication style: Simple, everyday language.
 - **Review System**: Comprehensive review and rating system tied to actual purchase transactions.
 - **Search Functionality**: Search across item titles, descriptions, and categories.
 - **Email Marketing System**: GDPR-compliant email preferences with explicit consent during registration.
-- **Email Notifications**: Real-time email alerts for new chat messages using company email sender (`sofie@kiddiesfleamarket.ch`).
+- **Email Notifications**: Professional email system with `noreply@kiddiesfleamarket.ch` for message notifications and `support@kiddiesfleamarket.ch` for customer support.
+- **BIMI Email Branding**: Complete BIMI (Brand Indicators for Message Identification) setup with company logo display in Gmail, Yahoo, and other supporting email providers.
 - **Native Mobile App**: Capacitor integration for iOS and Android native apps with push notifications.
 - **Admin Dashboard**: Comprehensive admin dashboard for database monitoring, user analytics, and item performance tracking, restricted to authorized users.
 - **Monorepo Structure**: Client, server, and shared code in a single repository.
