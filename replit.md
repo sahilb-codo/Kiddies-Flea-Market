@@ -6,6 +6,16 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+**PWA Session Persistence Fix (January 2025)**
+- Fixed login persistence issue for home screen PWA version
+- Added proper service worker for caching and PWA functionality  
+- Improved session configuration with sameSite: 'lax' for better PWA compatibility
+- Enhanced authentication with automatic refresh every 10 minutes
+- Added app resume event handlers for checking auth when returning to PWA
+- Updated PWA manifest with better categorization
+- Users need to remove and re-add home screen app to get improvements
+
 ## System Architecture
 
 ### Frontend Architecture
