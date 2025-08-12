@@ -15,13 +15,13 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
 
   console.log(`📧 Attempting to send email to: ${to}`);
   console.log(`📧 Subject: ${subject}`);
-  console.log(`📧 From: ${process.env.NOTIFICATION_FROM_EMAIL || 'noreply@kiddiesfleamarket.ch'}`);
+  console.log(`📧 From: ${process.env.NOTIFICATION_FROM_EMAIL || 'support@kiddiesfleamarket.ch'}`);
 
   try {
     const result = await mailService.send({
       to,
       from: {
-        email: process.env.NOTIFICATION_FROM_EMAIL || 'noreply@kiddiesfleamarket.ch',
+        email: process.env.NOTIFICATION_FROM_EMAIL || 'support@kiddiesfleamarket.ch',
         name: 'Kiddies Flea Market'
       },
       subject,
