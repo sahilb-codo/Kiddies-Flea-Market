@@ -1,14 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { User } from "@shared/schema";
 
 export function useAuth() {
   const { data: user, isLoading, isFetching, refetch } = useQuery<User | null>({
     queryKey: ["/api/auth/user"],
     retry: false,
-    staleTime: 30 * 1000, // 30 seconds - shorter cache for location changes
-    refetchOnWindowFocus: false, // Don't refetch on window focus
-    refetchOnMount: false, // Don't refetch on component mount if data exists
+    staleTime: 5 * 60 * 1000, // 5 minutes - longer cache for PWA stability
+    refetchOnWindowFocus: true, // Refetch when returning to PWA
+    refetchOnMount: true, // Always check auth on mount for PWA
+    refetchInterval: 10 * 60 * 1000, // Refresh every 10 minutes to keep session alive
   });
+
+  // Listen for app resume events (for PWA/native app)
+  useEffect(() => {
+    const handleAppResume = () => {
+      console.log('App resumed, checking authentication...');
+      refetch();
+    };
+
+    const handleCheckAuth = () => {
+      console.log('Checking authentication...');
+      refetch();
+    };
+
+    window.addEventListener('app-resumed', handleAppResume);
+    window.addEventListener('check-auth', handleCheckAuth);
+    window.addEventListener('focus', handleCheckAuth);
+
+    return () => {
+      window.removeEventListener('app-resumed', handleAppResume);
+      window.removeEventListener('check-auth', handleCheckAuth);
+      window.removeEventListener('focus', handleCheckAuth);
+    };
+  }, [refetch]);
 
   return {
     user,

@@ -22,8 +22,9 @@ export async function initializeCapacitor(): Promise<void> {
     App.addListener('appStateChange', ({ isActive }) => {
       console.log('App state changed. Is active?', isActive);
       if (isActive) {
-        // App became active - refresh unread count
+        // App became active - refresh unread count and check auth
         window.dispatchEvent(new CustomEvent('app-resumed'));
+        window.dispatchEvent(new CustomEvent('check-auth'));
       }
     });
 
