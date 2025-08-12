@@ -36,6 +36,11 @@ Your logo needs to be in SVG format and hosted publicly. I'll help you convert a
 - **Host/Name/Subdomain**: `@` (or leave blank for root domain)
 - **Value/Content**: `v=spf1 include:sendgrid.net include:dynadot.com ~all`
 
+### NoReply Email Setup
+To use `noreply@kiddiesfleamarket.ch` for message notifications, add this to your Dynadot email settings:
+- Create email alias: `noreply@kiddiesfleamarket.ch`  
+- Forward to: your main account or set as non-deliverable
+
 ## Common DNS Interface Names:
 - **"Name" field might be called**: Host, Subdomain, Record Name, or Hostname
 - **"Value" field might be called**: Content, Data, or Target
