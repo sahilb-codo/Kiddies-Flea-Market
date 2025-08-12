@@ -8,6 +8,8 @@
   "theme_color": "#2DD4BF",
   "orientation": "portrait",
   "scope": "/",
+  "categories": ["shopping", "business"],
+  "lang": "de-CH",
   "icons": [
     {
       "src": "/icon-192.png?v=4",
