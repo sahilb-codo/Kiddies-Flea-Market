@@ -145,15 +145,17 @@ export default function ComposeMessage() {
               variant="ghost"
               size="sm"
               className="p-2"
-              onClick={() => setLocation(`/item/${itemId}`)}
+              onClick={() => setLocation(`/items/${itemId}`)}
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
               <h1 className="text-lg font-medium text-text-dark">New Message</h1>
-              <p className="text-sm text-text-secondary">
-                to {seller?.firstName} {seller?.lastName}
-              </p>
+              {seller && (
+                <p className="text-sm text-text-secondary">
+                  to {seller.firstName} {seller.lastName}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -173,7 +175,7 @@ export default function ComposeMessage() {
             <div className="flex-1">
               <p className="font-medium text-text-dark">{item.title}</p>
               <p className="text-lg font-semibold text-primary-teal">
-                {item.price === 0 ? "Free" : `CHF ${item.price}`}
+                {item.price === 0 || item.price === null ? "Free" : `CHF ${item.price}`}
               </p>
             </div>
           </div>
