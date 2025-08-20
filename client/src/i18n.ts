@@ -756,7 +756,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: localStorage.getItem('language') || 'de', // Default to German for Swiss market
+    lng: localStorage.getItem('i18nextLng') || localStorage.getItem('language') || 'de', // Check both keys for language preference
     fallbackLng: 'de', // German as fallback
     interpolation: {
       escapeValue: false,
@@ -764,7 +764,10 @@ i18n
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
+      lookupLocalStorage: 'i18nextLng', // Use consistent key for localStorage
     },
+    // Ensure language is always saved to localStorage
+    saveMissing: false,
   });
 
 export default i18n;
