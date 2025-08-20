@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiddies-v1';
+const CACHE_NAME = 'kiddies-v3';
 const urlsToCache = [
   '/',
   '/manifest.json',
@@ -12,6 +12,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         return cache.addAll(urlsToCache);
+      })
+      .catch((error) => {
+        console.log('Cache addAll failed:', error);
       })
   );
   self.skipWaiting();
@@ -29,6 +32,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // For HTML requests, always try network first for fresh content
+  if (event.request.headers.get('Accept')?.includes('text/html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          // If network succeeds, cache and return
+          if (response.ok) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          // If network fails, return cached version
+          return caches.match(event.request);
+        })
+    );
+    return;
+  }
+
+  // For other resources, try cache first
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
@@ -46,11 +72,14 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
+            console.log('Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
+    }).then(() => {
+      console.log('Service Worker activated with cache:', CACHE_NAME);
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
 });
