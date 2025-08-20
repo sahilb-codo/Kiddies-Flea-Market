@@ -13,6 +13,8 @@ export default function LanguageSwitcher() {
   
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
+    // Store in both keys to ensure compatibility
+    localStorage.setItem('i18nextLng', lng);
     localStorage.setItem('language', lng);
   };
   

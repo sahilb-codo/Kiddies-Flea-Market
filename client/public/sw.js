@@ -1,9 +1,11 @@
-const CACHE_NAME = 'kiddies-v3';
+const CACHE_NAME = 'kiddies-v4';
 const urlsToCache = [
   '/',
   '/manifest.json',
   '/icon-192.png',
-  '/icon-512.png'
+  '/icon-512.png',
+  '/locales/en/common.json',
+  '/locales/de/common.json'
 ];
 
 // Install Service Worker

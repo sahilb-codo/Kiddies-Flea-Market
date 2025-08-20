@@ -45,9 +45,14 @@ function Router() {
 
   // Ensure language and location preferences are restored on app load
   useEffect(() => {
-    const savedLanguage = localStorage.getItem('language');
+    // Check both localStorage keys for language preference (handles web -> PWA transition)
+    const savedLanguage = localStorage.getItem('i18nextLng') || localStorage.getItem('language');
     if (savedLanguage && savedLanguage !== i18n.language) {
+      console.log('Restoring language preference:', savedLanguage);
       i18n.changeLanguage(savedLanguage);
+      // Ensure both keys are set for future compatibility
+      localStorage.setItem('i18nextLng', savedLanguage);
+      localStorage.setItem('language', savedLanguage);
     }
     
     // Set the selected city from landing page to the app
