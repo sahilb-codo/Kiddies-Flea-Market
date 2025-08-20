@@ -38,18 +38,16 @@ export default function ComposeMessage() {
     enabled: !!itemId,
   });
 
-  // Fetch seller details
-  const { data: seller } = useQuery({
-    queryKey: [`/api/users/${sellerId}`],
-    queryFn: async () => {
-      const response = await fetch(`/api/users/${sellerId}`, {
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error("Failed to fetch seller");
-      return response.json();
-    },
-    enabled: !!sellerId,
-  });
+  // Get seller details from item data (since seller info is included in item response)
+  const seller = item?.seller;
+  
+  // Debug logging
+  useEffect(() => {
+    if (item) {
+      console.log('ComposeMessage - Item data:', item);
+      console.log('ComposeMessage - Seller data:', seller);
+    }
+  }, [item, seller]);
 
   const sendFirstMessageMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -151,7 +149,7 @@ export default function ComposeMessage() {
             </Button>
             <div>
               <h1 className="text-lg font-medium text-text-dark">New Message</h1>
-              {seller && (
+              {seller && seller.firstName && seller.lastName && (
                 <p className="text-sm text-text-secondary">
                   to {seller.firstName} {seller.lastName}
                 </p>
