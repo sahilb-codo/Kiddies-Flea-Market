@@ -751,23 +751,70 @@ const resources = {
   },
 };
 
+// Enhanced language detection for PWA compatibility
+function detectLanguage() {
+  // Try multiple storage keys for maximum compatibility
+  const storedLang = localStorage.getItem('i18nextLng') || 
+                     localStorage.getItem('language') || 
+                     sessionStorage.getItem('i18nextLng') ||
+                     sessionStorage.getItem('language');
+  
+  if (storedLang) {
+    console.log('Found stored language:', storedLang);
+    return storedLang;
+  }
+  
+  // Check URL parameters for language (helps with PWA sharing)
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlLang = urlParams.get('lang');
+  if (urlLang && ['en', 'de'].includes(urlLang)) {
+    console.log('Found URL language parameter:', urlLang);
+    return urlLang;
+  }
+  
+  // Fallback to browser language detection
+  const browserLang = navigator.language.toLowerCase();
+  if (browserLang.startsWith('en')) {
+    console.log('Browser language detected as English');
+    return 'en';
+  }
+  
+  console.log('Defaulting to German');
+  return 'de';
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    lng: localStorage.getItem('i18nextLng') || localStorage.getItem('language') || 'de', // Check both keys for language preference
-    fallbackLng: 'de', // German as fallback
+    lng: detectLanguage(),
+    fallbackLng: 'de',
     interpolation: {
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng', // Use consistent key for localStorage
+      order: ['localStorage', 'sessionStorage', 'navigator'],
+      caches: ['localStorage', 'sessionStorage'],
+      lookupLocalStorage: 'i18nextLng',
+      lookupSessionStorage: 'i18nextLng',
     },
-    // Ensure language is always saved to localStorage
     saveMissing: false,
   });
+
+// Enhanced language change handler for PWA persistence
+i18n.on('languageChanged', (lng) => {
+  console.log('Language changed to:', lng);
+  // Store in multiple locations for maximum persistence
+  localStorage.setItem('i18nextLng', lng);
+  localStorage.setItem('language', lng);
+  sessionStorage.setItem('i18nextLng', lng);
+  sessionStorage.setItem('language', lng);
+  
+  // Also set as URL parameter for future PWA launches
+  const url = new URL(window.location.href);
+  url.searchParams.set('lang', lng);
+  window.history.replaceState({}, '', url.toString());
+});
 
 export default i18n;
