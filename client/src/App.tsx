@@ -29,12 +29,16 @@ import NotFound from "@/pages/not-found";
 import NotificationSetup from "@/components/NotificationSetup";
 import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
+import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
 
 
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const { i18n } = useTranslation();
+  
+  // Enhanced PWA language synchronization
+  usePWALanguageSync();
 
   // Check if user needs to complete registration (new user without profile)
   const needsRegistration = isAuthenticated && user && (
@@ -43,18 +47,56 @@ function Router() {
     !user.location
   );
 
-  // Ensure language and location preferences are restored on app load
+  // Enhanced language and location preference restoration for PWA
   useEffect(() => {
-    // Check both localStorage keys for language preference (handles web -> PWA transition)
-    const savedLanguage = localStorage.getItem('i18nextLng') || localStorage.getItem('language');
-    if (savedLanguage && savedLanguage !== i18n.language) {
-      console.log('Restoring language preference:', savedLanguage);
-      i18n.changeLanguage(savedLanguage);
-      // Ensure both keys are set for future compatibility
-      localStorage.setItem('i18nextLng', savedLanguage);
-      localStorage.setItem('language', savedLanguage);
-    }
+    // Force language detection on PWA startup
+    const detectAndSetLanguage = () => {
+      // Check multiple storage locations
+      const savedLanguage = localStorage.getItem('i18nextLng') || 
+                           localStorage.getItem('language') ||
+                           sessionStorage.getItem('i18nextLng') ||
+                           sessionStorage.getItem('language');
+      
+      // Check URL parameters (helpful for PWA)
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLang = urlParams.get('lang');
+      
+      const targetLanguage = urlLang || savedLanguage;
+      
+      if (targetLanguage && targetLanguage !== i18n.language) {
+        console.log('PWA: Restoring language preference:', targetLanguage);
+        i18n.changeLanguage(targetLanguage);
+      } else if (!targetLanguage) {
+        // If no preference found, check browser language
+        const browserLang = navigator.language.toLowerCase();
+        if (browserLang.startsWith('en') && i18n.language !== 'en') {
+          console.log('PWA: Setting English based on browser language');
+          i18n.changeLanguage('en');
+        }
+      }
+    };
     
+    // Run immediately
+    detectAndSetLanguage();
+    
+    // Also run when PWA becomes visible (handles sleep/wake cycles)
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        detectAndSetLanguage();
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', detectAndSetLanguage);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', detectAndSetLanguage);
+    };
+  }, [i18n, isAuthenticated]);
+
+  // Separate effect for city handling
+  useEffect(() => {
     // Set the selected city from landing page to the app
     const selectedCity = localStorage.getItem('selectedCity');
     if (selectedCity && isAuthenticated) {

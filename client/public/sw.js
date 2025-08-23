@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiddies-v4';
+const CACHE_NAME = 'kiddies-v5';
 const urlsToCache = [
   '/',
   '/manifest.json',
