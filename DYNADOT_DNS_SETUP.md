@@ -1,8 +1,8 @@
 # Dynadot DNS Setup Guide for SendGrid Authentication
 
-## Issue: Missing "Value" Field in Dynadot DNS Interface
+## Issue: CNAME and A Record Conflict in Dynadot
 
-The Dynadot DNS interface may use different field names. Here's how to find the correct fields:
+The error "Cannot set CNAME Record and A Record together" means you need to remove existing A records before adding CNAME records for the same subdomain.
 
 ## Dynadot DNS Field Names
 Dynadot typically uses these field names:
@@ -28,8 +28,11 @@ The "Value" field might be called:
 - **Content**
 - **Destination**
 
-### 4. Add CNAME Records
-For each CNAME record from SendGrid:
+### 4. Add SendGrid DNS Records
+**Important**: For CNAME records, use the "IP Address / Destination" field for the target value.
+
+**Step 1: Add CNAME Records**
+Click "Add Record" for each CNAME record from SendGrid:
 
 **Record 1:**
 - Type: CNAME
