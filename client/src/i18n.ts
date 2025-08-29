@@ -320,6 +320,8 @@ const resources = {
       
       // Community
       community: {
+        welcome_title: 'Welcome to your local community!',
+        welcome_description: 'Share anything relevant for all users: local events, looking for specific items, questions for the community, or helpful tips for parents in your area.',
         no_posts: 'No posts yet',
         be_first: 'Be the first to share something with the community!',
         create_post: 'Create Post',
@@ -655,6 +657,8 @@ const resources = {
       
       // Community
       community: {
+        welcome_title: 'Willkommen in Ihrer lokalen Community!',
+        welcome_description: 'Teilen Sie alles, was für alle Nutzer relevant ist: lokale Veranstaltungen, Suche nach bestimmten Artikeln, Fragen an die Community oder hilfreiche Tipps für Eltern in Ihrer Gegend.',
         no_posts: 'Noch keine Beiträge',
         be_first: 'Sei der Erste, der etwas mit der Community teilt!',
         create_post: 'Beitrag erstellen',

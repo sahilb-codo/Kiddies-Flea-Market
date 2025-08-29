@@ -330,33 +330,54 @@ export default function Home() {
                   <ChevronDown className="w-3 h-3" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48 max-h-60 overflow-y-auto">
-                <div className="px-2 py-1.5 text-xs font-medium text-text-secondary">
-                  {t('home.select_multiple_sizes')}
+              <DropdownMenuContent align="start" className="w-56 max-h-72 overflow-y-auto">
+                <div className="flex items-center justify-between px-3 py-2 bg-gray-50">
+                  <span className="text-xs font-medium text-text-secondary">
+                    {t('home.select_multiple_sizes')}
+                  </span>
+                  {selectedSizes.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSizes([]);
+                      }}
+                      className="h-auto p-1 text-xs text-text-secondary hover:text-text-dark"
+                    >
+                      Clear All
+                    </Button>
+                  )}
                 </div>
                 <DropdownMenuSeparator />
-                {currentSizes.map((size) => (
-                  <DropdownMenuItem
-                    key={size}
-                    onClick={() => toggleSize(size)}
-                    className="flex items-center space-x-2 px-2 py-1.5"
-                  >
-                    <Checkbox
-                      checked={selectedSizes.includes(size)}
-                      className="pointer-events-none"
-                    />
-                    <span className={`${
-                      selectedSizes.includes(size)
-                        ? "font-medium text-primary-teal"
-                        : ""
-                    }`}>
+                <div className="grid grid-cols-4 gap-1 p-2">
+                  {currentSizes.map((size) => (
+                    <button
+                      key={size}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSize(size);
+                      }}
+                      className={`
+                        p-2 text-sm rounded-md border transition-all duration-200
+                        ${selectedSizes.includes(size)
+                          ? "bg-primary-teal text-white border-primary-teal shadow-sm"
+                          : "bg-white text-text-dark border-gray-200 hover:border-primary-teal hover:bg-primary-teal/5"
+                        }
+                      `}
+                    >
                       {size}
-                    </span>
-                    {selectedSizes.includes(size) && (
-                      <Check className="w-3 h-3 text-primary-teal ml-auto" />
-                    )}
-                  </DropdownMenuItem>
-                ))}
+                    </button>
+                  ))}
+                </div>
+                {selectedSizes.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <div className="px-3 py-2 text-xs text-text-secondary">
+                      {selectedSizes.length} size{selectedSizes.length !== 1 ? 's' : ''} selected
+                    </div>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
