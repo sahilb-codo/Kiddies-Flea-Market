@@ -24,9 +24,27 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
         email: process.env.NOTIFICATION_FROM_EMAIL || 'support@kiddiesfleamarket.ch',
         name: 'Kiddies Flea Market'
       },
+      replyTo: {
+        email: 'support@kiddiesfleamarket.ch',
+        name: 'Kiddies Flea Market Support'
+      },
       subject,
       text,
       html,
+      // Improved deliverability headers
+      headers: {
+        'X-Priority': '3',
+        'X-MSMail-Priority': 'Normal',
+        'Importance': 'Normal',
+        'List-Unsubscribe': `<https://${process.env.REPLIT_DOMAINS ? process.env.REPLIT_DOMAINS.split(',')[0] : 'kiddiesfleamarket.ch'}/profile/settings>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+      },
+      // Custom categories for tracking
+      categories: ['message-notification', 'transactional'],
+      // Improved ASM (Advanced Suppression Management) 
+      asm: {
+        groupId: 24601  // Unsubscribe group for message notifications
+      }
     });
     console.log(`✅ SendGrid API response:`, result[0]?.statusCode);
     return true;
@@ -69,32 +87,71 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
     const subject = `New message about "${data.itemTitle}" - Kiddies Flea Market`;
     
     const htmlContent = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: #7BA5A3; padding: 20px; text-align: center;">
-          <h1 style="color: white; margin: 0; font-size: 24px;">Kiddies Flea Market</h1>
-        </div>
-        
-        <div style="padding: 30px; background: #f8f7f4;">
-          <h2 style="color: #2d2d2d; margin-bottom: 20px;">You have a new message!</h2>
-          
-          <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #7BA5A3;">
-            <p style="margin: 0 0 10px 0; color: #666;"><strong>From:</strong> ${data.senderName}</p>
-            <p style="margin: 0 0 10px 0; color: #666;"><strong>About:</strong> ${data.itemTitle}</p>
-            <p style="margin: 0; color: #2d2d2d; font-style: italic;">"${data.messagePreview}"</p>
-          </div>
-          
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'http://localhost:5000'}/messages/${data.conversationId}" 
-               style="background: #7BA5A3; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
-              Reply to Message
-            </a>
-          </div>
-          
-          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; font-size: 14px;">
-            <p>You're receiving this because you have email notifications enabled. You can change your notification preferences in your profile settings.</p>
-          </div>
-        </div>
-      </div>
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>New Message - Kiddies Flea Market</title>
+      </head>
+      <body style="margin: 0; padding: 0; background-color: #f8f7f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        <table role="presentation" style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 20px 0; text-align: center;">
+              <table role="presentation" style="max-width: 600px; margin: 0 auto; background: white; border-collapse: collapse; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <!-- Header -->
+                <tr>
+                  <td style="background: #7BA5A3; padding: 30px 20px; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px; font-weight: bold;">Kiddies Flea Market</h1>
+                    <p style="color: #e8f5f4; margin: 5px 0 0 0; font-size: 14px;">Swiss Kids Items Marketplace</p>
+                  </td>
+                </tr>
+                
+                <!-- Content -->
+                <tr>
+                  <td style="padding: 40px 30px;">
+                    <h2 style="color: #2d2d2d; margin: 0 0 25px 0; font-size: 24px; font-weight: 600;">New Message Received</h2>
+                    
+                    <div style="background: #f9f9f9; padding: 25px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #7BA5A3;">
+                      <p style="margin: 0 0 15px 0; color: #555; font-size: 16px;"><strong style="color: #2d2d2d;">From:</strong> ${data.senderName}</p>
+                      <p style="margin: 0 0 15px 0; color: #555; font-size: 16px;"><strong style="color: #2d2d2d;">About:</strong> ${data.itemTitle}</p>
+                      <p style="margin: 0; color: #2d2d2d; font-size: 16px; font-style: italic; line-height: 1.4;">"${data.messagePreview}"</p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 35px 0;">
+                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/messages/${data.conversationId}" 
+                         style="background: #7BA5A3; color: white; padding: 15px 35px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold; font-size: 16px;">
+                        Reply to Message
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                
+                <!-- Footer -->
+                <tr>
+                  <td style="background: #f8f7f4; padding: 30px; border-top: 1px solid #e5e5e5; text-align: center;">
+                    <p style="margin: 0 0 15px 0; color: #666; font-size: 14px; line-height: 1.4;">
+                      You're receiving this because you have email notifications enabled for new messages.
+                    </p>
+                    <p style="margin: 0 0 20px 0; color: #666; font-size: 14px;">
+                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/profile/settings" 
+                         style="color: #7BA5A3; text-decoration: underline;">Change notification preferences</a> | 
+                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/profile/settings" 
+                         style="color: #7BA5A3; text-decoration: underline;">Unsubscribe</a>
+                    </p>
+                    <p style="margin: 0; color: #999; font-size: 12px; line-height: 1.4;">
+                      Kiddies Flea Market<br>
+                      Swiss Kids Items Marketplace<br>
+                      Thalwil, Switzerland
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </body>
+      </html>
     `;
 
     const textContent = `

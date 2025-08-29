@@ -68,7 +68,27 @@ After setup, you can test BIMI compliance at:
 - https://bimigroup.org/bimi-generator/
 - Google Postmaster Tools
 
-## Status
+## Status Update (January 2025)
 ✅ Logo uploaded and accessible at https://kiddiesfleamarket.ch/public-objects/logo.svg
-✅ DNS records configured correctly in Dynadot
+✅ DNS records verified and working:
+  - DMARC: ✅ v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch
+  - BIMI: ✅ v=BIMI1; l=https://kiddiesfleamarket.ch/public-objects/logo.svg
 ✅ BIMI setup complete - awaiting email provider adoption (1-2 weeks)
+
+## Email Deliverability Enhanced
+✅ Professional email template with proper HTML structure
+✅ Anti-spam headers and authentication
+✅ Unsubscribe compliance (Gmail/Yahoo requirements)
+✅ Company branding and contact information
+
+## Next Critical Step: SendGrid Domain Authentication
+🔄 **MOST IMPORTANT**: Complete SendGrid domain authentication to remove "via SendGrid" and dramatically improve deliverability.
+
+**Instructions:**
+1. Login to SendGrid Dashboard
+2. Settings → Sender Authentication → Authenticate Your Domain
+3. Enter: kiddiesfleamarket.ch
+4. Add the provided CNAME records to Dynadot DNS
+5. Verify the domain in SendGrid
+
+This will provide the biggest deliverability improvement.
