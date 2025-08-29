@@ -1,0 +1,76 @@
+# Dynadot DNS Setup Guide for SendGrid Authentication
+
+## Issue: Missing "Value" Field in Dynadot DNS Interface
+
+The Dynadot DNS interface may use different field names. Here's how to find the correct fields:
+
+## Dynadot DNS Field Names
+Dynadot typically uses these field names:
+- **Host/Name/Subdomain** = The "HOST" from SendGrid
+- **Target/Data/Content/Points To** = The "VALUE" from SendGrid
+
+## Step-by-Step for Dynadot DNS
+
+### 1. Login to Dynadot
+- Go to dynadot.com
+- Login to your account
+
+### 2. Navigate to DNS Management
+- My Domains → Manage Domains
+- Select `kiddiesfleamarket.ch`
+- Action → DNS Settings
+
+### 3. Look for These Field Names
+The "Value" field might be called:
+- **Target**
+- **Points To**
+- **Data**
+- **Content**
+- **Destination**
+
+### 4. Add CNAME Records
+For each CNAME record from SendGrid:
+
+**Record 1:**
+- Type: CNAME
+- Host/Name: `u63927.kiddiesfleamarket.ch`
+- Target/Data: `sendgrid.net`
+
+**Record 2:**
+- Type: CNAME  
+- Host/Name: `s4118911.kiddiesfleamarket.ch`
+- Target/Data: `sendgrid.net`
+
+**Record 3:**
+- Type: CNAME
+- Host/Name: `em1584.kiddiesfleamarket.ch` 
+- Target/Data: `u4118911.wl162.sendgrid.net`
+
+**Record 4:**
+- Type: CNAME
+- Host/Name: `s1._domainkey.kiddiesfleamarket.ch`
+- Target/Data: `s1.domainkey.u4118911.wl162.sendgrid.net`
+
+**Record 5:**
+- Type: CNAME
+- Host/Name: `s2._domainkey.kiddiesfleamarket.ch`
+- Target/Data: `s2.domainkey.u4118911.wl162.sendgrid.net`
+
+### 5. TXT Record (DMARC)
+- Type: TXT
+- Host/Name: `_dmarc.kiddiesfleamarket.ch`
+- Target/Data: `v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch`
+
+## Alternative: Contact Dynadot Support
+If you can't find the "Value/Target" field:
+1. Contact Dynadot support chat/email
+2. Ask them to add the SendGrid DNS records for domain authentication
+3. Provide them the exact records from SendGrid
+
+## Verification
+After adding records:
+1. Wait 10-15 minutes for DNS propagation
+2. Go back to SendGrid
+3. Click "Verify" to confirm the setup
+
+This will dramatically improve your email deliverability by removing "via SendGrid" from emails.
