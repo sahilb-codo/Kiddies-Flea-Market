@@ -7,14 +7,13 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
-**PWA Session Persistence Fix (January 2025)**
-- Fixed login persistence issue for home screen PWA version
-- Added proper service worker for caching and PWA functionality  
-- Improved session configuration with sameSite: 'lax' for better PWA compatibility
-- Enhanced authentication with automatic refresh every 10 minutes
-- Added app resume event handlers for checking auth when returning to PWA
-- Updated PWA manifest with better categorization
-- Users need to remove and re-add home screen app to get improvements
+**Enhanced User Experience Improvements (August 2025)**
+- Improved multi-size selection for clothes/shoes with visual grid interface, clear all button, and better user feedback
+- Added Community page introduction with clear guidelines on what users can post (events, item searches, questions, tips)
+- Enhanced PWA language persistence across web-to-app transitions with multiple storage methods and URL parameters
+- Finalized professional email system using support@kiddiesfleamarket.ch for all notifications and support
+- Updated service worker caching strategy to prevent blank screens and reduce app re-download needs
+- Fixed seller name display in message composition headers with proper data handling
 
 ## System Architecture
 

@@ -145,7 +145,26 @@ export default function Community() {
         </div>
       </header>
 
+      {/* Community Introduction */}
       <div className="px-4 py-4">
+        <div className="bg-white/80 rounded-2xl p-4 mb-4 border border-light-gray/30">
+          <div className="flex items-start space-x-3">
+            <div className="w-10 h-10 bg-primary-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
+              <Megaphone className="w-5 h-5 text-primary-teal" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-text-dark mb-2">
+                {t('community.welcome_title')}
+              </h3>
+              <p className="text-sm text-text-secondary leading-relaxed">
+                {t('community.welcome_description')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4">
         {/* New Post Form */}
         {showNewPostForm && (
           <div className="bg-white rounded-2xl shadow-sm p-4 mb-4">
