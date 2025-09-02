@@ -54,3 +54,21 @@ Add these exact records:
 - SendGrid domain authentication completes
 - "via SendGrid" removed from emails
 - Professional email delivery
+
+## DNS Propagation Time:
+- **Wait 15-30 minutes** before verifying in SendGrid
+- DNS changes can take up to 24 hours to fully propagate globally
+- Most DNS changes are visible within 15-30 minutes
+
+## If Verification Fails:
+1. **Wait longer** - try again in 30 minutes
+2. **Check record accuracy** - ensure all values match exactly
+3. **Use DNS checker tools** to verify records are live:
+   - whatsmydns.net
+   - dnschecker.org
+4. **Try verification again** - sometimes takes multiple attempts
+
+## Troubleshooting SendGrid Verification:
+- **"DNS record not found"**: Wait longer, records still propagating
+- **"Invalid CNAME"**: Double-check the destination values
+- **Partial success**: Some records verified, others still propagating
