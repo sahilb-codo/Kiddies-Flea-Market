@@ -81,6 +81,29 @@ If you navigated away and now see fewer DNS records, here's how to get back to t
 3. **Click "View Instructions"** if partially set up
 4. This will show which records still need to be added
 
+## DNS Record Conflicts in Dynadot
+
+### CNAME and MX Record Conflict
+If you see "Cannot set CNAME Record and MX Record together", this is because:
+- MX records (for email) and CNAME records cannot exist on the same domain level
+- Your subdomain records are correct - the issue is with root domain conflicts
+
+### Solution: Keep Everything in Subdomain Records
+**The good news**: All your SendGrid records are correctly set up in the **Subdomain Records** section! 
+
+**Keep these Domain Records:**
+- TXT: `replit-verify=...` ✅
+- MX: `webhost.dynadot.com` ✅ (needed for email)
+
+**Your Subdomain Records are perfect:**
+- All SendGrid CNAME and TXT records are correctly configured
+
+### Next Step: Verify in SendGrid
+1. **Save your current DNS settings** (ignore the error - it's about root domain)
+2. **Go back to SendGrid**
+3. **Click "Verify"** - it should work because subdomain records are correct
+4. **Wait 10-15 minutes** for DNS propagation if verification fails initially
+
 ## Alternative: Contact Dynadot Support
 If you can't find the "Value/Target" field:
 1. Contact Dynadot support chat/email
