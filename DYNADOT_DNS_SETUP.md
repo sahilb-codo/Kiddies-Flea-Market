@@ -64,6 +64,23 @@ Click "Add Record" for each CNAME record from SendGrid:
 - Host/Name: `_dmarc.kiddiesfleamarket.ch`
 - Target/Data: `v=DMARC1; p=quarantine; rua=mailto:sofie@kiddiesfleamarket.ch`
 
+## If You See Fewer Records in SendGrid
+
+If you navigated away and now see fewer DNS records, here's how to get back to the full list:
+
+### Method 1: Restart Domain Authentication
+1. **SendGrid Dashboard** → **Settings** → **Sender Authentication**
+2. **Click "Authenticate Your Domain"** again
+3. **Select "Dynadot"** as DNS host
+4. **Select "Yes"** for branding links
+5. **Click "Next"** to see all 6 DNS records again
+
+### Method 2: Check Current Status
+1. **Settings** → **Sender Authentication** 
+2. **Look for your domain** `kiddiesfleamarket.ch`
+3. **Click "View Instructions"** if partially set up
+4. This will show which records still need to be added
+
 ## Alternative: Contact Dynadot Support
 If you can't find the "Value/Target" field:
 1. Contact Dynadot support chat/email
