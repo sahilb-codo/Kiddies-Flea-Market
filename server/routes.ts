@@ -1313,5 +1313,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Social sharing route - serves item page with Open Graph meta tags
+  app.get('/share/item/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getItem(id);
+      
+      if (!item) {
+        return res.redirect('/');
+      }
+
+      const title = `${item.title} - Kiddies Marketplace`;
+      const description = item.description?.substring(0, 160) || 'Swiss marketplace for kids\' items in your neighborhood.';
+      const price = item.isFree ? 'FREE' : `CHF ${item.price}`;
+      const imageUrl = item.images && item.images.length > 0 ? item.images[0] : '/icon-512.png';
+      const itemUrl = `https://${req.get('host')}/items/${id}`;
+      const shareUrl = `https://${req.get('host')}/share/item/${id}`;
+      
+      const html = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>${title}</title>
+    
+    <!-- Basic meta tags -->
+    <meta name="description" content="${description}" />
+    
+    <!-- Open Graph tags for social media sharing -->
+    <meta property="og:title" content="${item.title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:type" content="product" />
+    <meta property="og:url" content="${shareUrl}" />
+    <meta property="og:image" content="${imageUrl}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Kiddies Marketplace" />
+    <meta property="product:price:amount" content="${item.price || 0}" />
+    <meta property="product:price:currency" content="CHF" />
+    
+    <!-- Twitter Card tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${item.title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${imageUrl}" />
+    
+    <!-- WhatsApp specific -->
+    <meta property="og:image:type" content="image/jpeg" />
+    
+    <!-- Redirect to app after 3 seconds -->
+    <meta http-equiv="refresh" content="3;url=${itemUrl}" />
+    
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #F8F7F4;
+        color: #2D2D2D;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        text-align: center;
+      }
+      .container {
+        max-width: 400px;
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+      .item-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+      .title {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+      .price {
+        font-size: 20px;
+        font-weight: bold;
+        color: #7BA5A3;
+        margin-bottom: 12px;
+      }
+      .description {
+        color: #8A8A8A;
+        margin-bottom: 20px;
+      }
+      .redirect-info {
+        font-size: 14px;
+        color: #8A8A8A;
+        margin-top: 16px;
+      }
+      .btn {
+        background: #7BA5A3;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        margin: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="${imageUrl}" alt="${item.title}" class="item-image" />
+      <div class="title">${item.title}</div>
+      <div class="price">${price}</div>
+      <div class="description">${description}</div>
+      <a href="${itemUrl}" class="btn">View in App</a>
+      <div class="redirect-info">You'll be redirected to the app automatically...</div>
+    </div>
+  </body>
+</html>`;
+      
+      res.send(html);
+    } catch (error) {
+      console.error("Error serving social share page:", error);
+      res.redirect('/');
+    }
+  });
+
   return httpServer;
 }

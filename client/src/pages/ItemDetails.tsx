@@ -69,8 +69,43 @@ export default function ItemDetails() {
   });
 
   const handleMessageSeller = () => {
+    if (!item) return;
     // Navigate to message interface without creating conversation yet
     setLocation(`/compose?itemId=${item.id}&sellerId=${item.sellerId}`);
+  };
+
+  const handleShare = async () => {
+    if (!item) return;
+    
+    const shareUrl = `${window.location.origin}/share/item/${item.id}`;
+    
+    // Check if Web Share API is available (mobile devices)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: item.title,
+          text: `Check out this ${item.title} for ${item.isFree ? 'FREE' : `CHF ${item.price}`} on Kiddies Marketplace`,
+          url: shareUrl,
+        });
+      } catch (err) {
+        console.log('Share cancelled');
+      }
+    } else {
+      // Fallback: copy to clipboard
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        toast({
+          title: "Link copied!",
+          description: "Share link has been copied to clipboard",
+        });
+      } catch (err) {
+        // Final fallback: show the URL
+        toast({
+          title: "Share this item",
+          description: shareUrl,
+        });
+      }
+    }
   };
 
   const updateStatusMutation = useMutation({
@@ -145,7 +180,14 @@ export default function ItemDetails() {
             <ArrowLeft className="w-5 h-5 text-text-dark" />
           </Button>
           <h1 className="text-lg font-semibold text-text-dark">Item Details</h1>
-          <div className="w-9"></div> {/* Spacer for centering */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2"
+            onClick={handleShare}
+          >
+            <Share2 className="w-5 h-5 text-text-dark" />
+          </Button>
         </div>
       </header>
 
