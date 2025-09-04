@@ -456,13 +456,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           try {
             const existingImages = JSON.parse(req.body.existingImages);
             imageUrls = Array.isArray(existingImages) ? existingImages : [];
+            console.log('🖼️ Parsed existing images:', imageUrls);
           } catch (e) {
+            console.error('❌ Error parsing existing images:', e);
             imageUrls = [];
           }
         }
 
         // Add new uploaded images
         if (files && files.length > 0) {
+          console.log(`🔄 Processing ${files.length} new files...`);
           if (isCloudinaryConfigured()) {
             // Upload to Cloudinary
             for (const file of files) {
@@ -472,6 +475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   public_id: `${Date.now()}-${file.originalname.split('.')[0]}`
                 });
                 imageUrls.push(result.secure_url);
+                console.log(`✅ Uploaded to Cloudinary: ${result.secure_url}`);
               } catch (error) {
                 console.error('Error uploading to Cloudinary:', error);
                 return res.status(500).json({ message: "Failed to upload image to cloud storage" });
@@ -489,10 +493,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const filepath = path.join(uploadDir, filename);
               fs.writeFileSync(filepath, file.buffer);
               imageUrls.push(`/uploads/${filename}`);
+              console.log(`✅ Uploaded locally: /uploads/${filename}`);
             }
           }
         }
       }
+
+      console.log(`📸 Final image URLs (${imageUrls.length}):`, imageUrls);
 
       let updateData;
       

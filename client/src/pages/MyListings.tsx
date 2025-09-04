@@ -197,7 +197,11 @@ export default function MyListings() {
         ) : (
           <div className="space-y-4">
             {myItems.map((item) => (
-              <div key={item.id} className="bg-white rounded-xl p-4 shadow-sm">
+              <div 
+                key={item.id} 
+                className="bg-white rounded-xl p-4 shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() => setLocation(`/edit-item/${item.id}`)}
+              >
                 <div className="flex space-x-4">
                   {/* Item Image */}
                   <div className="w-20 h-20 bg-gray-200 rounded-lg flex-shrink-0">
@@ -242,6 +246,7 @@ export default function MyListings() {
                               variant="ghost"
                               size="sm"
                               className="p-2 hover:bg-light-gray/50"
+                              onClick={(e) => e.stopPropagation()}
                             >
                               <MoreVertical className="w-4 h-4" />
                             </Button>
