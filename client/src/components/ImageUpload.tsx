@@ -24,6 +24,13 @@ export default function ImageUpload({
     const totalImages = existingImages.length + images.length;
     const availableSlots = maxImages - totalImages;
     const newImages = [...images, ...files.slice(0, availableSlots)];
+    console.log('📁 File select:', {
+      selectedFiles: files.length,
+      existingImages: existingImages.length,
+      currentNewImages: images.length,
+      availableSlots,
+      finalNewImages: newImages.length
+    });
     onImagesChange(newImages);
   };
 
@@ -35,6 +42,9 @@ export default function ImageUpload({
   const removeExistingImage = (index: number) => {
     if (onExistingImagesChange) {
       const newExistingImages = existingImages.filter((_, i) => i !== index);
+      console.log('🗑️ Removing existing image at index', index);
+      console.log('🖼️ Old existing images:', existingImages);
+      console.log('🖼️ New existing images:', newExistingImages);
       onExistingImagesChange(newExistingImages);
     }
   };
