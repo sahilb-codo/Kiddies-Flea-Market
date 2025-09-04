@@ -3,9 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, Package, MessageSquare, TrendingUp, Activity, Calendar, Mail, Star } from "lucide-react";
+import { Users, Package, MessageSquare, TrendingUp, Activity, Calendar, Mail, Star, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDistanceToNow } from "date-fns";
+import { Link } from "wouter";
 
 interface DashboardStats {
   totalUsers: number;
@@ -98,12 +99,18 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
+          <div className="flex items-center gap-4 mb-4">
+            <Link href="/settings">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Settings
+              </Button>
+            </Link>
+          </div>
           <h1 className="text-3xl font-bold text-text-dark">Admin Dashboard</h1>
           <p className="text-text-secondary mt-2">
             Monitor your Swiss marketplace performance and user activity
           </p>
-          
-
         </div>
 
         {/* Stats Overview */}
@@ -177,33 +184,33 @@ export default function AdminDashboard() {
                   View all registered users and their activity
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="max-h-96 overflow-y-auto">
                 <div className="space-y-4">
                   {users?.map((user: UserData) => (
-                    <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex-1">
-                        <h3 className="font-medium">{user.firstName} {user.lastName}</h3>
-                        <p className="text-sm text-text-secondary">{user.email}</p>
-                        <p className="text-sm text-text-secondary">{user.location}</p>
+                    <div key={user.id} className="flex flex-col lg:flex-row lg:items-center gap-4 p-4 border rounded-lg">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium truncate">{user.firstName} {user.lastName}</h3>
+                        <p className="text-sm text-text-secondary truncate">{user.email}</p>
+                        <p className="text-sm text-text-secondary truncate">{user.location}</p>
                         <p className="text-xs text-text-secondary">
                           Joined {formatDistanceToNow(new Date(user.createdAt))} ago
                         </p>
                       </div>
                       
-                      <div className="flex items-center space-x-4">
-                        <div className="text-center">
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="text-center min-w-[60px]">
                           <p className="text-sm font-medium">{user.itemCount}</p>
                           <p className="text-xs text-text-secondary">Items</p>
                         </div>
-                        <div className="text-center">
+                        <div className="text-center min-w-[60px]">
                           <p className="text-sm font-medium">{user.messageCount}</p>
                           <p className="text-xs text-text-secondary">Messages</p>
                         </div>
                         
-                        <div className="flex flex-col space-y-1">
-                          {user.emailFeatureUpdates && <Badge variant="secondary" className="text-xs">Features</Badge>}
-                          {user.emailCommunityNews && <Badge variant="secondary" className="text-xs">Community</Badge>}
-                          {user.emailSellerTips && <Badge variant="secondary" className="text-xs">Tips</Badge>}
+                        <div className="flex flex-wrap gap-1 min-w-[120px]">
+                          {user.emailFeatureUpdates && <Badge variant="secondary" className="text-xs whitespace-nowrap">Features</Badge>}
+                          {user.emailCommunityNews && <Badge variant="secondary" className="text-xs whitespace-nowrap">Community</Badge>}
+                          {user.emailSellerTips && <Badge variant="secondary" className="text-xs whitespace-nowrap">Tips</Badge>}
                         </div>
                       </div>
                     </div>
@@ -221,13 +228,13 @@ export default function AdminDashboard() {
                   Track item performance and engagement
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="max-h-96 overflow-y-auto">
                 <div className="space-y-4">
                   {items?.map((item: ItemAnalytics) => (
-                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex-1">
-                        <h3 className="font-medium">{item.title}</h3>
-                        <p className="text-sm text-text-secondary">
+                    <div key={item.id} className="flex flex-col lg:flex-row lg:items-center gap-4 p-4 border rounded-lg">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium truncate">{item.title}</h3>
+                        <p className="text-sm text-text-secondary truncate">
                           {item.category} • {item.location} • by {item.authorName}
                         </p>
                         <p className="text-sm text-text-secondary">
@@ -235,24 +242,24 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                       
-                      <div className="flex items-center space-x-4">
+                      <div className="flex flex-wrap items-center gap-4">
                         <Badge variant={
                           item.status === 'available' ? 'default' :
                           item.status === 'reserved' ? 'secondary' : 'outline'
-                        }>
+                        } className="whitespace-nowrap">
                           {item.status}
                         </Badge>
                         
-                        <div className="text-center">
+                        <div className="text-center min-w-[60px]">
                           <p className="text-sm font-medium">{item.price ? `CHF ${item.price}` : 'Free'}</p>
                         </div>
                         
-                        <div className="text-center">
+                        <div className="text-center min-w-[70px]">
                           <p className="text-sm font-medium">{item.messageCount}</p>
                           <p className="text-xs text-text-secondary">Messages</p>
                         </div>
                         
-                        <div className="text-center">
+                        <div className="text-center min-w-[60px]">
                           <p className="text-sm font-medium">{item.savedCount}</p>
                           <p className="text-xs text-text-secondary">Saved</p>
                         </div>
