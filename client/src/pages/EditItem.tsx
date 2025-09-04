@@ -154,8 +154,10 @@ export default function EditItem() {
         title: "Item updated successfully!",
         description: "Your changes have been saved.",
       });
+      // Invalidate all relevant caches
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-items"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/items/${params?.id}`] });
       setLocation("/listings");
     },
     onError: (error) => {
