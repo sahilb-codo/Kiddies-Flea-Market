@@ -253,13 +253,19 @@ export default function MyListings() {
                           </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
-                            onClick={() => setLocation(`/items/${item.id}`)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLocation(`/items/${item.id}`);
+                            }}
                           >
                             <Eye className="w-4 h-4 mr-2" />
                             {t('listings.view')}
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => setLocation(`/edit-item/${item.id}`)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLocation(`/edit-item/${item.id}`);
+                            }}
                           >
                             <Edit className="w-4 h-4 mr-2" />
                             {t('listings.edit')}
@@ -267,17 +273,21 @@ export default function MyListings() {
                           {item.status === "available" && (
                             <>
                               <DropdownMenuItem
-                                onClick={() =>
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   updateItemStatusMutation.mutate({
                                     itemId: item.id,
                                     status: "reserved",
-                                  })
-                                }
+                                  });
+                                }}
                               >
                                 {t('listings.mark_as_reserved')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={() => handleMarkAsSold(item.id)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleMarkAsSold(item.id);
+                                }}
                               >
                                 {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
@@ -286,17 +296,21 @@ export default function MyListings() {
                           {item.status === "reserved" && (
                             <>
                               <DropdownMenuItem
-                                onClick={() => handleMarkAsSold(item.id)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleMarkAsSold(item.id);
+                                }}
                               >
                                 {t('listings.mark_as_sold')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={() =>
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   updateItemStatusMutation.mutate({
                                     itemId: item.id,
                                     status: "available",
-                                  })
-                                }
+                                  });
+                                }}
                               >
                                 {t('listings.mark_as_available')}
                               </DropdownMenuItem>
@@ -304,18 +318,22 @@ export default function MyListings() {
                           )}
                           {item.status === "sold" && (
                             <DropdownMenuItem
-                              onClick={() =>
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 updateItemStatusMutation.mutate({
                                   itemId: item.id,
                                   status: "available",
-                                })
-                              }
+                                });
+                              }}
                             >
                               {t('listings.mark_as_available')}
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem
-                            onClick={() => deleteItemMutation.mutate(item.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteItemMutation.mutate(item.id);
+                            }}
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
