@@ -36,7 +36,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_sendgrid==1.0.0", "javascript_websocket==1.0.0", "javascript_object_storage==1.0.0"]
+integrations = ["javascript_object_storage==1.0.0", "javascript_websocket==1.0.0", "javascript_sendgrid==1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-945f2b47-737c-4174-bee6-b290bffc20fb"
