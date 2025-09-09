@@ -778,10 +778,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`✅ Message created:`, message);
 
       // Send notifications to the other participant
-      console.log(`🚨 DEBUGGING: About to start notification process for message ${message.id}`);
       try {
         const conversation = await storage.getConversationWithDetails(conversationId);
-        console.log(`🚨 DEBUGGING: Conversation found:`, !!conversation);
         if (conversation) {
           const sender = await storage.getUser(userId);
           const recipientId = conversation.sellerId === userId ? conversation.buyerId : conversation.sellerId;
@@ -796,7 +794,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`👁️ Unhiding conversation for recipient: ${recipientId}`);
           await storage.unhideConversation(conversationId, recipientId);
           
-          console.log(`🚨 DEBUGGING: About to call sendMessageNotifications`);
           // Send notifications in the background (don't await to avoid slowing down message sending)
           sendMessageNotifications({
             recipientId,
@@ -807,7 +804,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }).catch(error => {
             console.error("Failed to send message notifications:", error);
           });
-          console.log(`🚨 DEBUGGING: sendMessageNotifications call completed`);
         } else {
           console.log(`❌ Could not find conversation ${conversationId} for notifications`);
         }
@@ -1460,6 +1456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.redirect('/');
     }
   });
+
 
   return httpServer;
 }
