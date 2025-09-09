@@ -790,6 +790,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`- Recipient: ${recipientId}`);
           console.log(`- Item: ${conversation.item?.title || conversation.itemTitle}`);
           
+          // Unhide conversation for recipient if it was hidden
+          console.log(`👁️ Unhiding conversation for recipient: ${recipientId}`);
+          await storage.unhideConversation(conversationId, recipientId);
+          
           // Send notifications in the background (don't await to avoid slowing down message sending)
           sendMessageNotifications({
             recipientId,
@@ -1289,6 +1293,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 console.log(`- Sender: ${userId} (${sender?.firstName} ${sender?.lastName})`);
                 console.log(`- Recipient: ${recipientId}`);
                 console.log(`- Item: ${conversation.item?.title || conversation.itemTitle}`);
+                
+                // Unhide conversation for recipient if it was hidden
+                console.log(`👁️ Unhiding WebSocket conversation for recipient: ${recipientId}`);
+                await storage.unhideConversation(parseInt(conversationId), recipientId);
                 
                 // Send notifications in the background
                 sendMessageNotifications({
