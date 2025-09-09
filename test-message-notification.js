@@ -1,15 +1,15 @@
 // Test the actual message notification system
-const { sendMessageEmailNotification } = require('./server/notifications.ts');
+import { sendMessageEmailNotification } from './server/notifications.js';
 
 async function testMessageNotification() {
   console.log('🧪 Testing message notification system...');
   
   // Test data - simulating a real message notification
   const testData = {
-    recipientId: 'test-user-id', // You'll need to replace with a real user ID from your database
+    recipientId: '44510632', // Sofie Biehle's actual user ID
     senderName: 'Test Sender',
-    itemTitle: 'Ergo Baby Carrier',
-    messagePreview: 'Hi, is this item still available?',
+    itemTitle: 'Star Wars Costume',
+    messagePreview: 'Hi, is this item still available? Testing email notifications.',
     conversationId: 1
   };
   
