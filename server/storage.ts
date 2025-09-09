@@ -640,6 +640,46 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async unhideConversation(conversationId: number, userId: string): Promise<boolean> {
+    try {
+      console.log('STORAGE - Unhiding conversation:', conversationId, 'for user:', userId);
+      
+      // Get current hiddenBy array
+      const [conversation] = await db
+        .select({ hiddenBy: conversations.hiddenBy })
+        .from(conversations)
+        .where(eq(conversations.id, conversationId));
+      
+      if (!conversation) {
+        console.log('STORAGE - Conversation not found:', conversationId);
+        return false;
+      }
+      
+      const currentHiddenBy = conversation.hiddenBy || [];
+      
+      // Remove user from hiddenBy array if present
+      if (currentHiddenBy.includes(userId)) {
+        const newHiddenBy = currentHiddenBy.filter(id => id !== userId);
+        console.log('STORAGE - Updating hiddenBy from', currentHiddenBy, 'to', newHiddenBy);
+        
+        const result = await db
+          .update(conversations)
+          .set({ hiddenBy: newHiddenBy })
+          .where(eq(conversations.id, conversationId));
+        
+        const success = (result.rowCount || 0) > 0;
+        console.log('STORAGE - Unhide conversation success:', success);
+        return success;
+      }
+      
+      console.log('STORAGE - Conversation was not hidden for user');
+      return true;
+    } catch (error) {
+      console.error('STORAGE - Error unhiding conversation:', error);
+      return false;
+    }
+  }
+
   async deleteConversation(id: number): Promise<boolean> {
     try {
       console.log('STORAGE - Deleting conversation:', id);

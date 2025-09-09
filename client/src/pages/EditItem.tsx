@@ -112,13 +112,6 @@ export default function EditItem() {
 
   const editItemMutation = useMutation({
     mutationFn: async (data: EditItemForm & { images: File[]; existingImages: string[] }) => {
-      console.log('🔄 EditItem submission data:', {
-        existingImages: data.existingImages,
-        newImages: data.images.map(f => f.name),
-        totalExisting: data.existingImages.length,
-        totalNew: data.images.length
-      });
-      
       const formData = new FormData();
       
       Object.entries(data).forEach(([key, value]) => {
@@ -128,12 +121,10 @@ export default function EditItem() {
       });
 
       // Add existing images to preserve them
-      console.log('📤 Sending existing images:', data.existingImages);
       formData.append("existingImages", JSON.stringify(data.existingImages));
 
       // Add new images
-      data.images.forEach((image, index) => {
-        console.log(`📎 Adding new image ${index + 1}: ${image.name}`);
+      data.images.forEach((image) => {
         formData.append("images", image);
       });
 
