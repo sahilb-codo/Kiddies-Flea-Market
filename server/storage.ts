@@ -717,8 +717,12 @@ export class DatabaseStorage implements IStorage {
       senderId: message.senderId, 
       content: message.content?.substring(0, 50) + '...' 
     });
+    console.error(`🚨🚨🚨 DEBUGGING STORAGE: Message creation called from:`, new Error().stack?.split('\n')[2]?.trim());
     const [newMessage] = await db.insert(messages).values(message).returning();
     console.error(`✅ STORAGE - Message created with ID:`, newMessage.id);
+    
+    // 🚨🚨🚨 CRITICAL DEBUGGING: Check if notifications should be sent here
+    console.error(`🚨🚨🚨 DEBUGGING: Should we trigger notifications from storage layer?`);
     
     // Update conversation's lastMessageAt
     await db
