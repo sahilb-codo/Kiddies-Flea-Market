@@ -1266,6 +1266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Broadcast message to conversation participants
           const { conversationId, content, recipientId } = message;
           
+          console.log(`🚨🚨🚨 WEBSOCKET MESSAGE RECEIVED 🚨🚨🚨`);
           console.log(`🌐 WebSocket message received:`);
           console.log(`- Conversation: ${conversationId}, Sender: ${userId}, Recipient: ${recipientId}`);
           console.log(`- Content: ${content?.substring(0, 50)}...`);
