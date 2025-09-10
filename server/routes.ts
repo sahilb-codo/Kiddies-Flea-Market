@@ -759,9 +759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
-    console.log(`🚀🚀🚀 MESSAGE ENDPOINT HIT - POST /api/conversations/${req.params.id}/messages 🚀🚀🚀`);
-    console.log(`🚀🚀🚀 REQUEST BODY:`, req.body);
-    console.log(`🚀🚀🚀 USER:`, req.user?.claims?.sub);
+    console.log(`📨 Message API endpoint hit - Conversation: ${req.params.id}`);
     try {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
@@ -1266,7 +1264,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Broadcast message to conversation participants
           const { conversationId, content, recipientId } = message;
           
-          console.log(`🚨🚨🚨 WEBSOCKET MESSAGE RECEIVED 🚨🚨🚨`);
           console.log(`🌐 WebSocket message received:`);
           console.log(`- Conversation: ${conversationId}, Sender: ${userId}, Recipient: ${recipientId}`);
           console.log(`- Content: ${content?.substring(0, 50)}...`);
