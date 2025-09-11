@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, setupAuthRoutes, isAuthenticated } from "./replitAuth";
 import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema, users, items, conversations } from "@shared/schema";
 import { getMainAreaForLocation } from "@shared/cities";
 import { sendSupportEmail } from "./sendgrid";
@@ -32,13 +32,17 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware MUST be set up before any routes
+  const authConfig = await setupAuth(app);
+  
+  // Set up auth routes on main app (before mounting apiRouter)
+  setupAuthRoutes(app, authConfig);
+  
   // Create API router to isolate API routes
   const apiRouter = express.Router();
   
-  // Move all API routes to the apiRouter
+  // Mount the API router AFTER auth setup
   app.use('/api', apiRouter);
-  // Auth middleware
-  await setupAuth(app);
 
   // Auth routes
   apiRouter.get('/auth/user', isAuthenticated, async (req: any, res) => {
