@@ -32,11 +32,16 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Create API router to isolate API routes
+  const apiRouter = express.Router();
+  
+  // Move all API routes to the apiRouter
+  app.use('/api', apiRouter);
   // Auth middleware
   await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -48,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat image upload endpoint
-  app.post('/api/upload-chat-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
+  apiRouter.post('/upload-chat-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
     try {
       const file = req.file;
       
@@ -90,7 +95,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Push token registration
-  app.post('/api/push-token', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/push-token', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { token } = req.body;
@@ -109,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Profile update route
-  app.put('/api/profile', isAuthenticated, async (req: any, res) => {
+  apiRouter.put('/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { 
@@ -163,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Profile picture upload route
-  app.post('/api/profile/upload-picture', isAuthenticated, upload.single('profileImage'), async (req: any, res) => {
+  apiRouter.post('/profile/upload-picture', isAuthenticated, upload.single('profileImage'), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const file = req.file;
@@ -212,7 +217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Password change route
-  app.post('/api/profile/change-password', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/profile/change-password', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { currentPassword, newPassword } = req.body;
@@ -239,8 +244,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Health check endpoint
+  apiRouter.get('/healthz', (req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  });
+
   // Item routes
-  app.get('/api/items', async (req, res) => {
+  apiRouter.get('/items', async (req, res) => {
     try {
       const { category, location, status, size, search } = req.query;
       
@@ -265,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get available sizes for a category
-  app.get('/api/items/sizes', async (req, res) => {
+  apiRouter.get('/items/sizes', async (req, res) => {
     try {
       const { category } = req.query;
       if (!category) {
@@ -280,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/items/:id', async (req, res) => {
+  apiRouter.get('/items/:id', async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const item = await storage.getItem(id);
@@ -294,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/items/:id/potential-buyers', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/items/:id/potential-buyers', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.id);
@@ -344,7 +354,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/items', isAuthenticated, (req: any, res: any, next: any) => {
+  apiRouter.post('/items', isAuthenticated, (req: any, res: any, next: any) => {
     upload.array('images', 3)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
@@ -415,7 +425,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/items/:id', isAuthenticated, (req: any, res: any, next: any) => {
+  apiRouter.patch('/items/:id', isAuthenticated, (req: any, res: any, next: any) => {
     upload.array('images', 3)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
@@ -570,7 +580,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/items/:id', isAuthenticated, async (req: any, res) => {
+  apiRouter.delete('/items/:id', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const id = parseInt(req.params.id);
@@ -602,7 +612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User's items
-  app.get('/api/my-items', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/my-items', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const items = await storage.getItems({ sellerId: userId });
@@ -614,7 +624,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get saved items
-  app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/saved-items', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const items = await storage.getSavedItems(userId);
@@ -626,7 +636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Save/unsave an item
-  app.post('/api/items/:id/save', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/items/:id/save', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.id);
@@ -638,7 +648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/items/:id/save', isAuthenticated, async (req: any, res) => {
+  apiRouter.delete('/items/:id/save', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.id);
@@ -651,7 +661,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Conversation routes
-  app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/conversations', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const conversations = await storage.getConversations(userId);
@@ -662,7 +672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/conversations', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/conversations', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { itemId, sellerId } = req.body;
@@ -687,7 +697,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
       const conversation = await storage.getConversationWithDetails(conversationId);
@@ -703,7 +713,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
+  apiRouter.delete('/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
@@ -747,7 +757,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Message routes
-  app.get('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
       const messages = await storage.getMessages(conversationId);
@@ -758,7 +768,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
     console.log(`📨 Message API endpoint hit - Conversation: ${req.params.id}`);
     try {
       const conversationId = parseInt(req.params.id);
@@ -817,7 +827,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/conversations/:id/messages/read', isAuthenticated, async (req: any, res) => {
+  apiRouter.patch('/conversations/:id/messages/read', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
       const userId = req.user.claims.sub;
@@ -830,7 +840,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/unread-count', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/unread-count', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const count = await storage.getUnreadMessageCount(userId);
@@ -841,7 +851,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/messages', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/messages', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const messageData = {
@@ -859,7 +869,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Message reaction routes
-  app.post('/api/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
     try {
       const messageId = parseInt(req.params.messageId);
       const userId = req.user.claims.sub;
@@ -873,7 +883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
     try {
       const messageId = parseInt(req.params.messageId);
       const reactions = await storage.getMessageReactions(messageId);
@@ -885,7 +895,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Updated messages with reactions route
-  app.get('/api/conversations/:id/messages-with-reactions', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/conversations/:id/messages-with-reactions', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
       const messages = await storage.getMessagesWithReactions(conversationId);
@@ -897,7 +907,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Community routes
-  app.get('/api/community', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/community', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -916,7 +926,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/community', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/community', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -943,7 +953,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/community/:postId', isAuthenticated, async (req: any, res) => {
+  apiRouter.delete('/community/:postId', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const postId = parseInt(req.params.postId);
@@ -965,7 +975,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/community/:postId/like', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/community/:postId/like', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const postId = parseInt(req.params.postId);
@@ -982,19 +992,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Saved items routes
-  app.get('/api/saved-items', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const items = await storage.getSavedItems(userId);
-      res.json(items);
-    } catch (error) {
-      console.error("Error fetching saved items:", error);
-      res.status(500).json({ message: "Failed to fetch saved items" });
-    }
-  });
+  // Duplicate saved items route removed - this was a duplicate of the route already migrated above
 
-  app.post('/api/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
+  apiRouter.post('/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.itemId);
@@ -1006,7 +1006,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
+  apiRouter.delete('/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.itemId);
@@ -1019,7 +1019,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Purchase history routes
-  app.get('/api/purchase-history', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/purchase-history', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const purchaseHistory = await storage.getPurchaseHistory(userId);
@@ -1031,7 +1031,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Review endpoints
-  app.get("/api/reviews/:userId", async (req, res) => {
+  apiRouter.get("/reviews/:userId", async (req, res) => {
     try {
       const { userId } = req.params;
       const reviews = await storage.getUserReviews(userId);
@@ -1042,7 +1042,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/rating/:userId", async (req, res) => {
+  apiRouter.get("/rating/:userId", async (req, res) => {
     try {
       const { userId } = req.params;
       const rating = await storage.getUserAverageRating(userId);
@@ -1053,7 +1053,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/purchases-for-review", isAuthenticated, async (req: any, res) => {
+  apiRouter.get("/purchases-for-review", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const purchases = await storage.getUserPurchasesForReview(userId);
@@ -1064,7 +1064,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
+  apiRouter.post("/reviews", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { purchaseId, reviewedUserId, rating, comment } = req.body;
@@ -1096,7 +1096,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes  
-  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1115,7 +1115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/admin/users', isAuthenticated, async (req: any, res) => {
     try {
 
       const userId = req.user.claims.sub;
@@ -1134,7 +1134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/items', isAuthenticated, async (req: any, res) => {
+  apiRouter.get('/admin/items', isAuthenticated, async (req: any, res) => {
     try {
 
       const userId = req.user.claims.sub;
@@ -1154,7 +1154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Support request endpoint
-  app.post("/api/support", isAuthenticated, async (req: any, res) => {
+  apiRouter.post("/support", isAuthenticated, async (req: any, res) => {
     try {
       const { subject, category, message, userEmail, userId } = req.body;
       
@@ -1191,7 +1191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Test Cloudinary endpoint
-  app.get('/api/test-cloudinary', async (req, res) => {
+  apiRouter.get('/test-cloudinary', async (req, res) => {
     try {
       const isConfigured = isCloudinaryConfigured();
       res.json({ 
@@ -1209,7 +1209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
   // Test SendGrid endpoint (no auth required)
-  app.get('/api/test-sendgrid', async (req, res) => {
+  apiRouter.get('/test-sendgrid', async (req, res) => {
     try {
       console.log('Testing SendGrid configuration...');
       const emailSent = await sendSupportEmail({
