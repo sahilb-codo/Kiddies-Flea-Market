@@ -140,7 +140,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'pushToken'>>): Promise<User> {
+  async updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'emailNotifications' | 'pushToken'>>): Promise<User> {
     const [updatedUser] = await db
       .update(users)
       .set({
