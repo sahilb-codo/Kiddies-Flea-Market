@@ -1,4 +1,4 @@
-const { MailService } = require('@sendgrid/mail');
+import { MailService } from '@sendgrid/mail';
 
 const mailService = new MailService();
 mailService.setApiKey(process.env.SENDGRID_API_KEY);

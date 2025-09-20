@@ -1237,6 +1237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
   // Serve uploaded files from client/public/uploads (deployment-safe location)
   app.use('/uploads', express.static('client/public/uploads'));
 
