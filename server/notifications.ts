@@ -37,14 +37,12 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
         'X-MSMail-Priority': 'Normal',
         'Importance': 'Normal',
         'List-Unsubscribe': `<https://${process.env.REPLIT_DOMAINS ? process.env.REPLIT_DOMAINS.split(',')[0] : 'kiddiesfleamarket.ch'}/profile/settings>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        'X-Entity-ID': 'kiddiesfleamarket.ch',
+        'X-Mailer': 'Kiddies Flea Market v1.0'
       },
       // Custom categories for tracking
-      categories: ['message-notification', 'transactional'],
-      // Improved ASM (Advanced Suppression Management) 
-      asm: {
-        groupId: 24601  // Unsubscribe group for message notifications
-      }
+      categories: ['message-notification', 'transactional']
     });
     console.log(`✅ SendGrid API response:`, result[0]?.statusCode);
     return true;
