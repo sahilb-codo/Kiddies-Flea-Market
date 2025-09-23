@@ -99,12 +99,16 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
               <table role="presentation" style="max-width: 600px; margin: 0 auto; background: white; border-collapse: collapse; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <!-- Header -->
                 <tr>
-                  <td style="background: #7BA5A3; padding: 30px 20px; text-align: center;">
-                    <img src="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/logo.png" 
-                         alt="Kiddies Flea Market Logo" 
-                         style="max-width: 120px; height: auto; margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto;">
-                    <h1 style="color: white; margin: 0; font-size: 28px; font-weight: bold;">Kiddies Flea Market</h1>
-                    <p style="color: #e8f5f4; margin: 5px 0 0 0; font-size: 14px;">Swiss Kids Items Marketplace</p>
+                  <td style="background: #7BA5A3; padding: 15px 20px; text-align: center;">
+                    <div style="display: inline-flex; align-items: center; justify-content: center; gap: 12px;">
+                      <img src="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/logo.png" 
+                           alt="Kiddies Flea Market Logo" 
+                           style="width: 40px; height: 40px; vertical-align: middle;">
+                      <div style="text-align: left;">
+                        <h1 style="color: white; margin: 0; font-size: 20px; font-weight: bold; line-height: 1.2;">Kiddies Flea Market</h1>
+                        <p style="color: #e8f5f4; margin: 0; font-size: 12px; line-height: 1.2;">Swiss Kids Items Marketplace</p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
                 
