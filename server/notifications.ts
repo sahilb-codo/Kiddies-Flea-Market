@@ -100,6 +100,9 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
                 <!-- Header -->
                 <tr>
                   <td style="background: #7BA5A3; padding: 30px 20px; text-align: center;">
+                    <img src="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/logo.png" 
+                         alt="Kiddies Flea Market Logo" 
+                         style="max-width: 120px; height: auto; margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto;">
                     <h1 style="color: white; margin: 0; font-size: 28px; font-weight: bold;">Kiddies Flea Market</h1>
                     <p style="color: #e8f5f4; margin: 5px 0 0 0; font-size: 14px;">Swiss Kids Items Marketplace</p>
                   </td>
