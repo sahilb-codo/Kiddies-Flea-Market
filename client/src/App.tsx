@@ -27,6 +27,7 @@ import RegistrationComplete from "@/pages/RegistrationComplete";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
 import NotificationSetup from "@/components/NotificationSetup";
+import AppInstallBanner from "@/components/AppInstallBanner";
 import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
 import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
@@ -188,6 +189,7 @@ function AppContent() {
       {showNotificationSetup && (
         <NotificationSetup onComplete={handleNotificationSetupComplete} />
       )}
+      <AppInstallBanner />
     </div>
   );
 }

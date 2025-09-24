@@ -304,6 +304,16 @@ const resources = {
         button: 'Install',
       },
       
+      // App install banner
+      app: {
+        install_title: 'Get the Kiddies Flea Market App',
+        install_description: 'Faster browsing, instant notifications, and works offline',
+        ios_install_instructions: 'Tap the Share button in Safari, then "Add to Home Screen"',
+        install: 'Install',
+        add_to_home: 'Add to Home',
+        get_app: 'Get App',
+      },
+      
       // Messages
       messages: {
         title: 'Messages',
@@ -639,6 +649,16 @@ const resources = {
         title: 'Kiddies App installieren',
         description: 'Schnellzugriff von deinem Startbildschirm',
         button: 'Installieren',
+      },
+      
+      // App install banner
+      app: {
+        install_title: 'Hol dir die Kiddies Flea Market App',
+        install_description: 'Schnelleres Browsen, sofortige Benachrichtigungen und funktioniert offline',
+        ios_install_instructions: 'Tippe auf die Teilen-Schaltfläche in Safari, dann "Zum Home-Bildschirm"',
+        install: 'Installieren',
+        add_to_home: 'Zum Home hinzufügen',
+        get_app: 'App holen',
       },
       
       // Messages
