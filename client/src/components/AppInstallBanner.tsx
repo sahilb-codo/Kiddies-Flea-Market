@@ -50,7 +50,6 @@ export default function AppInstallBanner() {
                        (isIOSDevice || isAndroidDevice) &&
                        !Capacitor.isNativePlatform();
 
-    console.log('📱 AppInstallBanner: shouldShow logic - dismissed:', dismissed, 'lastShown:', lastShown, 'shouldShow:', shouldShow);
 
     if (shouldShow) {
       // Small delay to not overwhelm user on page load
@@ -97,20 +96,9 @@ export default function AppInstallBanner() {
   };
 
   const handleDismiss = () => {
-    console.log('📱 AppInstallBanner: handleDismiss called');
     setShowBanner(false);
-    
-    try {
-      localStorage.setItem('app-install-banner-dismissed', 'true');
-      localStorage.setItem('app-install-banner-last-shown', Date.now().toString());
-      
-      // Verify the values were set
-      const dismissed = localStorage.getItem('app-install-banner-dismissed');
-      const lastShown = localStorage.getItem('app-install-banner-last-shown');
-      console.log('📱 AppInstallBanner: localStorage set - dismissed:', dismissed, 'lastShown:', lastShown);
-    } catch (error) {
-      console.error('📱 AppInstallBanner: Error setting localStorage:', error);
-    }
+    localStorage.setItem('app-install-banner-dismissed', 'true');
+    localStorage.setItem('app-install-banner-last-shown', Date.now().toString());
   };
 
   if (!showBanner || isPWAInstalled || Capacitor.isNativePlatform()) {
