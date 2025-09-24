@@ -45,10 +45,12 @@ export default function AppInstallBanner() {
     // - Not already installed as PWA
     // - Is mobile device
     // - Not running in Capacitor (native app)
-    const shouldShow = (!dismissed || (lastShown && parseInt(lastShown) < threeDaysAgo)) &&
+    const shouldShow = (dismissed !== 'true' || (lastShown && parseInt(lastShown) < threeDaysAgo)) &&
                        !isPWA &&
                        (isIOSDevice || isAndroidDevice) &&
                        !Capacitor.isNativePlatform();
+
+    console.log('📱 AppInstallBanner: shouldShow logic - dismissed:', dismissed, 'lastShown:', lastShown, 'shouldShow:', shouldShow);
 
     if (shouldShow) {
       // Small delay to not overwhelm user on page load
@@ -60,7 +62,7 @@ export default function AppInstallBanner() {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      if (!dismissed || (lastShown && parseInt(lastShown) < threeDaysAgo)) {
+      if (dismissed !== 'true' || (lastShown && parseInt(lastShown) < threeDaysAgo)) {
         setShowBanner(true);
       }
     };
@@ -95,9 +97,20 @@ export default function AppInstallBanner() {
   };
 
   const handleDismiss = () => {
+    console.log('📱 AppInstallBanner: handleDismiss called');
     setShowBanner(false);
-    localStorage.setItem('app-install-banner-dismissed', 'true');
-    localStorage.setItem('app-install-banner-last-shown', Date.now().toString());
+    
+    try {
+      localStorage.setItem('app-install-banner-dismissed', 'true');
+      localStorage.setItem('app-install-banner-last-shown', Date.now().toString());
+      
+      // Verify the values were set
+      const dismissed = localStorage.getItem('app-install-banner-dismissed');
+      const lastShown = localStorage.getItem('app-install-banner-last-shown');
+      console.log('📱 AppInstallBanner: localStorage set - dismissed:', dismissed, 'lastShown:', lastShown);
+    } catch (error) {
+      console.error('📱 AppInstallBanner: Error setting localStorage:', error);
+    }
   };
 
   if (!showBanner || isPWAInstalled || Capacitor.isNativePlatform()) {
