@@ -103,10 +103,10 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
                     <div style="display: inline-flex; align-items: center; justify-content: center; gap: 12px;">
                       <img src="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/logo.png" 
                            alt="Kiddies Flea Market Logo" 
-                           style="width: 40px; height: 40px; vertical-align: middle;">
+                           style="width: 48px; height: 48px; vertical-align: middle;">
                       <div style="text-align: left;">
-                        <h1 style="color: white; margin: 0; font-size: 20px; font-weight: bold; line-height: 1.2;">Kiddies Flea Market</h1>
-                        <p style="color: #e8f5f4; margin: 0; font-size: 12px; line-height: 1.2;">Swiss Kids Items Marketplace</p>
+                        <h1 style="color: white; margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2;">Kiddies Flea Market</h1>
+                        <p style="color: #e8f5f4; margin: 0; font-size: 14px; line-height: 1.2;">Swiss Kids Items Marketplace</p>
                       </div>
                     </div>
                   </td>
