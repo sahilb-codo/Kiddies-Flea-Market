@@ -12,6 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export default function AppInstallBanner() {
   const { t } = useTranslation();
+  
   const [showBottomBanner, setShowBottomBanner] = useState(false);
   const [showTopBanner, setShowTopBanner] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -35,35 +36,43 @@ export default function AppInstallBanner() {
     
     setIsPWAInstalled(isPWA);
 
-    // Check banner state
     const bottomBannerDismissed = localStorage.getItem('app-install-banner-dismissed');
     const isMobileDevice = (isIOSDevice || isAndroidDevice) && !Capacitor.isNativePlatform();
     
-    // Show bottom banner if:
-    // - Not dismissed yet
-    // - Not already installed as PWA  
-    // - Is mobile device
-    // - Not running in Capacitor (native app)
-    const shouldShowBottomBanner = bottomBannerDismissed !== 'true' &&
-                                   !isPWA &&
-                                   isMobileDevice;
+    console.log('📱 AppInstallBanner Debug:', {
+      bottomBannerDismissed,
+      isPWA,
+      isIOSDevice,
+      isAndroidDevice,
+      isMobileDevice,
+      isNativePlatform: Capacitor.isNativePlatform()
+    });
 
-    // Show top banner if:
-    // - Bottom banner was dismissed
-    // - Not already installed as PWA
-    // - Is mobile device  
-    // - Not running in Capacitor (native app)
-    const shouldShowTopBanner = bottomBannerDismissed === 'true' &&
-                                !isPWA &&
-                                isMobileDevice;
+    // Determine banner logic
+    const shouldShowBottomBanner = bottomBannerDismissed !== 'true' && !isPWA && isMobileDevice;
+    const shouldShowTopBanner = bottomBannerDismissed === 'true' && !isPWA && isMobileDevice;
 
-    if (shouldShowBottomBanner) {
-      // Small delay to not overwhelm user on page load
-      const timer = setTimeout(() => setShowBottomBanner(true), 2000);
-      return () => clearTimeout(timer);
-    } else if (shouldShowTopBanner) {
+    console.log('📱 AppInstallBanner Logic:', {
+      shouldShowBottomBanner,
+      shouldShowTopBanner
+    });
+
+    // Reset both banners first to ensure mutual exclusion
+    setShowBottomBanner(false);
+    setShowTopBanner(false);
+
+    if (shouldShowTopBanner) {
       // Show top banner immediately if bottom was dismissed
+      console.log('📱 Showing top banner immediately');
       setShowTopBanner(true);
+    } else if (shouldShowBottomBanner) {
+      // Show bottom banner after delay
+      console.log('📱 Setting up bottom banner delay...');
+      const timer = setTimeout(() => {
+        console.log('📱 Showing bottom banner after delay');
+        setShowBottomBanner(true);
+      }, 2000);
+      return () => clearTimeout(timer);
     }
 
     // Listen for PWA install prompt
@@ -123,6 +132,12 @@ export default function AppInstallBanner() {
   if (isPWAInstalled || Capacitor.isNativePlatform()) {
     return null;
   }
+
+  console.log('📱 AppInstallBanner Render State:', {
+    showBottomBanner,
+    showTopBanner,
+    renderDecision: showBottomBanner ? 'BOTTOM' : showTopBanner ? 'TOP' : 'NONE'
+  });
 
   // Show bottom banner (prominent)
   if (showBottomBanner) {
