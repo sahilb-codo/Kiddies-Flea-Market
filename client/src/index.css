@@ -35,7 +35,7 @@
   --card-foreground: hsl(0, 0%, 18%);
   --border: hsl(39, 21%, 92%);
   --input: hsl(39, 21%, 92%);
-  --primary: hsl(174, 20%, 58%); /* #7BA5A3 */
+  --primary: hsl(174, 25%, 35%); /* Darker teal for better contrast */
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(39, 27%, 97%);
   --secondary-foreground: hsl(0, 0%, 18%);
@@ -43,11 +43,11 @@
   --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(60, 9%, 98%);
-  --ring: hsl(174, 20%, 58%);
+  --ring: hsl(174, 25%, 35%);
   --radius: 1rem;
 
   /* Custom brand colors */
-  --primary-teal: hsl(174, 20%, 58%); /* #7BA5A3 */
+  --primary-teal: hsl(174, 25%, 35%); /* Darker teal for better accessibility */
   --accent-coral: hsl(16, 73%, 65%); /* #E57F65 */
   --bg-cream: hsl(39, 27%, 97%); /* #F8F7F4 */
   --text-dark: hsl(0, 0%, 18%); /* #2D2D2D */
