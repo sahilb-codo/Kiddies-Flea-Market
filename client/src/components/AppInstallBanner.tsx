@@ -39,23 +39,9 @@ export default function AppInstallBanner() {
     const bottomBannerDismissed = localStorage.getItem('app-install-banner-dismissed');
     const isMobileDevice = (isIOSDevice || isAndroidDevice) && !Capacitor.isNativePlatform();
     
-    console.log('📱 AppInstallBanner Debug:', {
-      bottomBannerDismissed,
-      isPWA,
-      isIOSDevice,
-      isAndroidDevice,
-      isMobileDevice,
-      isNativePlatform: Capacitor.isNativePlatform()
-    });
-
     // Determine banner logic
     const shouldShowBottomBanner = bottomBannerDismissed !== 'true' && !isPWA && isMobileDevice;
     const shouldShowTopBanner = bottomBannerDismissed === 'true' && !isPWA && isMobileDevice;
-
-    console.log('📱 AppInstallBanner Logic:', {
-      shouldShowBottomBanner,
-      shouldShowTopBanner
-    });
 
     // Reset both banners first to ensure mutual exclusion
     setShowBottomBanner(false);
@@ -63,13 +49,10 @@ export default function AppInstallBanner() {
 
     if (shouldShowTopBanner) {
       // Show top banner immediately if bottom was dismissed
-      console.log('📱 Showing top banner immediately');
       setShowTopBanner(true);
     } else if (shouldShowBottomBanner) {
       // Show bottom banner after delay
-      console.log('📱 Setting up bottom banner delay...');
       const timer = setTimeout(() => {
-        console.log('📱 Showing bottom banner after delay');
         setShowBottomBanner(true);
       }, 2000);
       return () => clearTimeout(timer);
@@ -133,21 +116,16 @@ export default function AppInstallBanner() {
     return null;
   }
 
-  console.log('📱 AppInstallBanner Render State:', {
-    showBottomBanner,
-    showTopBanner,
-    renderDecision: showBottomBanner ? 'BOTTOM' : showTopBanner ? 'TOP' : 'NONE'
-  });
 
   // Show bottom banner (prominent)
   if (showBottomBanner) {
     return (
       <div className="fixed bottom-0 left-0 right-0 p-4 z-40 animate-in slide-in-from-bottom-5">
-        <Card className="bg-white border border-border-light shadow-lg">
+        <Card className="bg-primary-teal border border-primary-teal/20 shadow-lg">
           <div className="flex items-center gap-3 p-4">
             {/* App Icon */}
             <div className="flex-shrink-0">
-              <div className="w-12 h-12 bg-primary-teal rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center">
                 <img 
                   src="/icon-192.png" 
                   alt="Kiddies Flea Market" 
@@ -165,10 +143,10 @@ export default function AppInstallBanner() {
 
             {/* Content */}
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-text-primary text-sm">
+              <h3 className="font-semibold text-white text-sm">
                 {t('app.install_title', 'Get the Kiddies Flea Market App')}
               </h3>
-              <p className="text-text-secondary text-xs leading-tight mt-1">
+              <p className="text-white/80 text-xs leading-tight mt-1">
                 {t('app.install_description', 'Faster browsing, instant notifications, and works offline')}
               </p>
             </div>
@@ -178,7 +156,7 @@ export default function AppInstallBanner() {
               <Button
                 size="sm"
                 onClick={handleInstallClick}
-                className="bg-primary-teal hover:bg-primary-teal/90 text-white text-xs px-3 py-1.5 h-auto"
+                className="bg-white hover:bg-gray-100 text-primary-teal text-xs px-3 py-1.5 h-auto"
               >
                 {isIOS ? (
                   <>
@@ -202,7 +180,7 @@ export default function AppInstallBanner() {
                 size="sm"
                 variant="ghost"
                 onClick={handleBottomBannerDismiss}
-                className="text-text-secondary hover:text-text-primary p-1 h-auto"
+                className="text-white/70 hover:text-white p-1 h-auto"
               >
                 <X className="w-4 h-4" />
               </Button>
