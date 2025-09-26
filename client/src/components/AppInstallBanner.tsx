@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, X, Smartphone, Chrome } from 'lucide-react';
+import { Download, X, Smartphone, Chrome, Share } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Capacitor } from '@capacitor/core';
@@ -89,8 +89,8 @@ export default function AppInstallBanner() {
         // App will be installed, so hide all banners
       }
     } else if (isIOS) {
-      // iOS Safari - show instructions
-      alert(t('app.ios_install_instructions', 'Tap the Share button in Safari, then "Add to Home Screen"'));
+      // iOS - show instructions
+      alert(t('app.ios_install_instructions', 'Tap the Share button (⬆️) in your browser, then "Add to Home Screen"'));
       // Don't hide banners for iOS since user needs to manually install
     } else if (isAndroid) {
       // Android - try to open app store or show instructions
