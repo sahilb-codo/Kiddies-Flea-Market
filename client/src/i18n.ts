@@ -308,7 +308,7 @@ const resources = {
       app: {
         install_title: 'Get the Kiddies Flea Market App',
         install_description: 'Faster browsing, instant notifications, and works offline',
-        ios_install_instructions: 'Tap the Share button in Safari, then "Add to Home Screen"',
+        ios_install_instructions: 'Tap the Share button (⬆️) in your browser, then "Add to Home Screen"',
         install: 'Install',
         add_to_home: 'Add to Home',
         get_app: 'Get App',
