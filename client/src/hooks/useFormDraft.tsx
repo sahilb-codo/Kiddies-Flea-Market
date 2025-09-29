@@ -66,7 +66,9 @@ export function useFormDraft<T extends Record<string, any>>(
   const loadDraft = useCallback(async () => {
     try {
       const draftStr = localStorage.getItem(draftKey);
-      if (!draftStr) return null;
+      if (!draftStr) {
+        return null;
+      }
 
       const draftData: DraftData = JSON.parse(draftStr);
       const now = Date.now();
@@ -108,7 +110,15 @@ export function useFormDraft<T extends Record<string, any>>(
     });
   };
 
-  // Debounced save function
+  // Immediate save function (no debounce for critical use case)
+  const immediateSave = useCallback(() => {
+    if (!isRestoringRef.current) {
+      const formData = form.getValues();
+      saveDraft(formData, images);
+    }
+  }, [form, images, saveDraft]);
+
+  // Also keep a debounced save as fallback
   const debouncedSave = useCallback(() => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -119,7 +129,7 @@ export function useFormDraft<T extends Record<string, any>>(
         const formData = form.getValues();
         saveDraft(formData, images);
       }
-    }, 1000); // Save 1 second after user stops typing
+    }, 300); // Reduced to 300ms for faster save
   }, [form, images, saveDraft]);
 
   // Watch form changes and save draft
@@ -137,6 +147,34 @@ export function useFormDraft<T extends Record<string, any>>(
       debouncedSave();
     }
   }, [images, debouncedSave]);
+
+  // Critical: Save immediately when user switches away from app/page
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        immediateSave();
+      }
+    };
+
+    const handleBeforeUnload = () => {
+      immediateSave();
+    };
+
+    const handlePageHide = () => {
+      immediateSave();
+    };
+
+    // Add listeners for all scenarios where app might lose focus
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [immediateSave]);
 
   // Load draft on component mount
   useEffect(() => {
