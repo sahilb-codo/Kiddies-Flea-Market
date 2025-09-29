@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
@@ -151,7 +151,11 @@ export function useFormDraft<T extends Record<string, any>>(
         
         // Restore form data
         Object.keys(draft.formData).forEach((key) => {
-          form.setValue(key as any, draft.formData[key]);
+          try {
+            form.setValue(key as any, draft.formData[key]);
+          } catch (error) {
+            console.warn(`Failed to restore field ${key}:`, error);
+          }
         });
 
         // Restore images
@@ -176,18 +180,22 @@ export function useFormDraft<T extends Record<string, any>>(
         toast({
           title: t('draft.restored'),
           description: t('draft.restored_description'),
-          action: {
-            altText: t('draft.clear'),
-            onClick: () => {
-              clearDraft();
-              form.reset();
-              setImages([]);
-              toast({
-                title: t('draft.cleared'),
-                description: t('draft.cleared_description'),
-              });
-            },
-          } as any,
+          action: (
+            <button
+              onClick={() => {
+                clearDraft();
+                form.reset();
+                setImages([]);
+                toast({
+                  title: t('draft.cleared'),
+                  description: t('draft.cleared_description'),
+                });
+              }}
+              className="bg-transparent border border-gray-300 text-gray-700 px-2 py-1 text-sm rounded hover:bg-gray-100"
+            >
+              {t('draft.clear')}
+            </button>
+          ),
         });
 
         isRestoringRef.current = false;
