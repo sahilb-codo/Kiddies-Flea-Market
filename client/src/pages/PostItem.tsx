@@ -295,12 +295,14 @@ export default function PostItem() {
             <Label className="text-sm font-medium text-text-dark mb-2 block">
               {t('post_item.category')} <span className="text-red-500">*</span>
             </Label>
-            <Select onValueChange={(value) => {
-              setSelectedCategory(value);
-              form.setValue("category", value);
-              // Clear size when category changes
-              form.setValue("size", "");
-            }}>
+            <Select 
+              value={form.watch("category")} 
+              onValueChange={(value) => {
+                setSelectedCategory(value);
+                form.setValue("category", value);
+                // Clear size when category changes
+                form.setValue("size", "");
+              }}>
               <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
                 <SelectValue placeholder={t('post_item.select_category')} />
               </SelectTrigger>
@@ -322,10 +324,12 @@ export default function PostItem() {
               {t('post_item.size')} {(selectedCategory === "clothes" || selectedCategory === "shoes") && <span className="text-red-500">*</span>}
             </Label>
             {selectedCategory === "clothes" || selectedCategory === "shoes" ? (
-              <Select onValueChange={(value) => {
-                form.setValue("size", value);
-                form.clearErrors("size");
-              }}>
+              <Select 
+                value={form.watch("size")} 
+                onValueChange={(value) => {
+                  form.setValue("size", value);
+                  form.clearErrors("size");
+                }}>
                 <SelectTrigger className="w-full p-4 bg-white border border-light-gray rounded-xl">
                   <SelectValue placeholder={t('post_item.size_select_placeholder')} />
                 </SelectTrigger>
