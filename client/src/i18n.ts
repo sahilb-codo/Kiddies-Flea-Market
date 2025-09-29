@@ -251,6 +251,15 @@ const resources = {
         skip_button: 'Maybe Later',
         native_note: 'Notifications work best in the native app'
       },
+
+      // Draft persistence
+      draft: {
+        restored: 'Draft Restored',
+        restored_description: 'Your previous work has been restored. You can continue where you left off.',
+        cleared: 'Draft Cleared',
+        cleared_description: 'Draft has been cleared successfully.',
+        clear: 'Clear Draft'
+      },
       
       // Settings
       settings: {
@@ -655,7 +664,7 @@ const resources = {
       app: {
         install_title: 'Hol dir die Kiddies Flea Market App',
         install_description: 'Schnelleres Browsen, sofortige Benachrichtigungen und funktioniert offline',
-        ios_install_instructions: 'Tippe auf die Teilen-Schaltfläche in Safari, dann "Zum Home-Bildschirm"',
+        ios_install_instructions: 'Tippe auf die Teilen-Schaltfläche (⬆️) in deinem Browser, dann "Zum Home-Bildschirm"',
         install: 'Installieren',
         add_to_home: 'Zum Home hinzufügen',
         get_app: 'App holen',
@@ -769,6 +778,15 @@ const resources = {
         enabling: 'Aktiviere...',
         skip_button: 'Vielleicht später',
         native_note: 'Benachrichtigungen funktionieren am besten in der nativen App'
+      },
+
+      // Draft persistence (German)
+      draft: {
+        restored: 'Entwurf wiederhergestellt',
+        restored_description: 'Ihre vorherige Arbeit wurde wiederhergestellt. Sie können dort weitermachen, wo Sie aufgehört haben.',
+        cleared: 'Entwurf gelöscht',
+        cleared_description: 'Entwurf wurde erfolgreich gelöscht.',
+        clear: 'Entwurf löschen'
       },
 
     },

@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/ImageUpload";
 import { X } from "lucide-react";
+import { useFormDraft } from "@/hooks/useFormDraft";
 
 // Size options for clothes and shoes
 const clothesSizes = [
@@ -78,6 +79,16 @@ export default function PostItem() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Sync local state with form values (important for draft restoration)
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      setIsFree(value.isFree || false);
+      setSelectedCategory(value.category || "");
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -96,6 +107,13 @@ export default function PostItem() {
       ageRange: "",
       location: "Thalwil",
     },
+  });
+
+  // Initialize draft persistence
+  const { clearDraft, onSuccess } = useFormDraft(form, images, setImages, {
+    key: 'post_item',
+    ttlMinutes: 10,
+    excludeFields: [] // Include all fields in draft
   });
 
   const postItemMutation = useMutation({
@@ -125,6 +143,9 @@ export default function PostItem() {
       return response.json();
     },
     onSuccess: () => {
+      // Clear the draft when form is successfully submitted
+      onSuccess();
+      
       toast({
         title: 'Item Posted!',
         description: 'Your item has been posted successfully.',
