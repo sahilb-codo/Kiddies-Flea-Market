@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { UseFormReturn } from 'react-hook-form';
-import { useToast } from '@/hooks/use-toast';
-import { useTranslation } from 'react-i18next';
 
 interface FormDraftConfig {
   key: string; // Unique key for this form type
@@ -23,8 +21,6 @@ export function useFormDraft<T extends Record<string, any>>(
   config: FormDraftConfig
 ) {
   const { key, ttlMinutes = 10, excludeFields = [] } = config;
-  const { toast } = useToast();
-  const { t } = useTranslation();
   const saveTimeoutRef = useRef<NodeJS.Timeout>();
   const isRestoringRef = useRef(false);
 
@@ -149,17 +145,29 @@ export function useFormDraft<T extends Record<string, any>>(
       if (draft) {
         isRestoringRef.current = true;
         
-        // Restore form data
+        // Get current form data
+        const currentFormData = form.getValues();
+        
+        // Restore form fields individually if they're empty but have saved data
         Object.keys(draft.formData).forEach((key) => {
           try {
-            form.setValue(key as any, draft.formData[key]);
+            const currentValue = currentFormData[key];
+            const savedValue = draft.formData[key];
+            
+            // Only restore if current field is empty/default but we have saved data
+            const isEmpty = currentValue === "" || currentValue === false || currentValue === undefined || currentValue === null;
+            const hasSavedData = savedValue !== "" && savedValue !== false && savedValue !== undefined && savedValue !== null;
+            
+            if (isEmpty && hasSavedData) {
+              form.setValue(key as any, savedValue);
+            }
           } catch (error) {
             console.warn(`Failed to restore field ${key}:`, error);
           }
         });
 
-        // Restore images
-        if (draft.images.length > 0 && draft.imageFiles) {
+        // Restore images only if no images are currently present but we have saved images
+        if (images.length === 0 && draft.images.length > 0 && draft.imageFiles) {
           try {
             const restoredFiles: File[] = [];
             for (let i = 0; i < draft.images.length; i++) {
@@ -176,34 +184,12 @@ export function useFormDraft<T extends Record<string, any>>(
           }
         }
 
-        // Show restoration notice
-        toast({
-          title: t('draft.restored'),
-          description: t('draft.restored_description'),
-          action: (
-            <button
-              onClick={() => {
-                clearDraft();
-                form.reset();
-                setImages([]);
-                toast({
-                  title: t('draft.cleared'),
-                  description: t('draft.cleared_description'),
-                });
-              }}
-              className="bg-transparent border border-gray-300 text-gray-700 px-2 py-1 text-sm rounded hover:bg-gray-100"
-            >
-              {t('draft.clear')}
-            </button>
-          ),
-        });
-
         isRestoringRef.current = false;
       }
     };
 
     restoreDraft();
-  }, [form, setImages, loadDraft, clearDraft, toast, t, dataUrlToFile]);
+  }, [form, setImages, loadDraft, clearDraft, images, dataUrlToFile]);
 
   // Clear draft on successful submission
   const onSuccess = useCallback(() => {

@@ -252,14 +252,6 @@ const resources = {
         native_note: 'Notifications work best in the native app'
       },
 
-      // Draft persistence
-      draft: {
-        restored: 'Draft Restored',
-        restored_description: 'Your previous work has been restored. You can continue where you left off.',
-        cleared: 'Draft Cleared',
-        cleared_description: 'Draft has been cleared successfully.',
-        clear: 'Clear Draft'
-      },
       
       // Settings
       settings: {
@@ -780,14 +772,6 @@ const resources = {
         native_note: 'Benachrichtigungen funktionieren am besten in der nativen App'
       },
 
-      // Draft persistence (German)
-      draft: {
-        restored: 'Entwurf wiederhergestellt',
-        restored_description: 'Ihre vorherige Arbeit wurde wiederhergestellt. Sie können dort weitermachen, wo Sie aufgehört haben.',
-        cleared: 'Entwurf gelöscht',
-        cleared_description: 'Entwurf wurde erfolgreich gelöscht.',
-        clear: 'Entwurf löschen'
-      },
 
     },
   },
