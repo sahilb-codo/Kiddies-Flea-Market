@@ -74,21 +74,6 @@ export default function PostItem() {
   const [images, setImages] = useState<File[]>([]);
   const [isFree, setIsFree] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-
-  // Scroll to top when component mounts
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  // Sync local state with form values (important for draft restoration)
-  useEffect(() => {
-    const subscription = form.watch((value) => {
-      setIsFree(value.isFree || false);
-      setSelectedCategory(value.category || "");
-    });
-
-    return () => subscription.unsubscribe();
-  }, [form]);
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -115,6 +100,21 @@ export default function PostItem() {
     ttlMinutes: 10,
     excludeFields: [] // Include all fields in draft
   });
+
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // Sync local state with form values (important for draft restoration)
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      setIsFree(value.isFree || false);
+      setSelectedCategory(value.category || "");
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   const postItemMutation = useMutation({
     mutationFn: async (data: PostItemForm & { images: File[] }) => {
