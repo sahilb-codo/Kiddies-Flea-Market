@@ -31,8 +31,9 @@
     
 
     <script>
-      // Register service worker for PWA functionality
-      if ('serviceWorker' in navigator) {
+      // Register service worker for PWA functionality only in production
+      // In development, Vite's HMR causes reloads that wipe state
+      if ('serviceWorker' in navigator && !location.hostname.includes('replit')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
             .then((registration) => {
