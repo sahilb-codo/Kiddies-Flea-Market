@@ -7,6 +7,14 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**Draft Persistence & Performance Optimization (September 2025)**
+- Implemented comprehensive form draft persistence system for Post Item page (10-minute TTL)
+- Added immediate image save on upload to ensure images are captured before app switching
+- Emergency synchronous save when page becomes hidden preserves text and images
+- Disabled message count polling on Post page to prevent unnecessary reloads during item creation
+- Fixed header z-index issue where app install banner blocked Cancel button
+- Multi-layered save strategy: debounced auto-save (300ms), immediate image save, and emergency saves on visibilitychange/beforeunload/pagehide events
+
 **Email Deliverability & UX Improvements (August 2025)**
 - Enhanced email deliverability with professional HTML templates, List-Unsubscribe headers, and anti-spam optimization
 - Verified DMARC and BIMI DNS records working correctly for logo display in emails (1-2 weeks for provider adoption)
