@@ -45,6 +45,8 @@ export function useFormDraft<T extends Record<string, any>>(
       
       if (imageFiles.length > 0) {
         await draftStorage.saveImages(draftKey, imageFiles);
+      } else {
+        await draftStorage.clearImages(draftKey);
       }
     } catch (error) {
       console.error('Failed to save draft:', error);
