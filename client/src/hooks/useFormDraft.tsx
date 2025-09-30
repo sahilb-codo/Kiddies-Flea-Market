@@ -57,6 +57,7 @@ export function useFormDraft<T extends Record<string, any>>(
       };
 
       localStorage.setItem(draftKey, JSON.stringify(draftData));
+      console.log('✅ SAVED DRAFT:', { key: draftKey, title: filteredData.title, images: imageDataUrls.length });
     } catch (error) {
       console.error('Failed to save draft:', error);
     }
@@ -179,14 +180,17 @@ export function useFormDraft<T extends Record<string, any>>(
   // Load draft on component mount
   useEffect(() => {
     const restoreDraft = async () => {
+      console.log('🔄 ATTEMPTING RESTORATION...');
       const draft = await loadDraft();
       if (draft) {
+        console.log('📦 DRAFT FOUND:', { title: draft.formData.title, images: draft.images.length });
         isRestoringRef.current = true;
         
         // Get current form data
         const currentFormData = form.getValues();
         
         // Restore form fields individually if they're empty but have saved data
+        let restoredFields = 0;
         Object.keys(draft.formData).forEach((key) => {
           try {
             const currentValue = currentFormData[key];
@@ -198,6 +202,7 @@ export function useFormDraft<T extends Record<string, any>>(
             
             if (isEmpty && hasSavedData) {
               form.setValue(key as any, savedValue);
+              restoredFields++;
             }
           } catch (error) {
             console.warn(`Failed to restore field ${key}:`, error);
@@ -217,12 +222,17 @@ export function useFormDraft<T extends Record<string, any>>(
               }
             }
             setImages(restoredFiles);
+            console.log('🎉 RESTORED:', { fields: restoredFields, images: restoredFiles.length });
           } catch (error) {
             console.error('Failed to restore images:', error);
           }
+        } else {
+          console.log('🎉 RESTORED:', { fields: restoredFields, images: 0 });
         }
 
         isRestoringRef.current = false;
+      } else {
+        console.log('❌ NO DRAFT FOUND');
       }
     };
 
