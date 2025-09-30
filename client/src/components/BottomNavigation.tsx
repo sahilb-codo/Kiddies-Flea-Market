@@ -17,9 +17,10 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   const previousUnreadCount = useRef(0);
 
   // Get unread message count
+  // Don't poll when user is creating a post to prevent page reloads
   const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ["/api/unread-count"],
-    refetchInterval: 5000, // Refresh every 5 seconds
+    refetchInterval: currentPage === "post" ? false : 5000, // Don't poll when posting
     staleTime: 0, // Make sure data is always fresh
   });
 
