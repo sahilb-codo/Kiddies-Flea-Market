@@ -21,10 +21,17 @@ export default function ImageUpload({
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
+    console.log('Files selected:', files.length);
     const totalImages = existingImages.length + images.length;
     const availableSlots = maxImages - totalImages;
     const newImages = [...images, ...files.slice(0, availableSlots)];
+    console.log('Calling onImagesChange with:', newImages.length, 'images');
     onImagesChange(newImages);
+    
+    // Clear the input so the same file can be selected again
+    if (event.target) {
+      event.target.value = '';
+    }
   };
 
   const removeImage = (index: number) => {

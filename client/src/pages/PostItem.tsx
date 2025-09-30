@@ -245,7 +245,9 @@ export default function PostItem() {
           <ImageUpload
             images={images}
             onImagesChange={(newImages) => {
+              console.log('PostItem: onImagesChange called with', newImages.length, 'images');
               setImages(newImages);
+              console.log('PostItem: setImages called, images state should update');
               if (newImages.length > 0) {
                 setImageError("");
               }
