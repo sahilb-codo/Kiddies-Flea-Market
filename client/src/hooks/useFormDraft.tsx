@@ -57,7 +57,6 @@ export function useFormDraft<T extends Record<string, any>>(
       };
 
       localStorage.setItem(draftKey, JSON.stringify(draftData));
-      console.log('✅ SAVED DRAFT:', { key: draftKey, title: filteredData.title, images: imageDataUrls.length });
     } catch (error) {
       console.error('Failed to save draft:', error);
     }
@@ -188,7 +187,6 @@ export function useFormDraft<T extends Record<string, any>>(
           };
 
           localStorage.setItem(draftKey, JSON.stringify(draftData));
-          console.log('🚨 EMERGENCY SAVE:', { title: filteredData.title, preservedImages: existingImages.length, currentImages: images.length });
         } catch (error) {
           console.error('Emergency save failed:', error);
         }
@@ -288,10 +286,8 @@ export function useFormDraft<T extends Record<string, any>>(
   // Load draft ONLY on component mount (not when images change!)
   useEffect(() => {
     const restoreDraft = async () => {
-      console.log('🔄 ATTEMPTING RESTORATION...');
       const draft = await loadDraft();
       if (draft) {
-        console.log('📦 DRAFT FOUND:', { title: draft.formData.title, images: draft.images.length });
         isRestoringRef.current = true;
         
         // Restore form fields
@@ -320,17 +316,12 @@ export function useFormDraft<T extends Record<string, any>>(
               }
             }
             setImages(restoredFiles);
-            console.log('🎉 RESTORED:', { fields: Object.keys(draft.formData).length, images: restoredFiles.length });
           } catch (error) {
             console.error('Failed to restore images:', error);
           }
-        } else {
-          console.log('🎉 RESTORED:', { fields: Object.keys(draft.formData).length, images: 0 });
         }
 
         isRestoringRef.current = false;
-      } else {
-        console.log('❌ NO DRAFT FOUND');
       }
     };
 

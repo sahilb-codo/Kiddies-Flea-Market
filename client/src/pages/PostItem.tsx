@@ -208,7 +208,7 @@ export default function PostItem() {
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-[60] px-4 py-3 border-b border-light-gray/50">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
