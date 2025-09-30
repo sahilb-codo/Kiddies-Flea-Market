@@ -177,7 +177,7 @@ export function useFormDraft<T extends Record<string, any>>(
     };
   }, [immediateSave]);
 
-  // Load draft on component mount
+  // Load draft ONLY on component mount (not when images change!)
   useEffect(() => {
     const restoreDraft = async () => {
       console.log('🔄 ATTEMPTING RESTORATION...');
@@ -186,31 +186,21 @@ export function useFormDraft<T extends Record<string, any>>(
         console.log('📦 DRAFT FOUND:', { title: draft.formData.title, images: draft.images.length });
         isRestoringRef.current = true;
         
-        // Get current form data
-        const currentFormData = form.getValues();
-        
-        // Restore form fields individually if they're empty but have saved data
-        let restoredFields = 0;
+        // Restore form fields
         Object.keys(draft.formData).forEach((key) => {
           try {
-            const currentValue = currentFormData[key];
             const savedValue = draft.formData[key];
             
-            // Only restore if current field is empty/default but we have saved data
-            const isEmpty = currentValue === "" || currentValue === false || currentValue === undefined || currentValue === null;
-            const hasSavedData = savedValue !== "" && savedValue !== false && savedValue !== undefined && savedValue !== null;
-            
-            if (isEmpty && hasSavedData) {
+            if (savedValue !== "" && savedValue !== false && savedValue !== undefined && savedValue !== null) {
               form.setValue(key as any, savedValue);
-              restoredFields++;
             }
           } catch (error) {
             console.warn(`Failed to restore field ${key}:`, error);
           }
         });
 
-        // Restore images only if no images are currently present but we have saved images
-        if (images.length === 0 && draft.images.length > 0 && draft.imageFiles) {
+        // Restore images
+        if (draft.images.length > 0 && draft.imageFiles) {
           try {
             const restoredFiles: File[] = [];
             for (let i = 0; i < draft.images.length; i++) {
@@ -222,12 +212,12 @@ export function useFormDraft<T extends Record<string, any>>(
               }
             }
             setImages(restoredFiles);
-            console.log('🎉 RESTORED:', { fields: restoredFields, images: restoredFiles.length });
+            console.log('🎉 RESTORED:', { fields: Object.keys(draft.formData).length, images: restoredFiles.length });
           } catch (error) {
             console.error('Failed to restore images:', error);
           }
         } else {
-          console.log('🎉 RESTORED:', { fields: restoredFields, images: 0 });
+          console.log('🎉 RESTORED:', { fields: Object.keys(draft.formData).length, images: 0 });
         }
 
         isRestoringRef.current = false;
@@ -237,7 +227,8 @@ export function useFormDraft<T extends Record<string, any>>(
     };
 
     restoreDraft();
-  }, [form, setImages, loadDraft, clearDraft, images, dataUrlToFile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run ONLY on mount, not when images/form changes!
 
   // Clear draft on successful submission
   const onSuccess = useCallback(() => {
