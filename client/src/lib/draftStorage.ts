@@ -35,22 +35,26 @@ class DraftStorage {
   }
 
   async saveImages(draftKey: string, files: File[]): Promise<void> {
-    if (files.length === 0) return;
-
     const db = await this.getDB();
     const transaction = db.transaction(STORE_NAME, 'readwrite');
     const store = transaction.objectStore(STORE_NAME);
+    const index = store.index('draftKey');
 
-    await this.clearImages(draftKey);
-
-    for (let i = 0; i < files.length; i++) {
-      const record: DraftImageRecord = {
-        draftKey,
-        index: i,
-        file: files[i]
-      };
-      store.put(record);
-    }
+    const clearRequest = index.getAllKeys(draftKey);
+    
+    clearRequest.onsuccess = () => {
+      const keys = clearRequest.result;
+      keys.forEach(key => store.delete(key));
+      
+      for (let i = 0; i < files.length; i++) {
+        const record: DraftImageRecord = {
+          draftKey,
+          index: i,
+          file: files[i]
+        };
+        store.put(record);
+      }
+    };
 
     return new Promise((resolve, reject) => {
       transaction.oncomplete = () => resolve();
