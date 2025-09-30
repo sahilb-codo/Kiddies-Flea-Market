@@ -1,17 +1,17 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { UseFormReturn } from 'react-hook-form';
+import { draftStorage } from '@/lib/draftStorage';
 
 interface FormDraftConfig {
-  key: string; // Unique key for this form type
-  ttlMinutes?: number; // Time to live in minutes, default 10
-  excludeFields?: string[]; // Fields to exclude from persistence
+  key: string;
+  ttlMinutes?: number;
+  excludeFields?: string[];
 }
 
 interface DraftData {
   formData: Record<string, any>;
-  images: string[]; // Store as data URLs or blob URLs
   timestamp: number;
-  imageFiles?: File[]; // Store image file metadata
+  imageCount: number;
 }
 
 export function useFormDraft<T extends Record<string, any>>(
@@ -26,10 +26,8 @@ export function useFormDraft<T extends Record<string, any>>(
 
   const draftKey = `form_draft_${key}`;
 
-  // Save draft to localStorage
   const saveDraft = useCallback(async (formData: T, imageFiles: File[]) => {
     try {
-      // Filter out excluded fields
       const filteredData = Object.keys(formData).reduce((acc, key) => {
         if (!excludeFields.includes(key)) {
           acc[key] = formData[key];
@@ -37,32 +35,22 @@ export function useFormDraft<T extends Record<string, any>>(
         return acc;
       }, {} as Record<string, any>);
 
-      // Convert images to data URLs for persistence
-      const imageDataUrls: string[] = [];
-      for (const file of imageFiles) {
-        const dataUrl = await fileToDataUrl(file);
-        imageDataUrls.push(dataUrl);
-      }
-
       const draftData: DraftData = {
         formData: filteredData,
-        images: imageDataUrls,
         timestamp: Date.now(),
-        imageFiles: imageFiles.map(file => ({
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          lastModified: file.lastModified
-        })) as any
+        imageCount: imageFiles.length
       };
 
       localStorage.setItem(draftKey, JSON.stringify(draftData));
+      
+      if (imageFiles.length > 0) {
+        await draftStorage.saveImages(draftKey, imageFiles);
+      }
     } catch (error) {
       console.error('Failed to save draft:', error);
     }
   }, [draftKey, excludeFields]);
 
-  // Load draft from localStorage
   const loadDraft = useCallback(async () => {
     try {
       const draftStr = localStorage.getItem(draftKey);
@@ -74,51 +62,31 @@ export function useFormDraft<T extends Record<string, any>>(
       const now = Date.now();
       const ttlMs = ttlMinutes * 60 * 1000;
 
-      // Check if draft has expired
       if (now - draftData.timestamp > ttlMs) {
         localStorage.removeItem(draftKey);
+        await draftStorage.clearImages(draftKey);
         return null;
       }
 
-      return draftData;
+      const images = await draftStorage.loadImages(draftKey);
+
+      return {
+        formData: draftData.formData,
+        images
+      };
     } catch (error) {
       console.error('Failed to load draft:', error);
       localStorage.removeItem(draftKey);
+      await draftStorage.clearImages(draftKey);
       return null;
     }
   }, [draftKey, ttlMinutes]);
 
-  // Clear draft
-  const clearDraft = useCallback(() => {
+  const clearDraft = useCallback(async () => {
     localStorage.removeItem(draftKey);
+    await draftStorage.clearImages(draftKey);
   }, [draftKey]);
 
-  // Convert data URL back to File
-  const dataUrlToFile = useCallback(async (dataUrl: string, fileName: string, fileType: string): Promise<File> => {
-    const response = await fetch(dataUrl);
-    const blob = await response.blob();
-    return new File([blob], fileName, { type: fileType });
-  }, []);
-
-  // Helper function to convert File to data URL
-  const fileToDataUrl = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  };
-
-  // Immediate save function (no debounce for critical use case)
-  const immediateSave = useCallback(() => {
-    if (!isRestoringRef.current) {
-      const formData = form.getValues();
-      saveDraft(formData, images);
-    }
-  }, [form, images, saveDraft]);
-
-  // Also keep a debounced save as fallback
   const debouncedSave = useCallback(() => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -129,10 +97,9 @@ export function useFormDraft<T extends Record<string, any>>(
         const formData = form.getValues();
         saveDraft(formData, images);
       }
-    }, 300); // Reduced to 300ms for faster save
+    }, 300);
   }, [form, images, saveDraft]);
 
-  // Watch form changes and save draft
   useEffect(() => {
     const subscription = form.watch(() => {
       debouncedSave();
@@ -141,61 +108,23 @@ export function useFormDraft<T extends Record<string, any>>(
     return () => subscription.unsubscribe();
   }, [form, debouncedSave]);
 
-  // Watch image changes and save draft IMMEDIATELY (images are critical!)
   useEffect(() => {
     if (!isRestoringRef.current && images.length > 0) {
-      // Save images immediately, not debounced - they're the slowest to save
       const formData = form.getValues();
       saveDraft(formData, images);
     }
   }, [images, form, saveDraft]);
 
-  // Critical: Save immediately when user switches away from app/page
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.hidden) {
-        // SYNCHRONOUS save - can't be interrupted by page termination
-        try {
-          const formData = form.getValues();
-          const filteredData = Object.keys(formData).reduce((acc, key) => {
-            if (!excludeFields.includes(key)) {
-              acc[key] = formData[key];
-            }
-            return acc;
-          }, {} as Record<string, any>);
-
-          // Try to preserve images from previous auto-save
-          let existingImages: string[] = [];
-          try {
-            const existingDraft = localStorage.getItem(draftKey);
-            if (existingDraft) {
-              const parsed = JSON.parse(existingDraft);
-              existingImages = parsed.images || [];
-            }
-          } catch {}
-
-          const draftData = {
-            formData: filteredData,
-            images: existingImages, // Preserve previously saved images
-            timestamp: Date.now(),
-            imageFiles: images.map(file => ({
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              lastModified: file.lastModified
-            }))
-          };
-
-          localStorage.setItem(draftKey, JSON.stringify(draftData));
-        } catch (error) {
-          console.error('Emergency save failed:', error);
-        }
+      if (document.hidden && !isRestoringRef.current) {
+        const formData = form.getValues();
+        saveDraft(formData, images);
       }
     };
 
     const handleBeforeUnload = () => {
-      // Same emergency save with image preservation
-      try {
+      if (!isRestoringRef.current) {
         const formData = form.getValues();
         const filteredData = Object.keys(formData).reduce((acc, key) => {
           if (!excludeFields.includes(key)) {
@@ -204,74 +133,23 @@ export function useFormDraft<T extends Record<string, any>>(
           return acc;
         }, {} as Record<string, any>);
 
-        // Preserve images from previous auto-save
-        let existingImages: string[] = [];
-        try {
-          const existingDraft = localStorage.getItem(draftKey);
-          if (existingDraft) {
-            const parsed = JSON.parse(existingDraft);
-            existingImages = parsed.images || [];
-          }
-        } catch {}
-
-        const draftData = {
+        const draftData: DraftData = {
           formData: filteredData,
-          images: existingImages, // Preserve previously saved images
           timestamp: Date.now(),
-          imageFiles: images.map(file => ({
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            lastModified: file.lastModified
-          }))
+          imageCount: images.length
         };
 
         localStorage.setItem(draftKey, JSON.stringify(draftData));
-      } catch (error) {
-        console.error('Emergency save failed:', error);
       }
     };
 
     const handlePageHide = () => {
-      // Same emergency save with image preservation
-      try {
+      if (!isRestoringRef.current) {
         const formData = form.getValues();
-        const filteredData = Object.keys(formData).reduce((acc, key) => {
-          if (!excludeFields.includes(key)) {
-            acc[key] = formData[key];
-          }
-          return acc;
-        }, {} as Record<string, any>);
-
-        // Preserve images from previous auto-save
-        let existingImages: string[] = [];
-        try {
-          const existingDraft = localStorage.getItem(draftKey);
-          if (existingDraft) {
-            const parsed = JSON.parse(existingDraft);
-            existingImages = parsed.images || [];
-          }
-        } catch {}
-
-        const draftData = {
-          formData: filteredData,
-          images: existingImages, // Preserve previously saved images
-          timestamp: Date.now(),
-          imageFiles: images.map(file => ({
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            lastModified: file.lastModified
-          }))
-        };
-
-        localStorage.setItem(draftKey, JSON.stringify(draftData));
-      } catch (error) {
-        console.error('Emergency save failed:', error);
+        saveDraft(formData, images);
       }
     };
 
-    // Add listeners for all scenarios where app might lose focus
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('pagehide', handlePageHide);
@@ -281,16 +159,14 @@ export function useFormDraft<T extends Record<string, any>>(
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('pagehide', handlePageHide);
     };
-  }, [form, images, draftKey, excludeFields]);
+  }, [form, images, draftKey, excludeFields, saveDraft]);
 
-  // Load draft ONLY on component mount (not when images change!)
   useEffect(() => {
     const restoreDraft = async () => {
       const draft = await loadDraft();
       if (draft) {
         isRestoringRef.current = true;
         
-        // Restore form fields
         Object.keys(draft.formData).forEach((key) => {
           try {
             const savedValue = draft.formData[key];
@@ -303,22 +179,8 @@ export function useFormDraft<T extends Record<string, any>>(
           }
         });
 
-        // Restore images
-        if (draft.images.length > 0 && draft.imageFiles) {
-          try {
-            const restoredFiles: File[] = [];
-            for (let i = 0; i < draft.images.length; i++) {
-              const dataUrl = draft.images[i];
-              const fileMetadata = draft.imageFiles[i];
-              if (fileMetadata) {
-                const file = await dataUrlToFile(dataUrl, fileMetadata.name, fileMetadata.type);
-                restoredFiles.push(file);
-              }
-            }
-            setImages(restoredFiles);
-          } catch (error) {
-            console.error('Failed to restore images:', error);
-          }
+        if (draft.images.length > 0) {
+          setImages(draft.images);
         }
 
         isRestoringRef.current = false;
@@ -326,15 +188,12 @@ export function useFormDraft<T extends Record<string, any>>(
     };
 
     restoreDraft();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Run ONLY on mount, not when images/form changes!
+  }, []);
 
-  // Clear draft on successful submission
   const onSuccess = useCallback(() => {
     clearDraft();
   }, [clearDraft]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (saveTimeoutRef.current) {
