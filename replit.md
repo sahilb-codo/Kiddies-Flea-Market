@@ -9,8 +9,11 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 **Draft Persistence & Performance Optimization (September 2025)**
 - Implemented comprehensive form draft persistence system for Post Item page (10-minute TTL)
-- Added immediate image save on upload to ensure images are captured before app switching
-- Emergency synchronous save when page becomes hidden preserves text and images
+- Switched from localStorage to IndexedDB for image storage to solve quota limitations (localStorage: 5-10MB → IndexedDB: 50MB+)
+- Created draftStorage module wrapping IndexedDB operations for reliable image persistence
+- Dual-storage architecture: localStorage for lightweight form data, IndexedDB for File objects
+- Fixed IndexedDB transaction lifecycle bug (TransactionInactiveError) by batching clear+save in single transaction
+- Fixed image deletion persistence - explicitly clears IndexedDB when all images removed
 - Disabled message count polling on Post page to prevent unnecessary reloads during item creation
 - Fixed header z-index issue where app install banner blocked Cancel button
 - Multi-layered save strategy: debounced auto-save (300ms), immediate image save, and emergency saves on visibilitychange/beforeunload/pagehide events
