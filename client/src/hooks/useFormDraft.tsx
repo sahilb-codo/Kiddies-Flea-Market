@@ -153,16 +153,94 @@ export function useFormDraft<T extends Record<string, any>>(
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        immediateSave();
+        // SYNCHRONOUS save - can't be interrupted by page termination
+        try {
+          const formData = form.getValues();
+          const filteredData = Object.keys(formData).reduce((acc, key) => {
+            if (!excludeFields.includes(key)) {
+              acc[key] = formData[key];
+            }
+            return acc;
+          }, {} as Record<string, any>);
+
+          // For images, we can only save references when page is being terminated
+          // Full image conversion would be too slow
+          const draftData = {
+            formData: filteredData,
+            images: [], // Images handled separately in main save
+            timestamp: Date.now(),
+            imageFiles: images.map(file => ({
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              lastModified: file.lastModified
+            }))
+          };
+
+          localStorage.setItem(draftKey, JSON.stringify(draftData));
+          console.log('🚨 EMERGENCY SAVE:', { title: filteredData.title, imageCount: images.length });
+        } catch (error) {
+          console.error('Emergency save failed:', error);
+        }
       }
     };
 
     const handleBeforeUnload = () => {
-      immediateSave();
+      // Same emergency save
+      try {
+        const formData = form.getValues();
+        const filteredData = Object.keys(formData).reduce((acc, key) => {
+          if (!excludeFields.includes(key)) {
+            acc[key] = formData[key];
+          }
+          return acc;
+        }, {} as Record<string, any>);
+
+        const draftData = {
+          formData: filteredData,
+          images: [],
+          timestamp: Date.now(),
+          imageFiles: images.map(file => ({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            lastModified: file.lastModified
+          }))
+        };
+
+        localStorage.setItem(draftKey, JSON.stringify(draftData));
+      } catch (error) {
+        console.error('Emergency save failed:', error);
+      }
     };
 
     const handlePageHide = () => {
-      immediateSave();
+      // Same emergency save
+      try {
+        const formData = form.getValues();
+        const filteredData = Object.keys(formData).reduce((acc, key) => {
+          if (!excludeFields.includes(key)) {
+            acc[key] = formData[key];
+          }
+          return acc;
+        }, {} as Record<string, any>);
+
+        const draftData = {
+          formData: filteredData,
+          images: [],
+          timestamp: Date.now(),
+          imageFiles: images.map(file => ({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            lastModified: file.lastModified
+          }))
+        };
+
+        localStorage.setItem(draftKey, JSON.stringify(draftData));
+      } catch (error) {
+        console.error('Emergency save failed:', error);
+      }
     };
 
     // Add listeners for all scenarios where app might lose focus
@@ -175,7 +253,7 @@ export function useFormDraft<T extends Record<string, any>>(
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('pagehide', handlePageHide);
     };
-  }, [immediateSave]);
+  }, [form, images, draftKey, excludeFields]);
 
   // Load draft ONLY on component mount (not when images change!)
   useEffect(() => {
