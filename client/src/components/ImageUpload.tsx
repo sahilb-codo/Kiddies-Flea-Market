@@ -19,19 +19,26 @@ export default function ImageUpload({
 }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    console.log('Files selected:', files.length);
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    
+    // iOS Safari fix: Files from albums may not be immediately available
+    // Wait a brief moment for the files to be ready
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    const files = Array.from(input.files || []);
+    
+    if (files.length === 0) {
+      return;
+    }
+    
     const totalImages = existingImages.length + images.length;
     const availableSlots = maxImages - totalImages;
     const newImages = [...images, ...files.slice(0, availableSlots)];
-    console.log('Calling onImagesChange with:', newImages.length, 'images');
     onImagesChange(newImages);
     
     // Clear the input so the same file can be selected again
-    if (event.target) {
-      event.target.value = '';
-    }
+    input.value = '';
   };
 
   const removeImage = (index: number) => {
