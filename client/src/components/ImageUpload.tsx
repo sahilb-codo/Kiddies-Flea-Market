@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ImageUploadProps {
   images: File[];
@@ -18,23 +19,67 @@ export default function ImageUpload({
   maxImages = 3 
 }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const validateFile = (file: File): Promise<boolean> => {
+    return new Promise((resolve) => {
+      // First check: File must have size
+      if (!file || file.size === 0) {
+        console.log('File validation failed: 0 bytes');
+        resolve(false);
+        return;
+      }
+
+      // Second check: Try to read the file to ensure it's actually accessible
+      const reader = new FileReader();
+      
+      reader.onload = () => {
+        console.log('File validation success:', file.name, file.size);
+        resolve(true);
+      };
+      
+      reader.onerror = () => {
+        console.log('File validation failed: Cannot read file');
+        resolve(false);
+      };
+      
+      // Attempt to read just a small portion to verify accessibility
+      reader.readAsDataURL(file.slice(0, 1024));
+    });
+  };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
-    
-    // iOS Safari fix: Files from albums may not be immediately available
-    // Wait a brief moment for the files to be ready
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
     const files = Array.from(input.files || []);
     
     if (files.length === 0) {
       return;
     }
     
+    // Validate all files
+    const validationResults = await Promise.all(
+      files.map(file => validateFile(file))
+    );
+    
+    const validFiles = files.filter((_, index) => validationResults[index]);
+    const invalidCount = files.length - validFiles.length;
+    
+    if (invalidCount > 0) {
+      toast({
+        title: "Some images couldn't be loaded",
+        description: "Please try selecting from 'Recents' or 'Camera Roll' instead of albums. Some cloud photos may not be ready to upload.",
+        variant: "destructive",
+      });
+    }
+    
+    if (validFiles.length === 0) {
+      input.value = '';
+      return;
+    }
+    
     const totalImages = existingImages.length + images.length;
     const availableSlots = maxImages - totalImages;
-    const newImages = [...images, ...files.slice(0, availableSlots)];
+    const newImages = [...images, ...validFiles.slice(0, availableSlots)];
     onImagesChange(newImages);
     
     // Clear the input so the same file can be selected again
