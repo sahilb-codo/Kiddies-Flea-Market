@@ -49,7 +49,7 @@ export default function ImageUpload({
     });
   };
 
-  const processFiles = async (input: HTMLInputElement) => {
+  const processFiles = async (input: HTMLInputElement, eventType: string) => {
     // Prevent double-processing
     if (processingRef.current) {
       console.log('ImageUpload: Already processing, skipping');
@@ -57,14 +57,14 @@ export default function ImageUpload({
     }
     
     if (!input.files || input.files.length === 0) {
-      console.log('ImageUpload: No files to process');
+      console.log('ImageUpload: No files to process (event:', eventType, ')');
       return;
     }
     
     processingRef.current = true;
     
     const files = Array.from(input.files);
-    console.log('ImageUpload: Processing', files.length, 'files');
+    console.log('ImageUpload: Processing', files.length, 'files from', eventType, 'event');
     
     // Validate all files
     const validationResults = await Promise.all(
@@ -95,7 +95,11 @@ export default function ImageUpload({
     
     // Clear the input so the same file can be selected again
     input.value = '';
-    processingRef.current = false;
+    
+    // Small delay before allowing next processing
+    setTimeout(() => {
+      processingRef.current = false;
+    }, 500);
   };
 
   // iOS Safari fix: listen to both change AND blur events
@@ -105,7 +109,7 @@ export default function ImageUpload({
 
     const handleEvent = (e: Event) => {
       console.log('ImageUpload: Event triggered:', e.type);
-      processFiles(input);
+      processFiles(input, e.type);
     };
 
     // Add both event listeners
