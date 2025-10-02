@@ -218,7 +218,10 @@ export default function PostItem() {
           <Button
             variant="ghost"
             className="text-primary-teal font-medium"
-            onClick={() => setLocation("/")}
+            onClick={() => {
+              clearDraft();
+              setLocation("/");
+            }}
           >
             {t('actions.cancel')}
           </Button>

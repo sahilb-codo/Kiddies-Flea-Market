@@ -147,7 +147,7 @@ export default function ImageUpload({
         type="file"
         accept="image/*"
         multiple
-        className="hidden"
+        className="absolute opacity-0 w-0 h-0 -z-10"
       />
 
       {/* Always show exactly 3 slots */}
