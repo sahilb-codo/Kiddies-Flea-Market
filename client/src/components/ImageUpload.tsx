@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ export default function ImageUpload({
 }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const processingRef = useRef(false);
 
   const validateFile = (file: File): Promise<boolean> => {
     return new Promise((resolve) => {
@@ -48,13 +49,22 @@ export default function ImageUpload({
     });
   };
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const input = event.target;
-    const files = Array.from(input.files || []);
-    
-    if (files.length === 0) {
+  const processFiles = async (input: HTMLInputElement) => {
+    // Prevent double-processing
+    if (processingRef.current) {
+      console.log('ImageUpload: Already processing, skipping');
       return;
     }
+    
+    if (!input.files || input.files.length === 0) {
+      console.log('ImageUpload: No files to process');
+      return;
+    }
+    
+    processingRef.current = true;
+    
+    const files = Array.from(input.files);
+    console.log('ImageUpload: Processing', files.length, 'files');
     
     // Validate all files
     const validationResults = await Promise.all(
@@ -64,6 +74,8 @@ export default function ImageUpload({
     const validFiles = files.filter((_, index) => validationResults[index]);
     const invalidCount = files.length - validFiles.length;
     
+    console.log('ImageUpload: Validation complete. Valid:', validFiles.length, 'Invalid:', invalidCount);
+    
     if (invalidCount > 0) {
       toast({
         title: "Some images couldn't be loaded",
@@ -72,19 +84,39 @@ export default function ImageUpload({
       });
     }
     
-    if (validFiles.length === 0) {
-      input.value = '';
-      return;
+    if (validFiles.length > 0) {
+      const totalImages = existingImages.length + images.length;
+      const availableSlots = maxImages - totalImages;
+      const newImages = [...images, ...validFiles.slice(0, availableSlots)];
+      
+      console.log('ImageUpload: Adding', newImages.length - images.length, 'new images');
+      onImagesChange(newImages);
     }
-    
-    const totalImages = existingImages.length + images.length;
-    const availableSlots = maxImages - totalImages;
-    const newImages = [...images, ...validFiles.slice(0, availableSlots)];
-    onImagesChange(newImages);
     
     // Clear the input so the same file can be selected again
     input.value = '';
+    processingRef.current = false;
   };
+
+  // iOS Safari fix: listen to both change AND blur events
+  useEffect(() => {
+    const input = fileInputRef.current;
+    if (!input) return;
+
+    const handleEvent = (e: Event) => {
+      console.log('ImageUpload: Event triggered:', e.type);
+      processFiles(input);
+    };
+
+    // Add both event listeners
+    input.addEventListener('change', handleEvent);
+    input.addEventListener('blur', handleEvent);
+
+    return () => {
+      input.removeEventListener('change', handleEvent);
+      input.removeEventListener('blur', handleEvent);
+    };
+  }, [images, existingImages, maxImages, onImagesChange]);
 
   const removeImage = (index: number) => {
     const newImages = images.filter((_, i) => i !== index);
@@ -111,7 +143,6 @@ export default function ImageUpload({
         type="file"
         accept="image/*"
         multiple
-        onChange={handleFileSelect}
         className="hidden"
       />
 
