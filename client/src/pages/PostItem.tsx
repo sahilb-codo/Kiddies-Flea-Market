@@ -106,6 +106,11 @@ export default function PostItem() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  // Track images state changes
+  useEffect(() => {
+    console.log('PostItem: images state changed, count:', images.length);
+  }, [images]);
+
   // Sync local state with form values (important for draft restoration)
   useEffect(() => {
     const subscription = form.watch((value) => {
@@ -245,7 +250,9 @@ export default function PostItem() {
           <ImageUpload
             images={images}
             onImagesChange={(newImages) => {
+              console.log('PostItem: onImagesChange called. Current:', images.length, 'New:', newImages.length);
               setImages(newImages);
+              console.log('PostItem: setImages called');
               if (newImages.length > 0) {
                 setImageError("");
               }
