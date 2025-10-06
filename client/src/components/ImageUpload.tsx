@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Camera as CapacitorCamera } from '@capacitor/camera';
+import { CameraResultType, CameraSource } from '@capacitor/camera';
 
 interface ImageUploadProps {
   images: File[];
@@ -21,6 +23,14 @@ export default function ImageUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const processingRef = useRef(false);
+  const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const filesReceivedRef = useRef(false);
+
+  // Detect iOS Safari
+  const isIOS = () => {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  };
 
   const validateFile = (file: File): Promise<boolean> => {
     return new Promise((resolve) => {
