@@ -161,6 +161,17 @@ export default function ImageUpload({
         return;
       }
 
+      // Check if Capacitor Camera is available (only in native app)
+      if (!CapacitorCamera.pickImages) {
+        console.log('ImageUpload: Capacitor Camera not available (web environment)');
+        toast({
+          title: "Album selection not available",
+          description: "Please select from 'Photos' or 'Recents'. Album selection works in the native app.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const result = await CapacitorCamera.pickImages({
         quality: 90,
         limit: availableSlots,
