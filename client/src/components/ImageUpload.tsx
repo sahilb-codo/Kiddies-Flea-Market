@@ -71,6 +71,13 @@ export default function ImageUpload({
       return;
     }
     
+    // Cancel fallback timeout since files arrived
+    if (fallbackTimeoutRef.current) {
+      clearTimeout(fallbackTimeoutRef.current);
+      fallbackTimeoutRef.current = null;
+    }
+    filesReceivedRef.current = true;
+    
     processingRef.current = true;
     
     const files = Array.from(input.files);
@@ -144,8 +151,69 @@ export default function ImageUpload({
     }
   };
 
+  const useCapacitorFallback = async () => {
+    console.log('ImageUpload: Using Capacitor fallback for iOS');
+    try {
+      const totalImages = existingImages.length + images.length;
+      const availableSlots = maxImages - totalImages;
+      
+      if (availableSlots <= 0) {
+        return;
+      }
+
+      const result = await CapacitorCamera.pickImages({
+        quality: 90,
+        limit: availableSlots,
+      });
+
+      if (result.photos && result.photos.length > 0) {
+        // Convert Capacitor photos to File objects
+        const filePromises = result.photos.map(async (photo, index) => {
+          const response = await fetch(photo.webPath!);
+          const blob = await response.blob();
+          return new File([blob], `photo-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
+        });
+
+        const newFiles = await Promise.all(filePromises);
+        const validFiles: File[] = [];
+        
+        // Validate each file
+        for (const file of newFiles) {
+          const isValid = await validateFile(file);
+          if (isValid) {
+            validFiles.push(file);
+          }
+        }
+
+        if (validFiles.length > 0) {
+          const newImages = [...images, ...validFiles.slice(0, availableSlots)];
+          console.log('ImageUpload: Added', validFiles.length, 'images via Capacitor');
+          onImagesChange(newImages);
+        }
+      }
+    } catch (error) {
+      console.error('ImageUpload: Capacitor fallback failed', error);
+      toast({
+        title: "Could not select images",
+        description: "Please try again",
+        variant: "destructive",
+      });
+    }
+  };
+
   const triggerFileSelect = () => {
+    filesReceivedRef.current = false;
     fileInputRef.current?.click();
+    
+    // iOS Safari workaround: If no files received within 750ms, use Capacitor
+    if (isIOS()) {
+      fallbackTimeoutRef.current = setTimeout(() => {
+        if (!filesReceivedRef.current) {
+          console.log('ImageUpload: No files received after 750ms, triggering Capacitor fallback');
+          useCapacitorFallback();
+        }
+      }, 750);
+    }
   };
 
   const totalImages = existingImages.length + images.length;
