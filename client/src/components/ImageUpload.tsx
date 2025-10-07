@@ -165,9 +165,9 @@ export default function ImageUpload({
       if (!CapacitorCamera.pickImages) {
         console.log('ImageUpload: Capacitor Camera not available (web environment)');
         toast({
-          title: "Album selection not available",
-          description: "Please select from 'Photos' or 'Recents'. Album selection works in the native app.",
-          variant: "destructive",
+          title: "Please use Photos or Recents",
+          description: "Select images from 'Photos' or 'Recents' tab instead of Albums for best results.",
+          variant: "default",
         });
         return;
       }
