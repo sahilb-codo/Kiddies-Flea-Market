@@ -10,6 +10,13 @@
   "scope": "/",
   "categories": ["shopping", "business"],
   "lang": "en",
+  "prefer_related_applications": false,
+  "protocol_handlers": [
+    {
+      "protocol": "web+kiddies",
+      "url": "/?target=%s"
+    }
+  ],
   "icons": [
     {
       "src": "/icon-192.png?v=5",
