@@ -17,6 +17,21 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
   console.log(`📧 Subject: ${subject}`);
   console.log(`📧 From: ${process.env.NOTIFICATION_FROM_EMAIL || 'support@kiddiesfleamarket.ch'}`);
 
+  // Get the correct app URL for unsubscribe links
+  const getAppUrl = () => {
+    if (process.env.NODE_ENV === 'production' || process.env.PRODUCTION_DOMAIN) {
+      return 'https://kiddiesfleamarket.ch';
+    }
+    if (process.env.REPLIT_DOMAINS) {
+      const domains = process.env.REPLIT_DOMAINS.split(',');
+      const mainDomain = domains.find(d => !d.includes('url')) || domains[0];
+      return `https://${mainDomain}`;
+    }
+    return 'http://localhost:5000';
+  };
+
+  const appUrl = getAppUrl();
+
   try {
     const result = await mailService.send({
       to,
@@ -36,7 +51,7 @@ async function sendNotificationEmail(to: string, subject: string, text: string, 
         'X-Priority': '3',
         'X-MSMail-Priority': 'Normal',
         'Importance': 'Normal',
-        'List-Unsubscribe': `<https://${process.env.REPLIT_DOMAINS ? process.env.REPLIT_DOMAINS.split(',')[0] : 'kiddiesfleamarket.ch'}/profile/settings>`,
+        'List-Unsubscribe': `<${appUrl}/profile/settings>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         'X-Entity-ID': 'kiddiesfleamarket.ch',
         'X-Mailer': 'Kiddies Flea Market v1.0'
@@ -84,6 +99,24 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
 
     const subject = `New message about "${data.itemTitle}" - Kiddies Flea Market`;
     
+    // Get the correct app URL (production domain or dev domain)
+    const getAppUrl = () => {
+      // Production domain
+      if (process.env.NODE_ENV === 'production' || process.env.PRODUCTION_DOMAIN) {
+        return 'https://kiddiesfleamarket.ch';
+      }
+      // Dev environment - use first Replit domain
+      if (process.env.REPLIT_DOMAINS) {
+        const domains = process.env.REPLIT_DOMAINS.split(',');
+        // Find the main domain (not url1642 subdomain)
+        const mainDomain = domains.find(d => !d.includes('url')) || domains[0];
+        return `https://${mainDomain}`;
+      }
+      return 'http://localhost:5000';
+    };
+
+    const appUrl = getAppUrl();
+
     const htmlContent = `
       <!DOCTYPE html>
       <html lang="en">
@@ -101,7 +134,7 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
                 <tr>
                   <td style="background: #7BA5A3; padding: 15px 20px; text-align: center;">
                     <div style="display: inline-flex; align-items: center; justify-content: center; gap: 12px;">
-                      <img src="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/logo.png" 
+                      <img src="${appUrl}/logo.png" 
                            alt="Kiddies Flea Market Logo" 
                            style="width: 48px; height: 48px; vertical-align: middle;">
                       <div style="text-align: left;">
@@ -124,7 +157,7 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
                     </div>
                     
                     <div style="text-align: center; margin: 35px 0;">
-                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/messages/${data.conversationId}" 
+                      <a href="${appUrl}/messages/${data.conversationId}" 
                          style="background: #7BA5A3; color: white; padding: 15px 35px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold; font-size: 16px;">
                         Reply to Message
                       </a>
@@ -139,9 +172,9 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
                       You're receiving this because you have email notifications enabled for new messages.
                     </p>
                     <p style="margin: 0 0 20px 0; color: #666; font-size: 14px;">
-                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/profile/settings" 
+                      <a href="${appUrl}/profile/settings" 
                          style="color: #7BA5A3; text-decoration: underline;">Change notification preferences</a> | 
-                      <a href="${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'https://kiddiesfleamarket.ch'}/profile/settings" 
+                      <a href="${appUrl}/profile/settings" 
                          style="color: #7BA5A3; text-decoration: underline;">Unsubscribe</a>
                     </p>
                     <p style="margin: 0; color: #999; font-size: 12px; line-height: 1.4;">
@@ -166,7 +199,7 @@ export async function sendMessageEmailNotification(data: MessageNotificationData
       About: ${data.itemTitle}
       Message: "${data.messagePreview}"
       
-      Reply at: ${process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'http://localhost:5000'}/messages/${data.conversationId}
+      Reply at: ${appUrl}/messages/${data.conversationId}
       
       You can change your notification preferences in your profile settings.
     `;
