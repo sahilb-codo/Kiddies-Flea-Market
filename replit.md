@@ -7,6 +7,14 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**Email & Deep Linking Improvements (October 2025)**
+- Fixed email notification URLs to use correct domain (kiddiesfleamarket.ch) instead of SendGrid subdomain (url1642)
+- Added iOS Capacitor Camera fallback for photo selection from Albums/Collections (addresses WebKit bug 273458)
+- Implemented deep linking preparation with Apple App Site Association file for future native app
+- Added iOS Smart Banner support for native app detection when published
+- Clear draft system now properly clears when Cancel button is clicked
+- **Known Limitation**: PWAs cannot auto-open from email links (iOS Safari restriction) - works only in true native apps
+
 **Draft Persistence & Performance Optimization (September 2025)**
 - Implemented comprehensive form draft persistence system for Post Item page (10-minute TTL)
 - Switched from localStorage to IndexedDB for image storage to solve quota limitations (localStorage: 5-10MB → IndexedDB: 50MB+)
