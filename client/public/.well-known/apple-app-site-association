@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.kiddiesfleamarket.app",
+        "paths": [
+          "/messages/*",
+          "/item/*",
+          "/profile/*",
+          "/community/*"
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "TEAMID.com.kiddiesfleamarket.app"
+    ]
+  }
+}
