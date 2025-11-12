@@ -24,10 +24,10 @@ export default function Landing() {
       return;
     }
     
-    // Save both language and location preferences before login
+    // Save both language and location preferences before signup
     localStorage.setItem('language', i18n.language);
     localStorage.setItem('selectedCity', selectedCity);
-    window.location.href = "/api/login";
+    window.location.href = "/signup";
   };
 
   return (
