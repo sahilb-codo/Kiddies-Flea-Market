@@ -49,115 +49,122 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream flex flex-col">
-      <div className="absolute top-4 left-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setLocation("/")}
-          className="text-text-secondary hover:text-primary-teal"
-          data-testid="back-to-landing"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {i18n.language === 'de' ? 'Zurück' : 'Back'}
-        </Button>
-      </div>
-
-      <div className="absolute top-4 right-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={toggleLanguage}
-          className="text-text-secondary hover:text-primary-teal"
-          data-testid="toggle-language"
-        >
-          <Globe className="w-4 h-4 mr-2" />
-          {i18n.language === 'de' ? 'EN' : 'DE'}
-        </Button>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center px-6 py-8">
-        <Card className="w-full max-w-md border-0 shadow-lg">
-          <CardHeader className="text-center pb-4">
-            <div className="flex justify-center mb-4">
-              <img 
-                src={logoPath} 
-                alt="Kiddies Flea Market" 
-                className="h-20 w-20 object-contain"
+    <div className="min-h-screen bg-bg-cream flex items-center justify-center p-4">
+      <Card className="w-full max-w-md border-0 shadow-lg">
+        <CardHeader className="space-y-4 pb-4">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/")}
+              className="text-text-secondary hover:text-primary-teal -ml-2"
+              data-testid="back-to-landing"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              {i18n.language === 'de' ? 'Zurück' : 'Back'}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={toggleLanguage}
+              className="text-text-secondary hover:text-primary-teal -mr-2"
+              data-testid="toggle-language"
+            >
+              <Globe className="w-4 h-4 mr-1" />
+              {i18n.language === 'de' ? 'EN' : 'DE'}
+            </Button>
+          </div>
+          
+          <div className="flex justify-center">
+            <img 
+              src={logoPath} 
+              alt="Kiddies Flea Market" 
+              className="h-20 w-20 object-contain"
+            />
+          </div>
+          
+          <CardTitle className="text-2xl text-primary-teal text-center">
+            {i18n.language === 'de' ? 'Anmelden' : 'Login'}
+          </CardTitle>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">
+                {i18n.language === 'de' ? 'E-Mail' : 'Email'}
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder={i18n.language === 'de' ? 'deine@email.com' : 'your@email.com'}
+                className="h-12"
+                data-testid="input-email"
               />
             </div>
-            <CardTitle className="text-2xl text-primary-teal">
-              {i18n.language === 'de' ? 'Anmelden' : 'Login'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">
-                  {i18n.language === 'de' ? 'E-Mail' : 'Email'}
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  placeholder={i18n.language === 'de' ? 'deine@email.com' : 'your@email.com'}
-                  className="h-12"
-                  data-testid="input-email"
-                />
-              </div>
 
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
                 <Label htmlFor="password">
                   {i18n.language === 'de' ? 'Passwort' : 'Password'}
                 </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  placeholder={i18n.language === 'de' ? 'Passwort eingeben' : 'Enter password'}
-                  className="h-12"
-                  data-testid="input-password"
-                />
-              </div>
-
-              {error && (
-                <p className="text-sm text-red-500 text-center" data-testid="error-message">
-                  {error}
-                </p>
-              )}
-
-              <Button
-                type="submit"
-                className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white h-12"
-                disabled={loading}
-                data-testid="button-login"
-              >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                  i18n.language === 'de' ? 'Anmelden' : 'Login'
-                )}
-              </Button>
-
-              <div className="text-center text-sm text-text-secondary">
-                {i18n.language === 'de' ? 'Noch kein Konto?' : "Don't have an account?"}{' '}
                 <button
                   type="button"
-                  onClick={() => setLocation("/signup")}
-                  className="text-primary-teal hover:underline font-medium"
-                  data-testid="link-signup"
+                  onClick={() => setLocation("/forgot-password")}
+                  className="text-sm text-primary-teal hover:underline"
+                  data-testid="link-forgot-password"
                 >
-                  {i18n.language === 'de' ? 'Registrieren' : 'Sign up'}
+                  {i18n.language === 'de' ? 'Vergessen?' : 'Forgot?'}
                 </button>
               </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder={i18n.language === 'de' ? 'Passwort eingeben' : 'Enter password'}
+                className="h-12"
+                data-testid="input-password"
+              />
+            </div>
+
+            {error && (
+              <p className="text-sm text-red-500 text-center" data-testid="error-message">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white h-12"
+              disabled={loading}
+              data-testid="button-login"
+            >
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              ) : (
+                i18n.language === 'de' ? 'Anmelden' : 'Login'
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-text-secondary">
+              {i18n.language === 'de' ? 'Noch kein Konto?' : "Don't have an account?"}{' '}
+              <button
+                type="button"
+                onClick={() => setLocation("/signup")}
+                className="text-primary-teal hover:underline font-medium"
+                data-testid="link-signup"
+              >
+                {i18n.language === 'de' ? 'Registrieren' : 'Sign Up'}
+              </button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

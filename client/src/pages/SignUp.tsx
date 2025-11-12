@@ -71,179 +71,176 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream flex flex-col">
-      <div className="absolute top-4 left-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setLocation("/")}
-          className="text-text-secondary hover:text-primary-teal"
-          data-testid="back-to-landing"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {i18n.language === 'de' ? 'Zurück' : 'Back'}
-        </Button>
-      </div>
+    <div className="min-h-screen bg-bg-cream flex items-center justify-center p-4">
+      <Card className="w-full max-w-md border-0 shadow-lg">
+        <CardHeader className="space-y-4 pb-4">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/")}
+              className="text-text-secondary hover:text-primary-teal -ml-2"
+              data-testid="back-to-landing"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              {i18n.language === 'de' ? 'Zurück' : 'Back'}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={toggleLanguage}
+              className="text-text-secondary hover:text-primary-teal -mr-2"
+              data-testid="toggle-language"
+            >
+              <Globe className="w-4 h-4 mr-1" />
+              {i18n.language === 'de' ? 'EN' : 'DE'}
+            </Button>
+          </div>
+          
+          <div className="flex justify-center">
+            <img 
+              src={logoPath} 
+              alt="Kiddies Flea Market" 
+              className="h-20 w-20 object-contain"
+            />
+          </div>
+          
+          <CardTitle className="text-2xl text-primary-teal text-center">
+            {i18n.language === 'de' ? 'Registrieren' : 'Sign Up'}
+          </CardTitle>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleSignUp} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="firstName">
+                  {i18n.language === 'de' ? 'Vorname' : 'First Name'}
+                </Label>
+                <Input
+                  id="firstName"
+                  type="text"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  required
+                  className="h-12"
+                  data-testid="input-firstname"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lastName">
+                  {i18n.language === 'de' ? 'Nachname' : 'Last Name'}
+                </Label>
+                <Input
+                  id="lastName"
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  required
+                  className="h-12"
+                  data-testid="input-lastname"
+                />
+              </div>
+            </div>
 
-      <div className="absolute top-4 right-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={toggleLanguage}
-          className="text-text-secondary hover:text-primary-teal"
-          data-testid="toggle-language"
-        >
-          <Globe className="w-4 h-4 mr-2" />
-          {i18n.language === 'de' ? 'EN' : 'DE'}
-        </Button>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center px-6 py-8">
-        <Card className="w-full max-w-md border-0 shadow-lg">
-          <CardHeader className="text-center pb-4">
-            <div className="flex justify-center mb-4">
-              <img 
-                src={logoPath} 
-                alt="Kiddies Flea Market" 
-                className="h-20 w-20 object-contain"
+            <div className="space-y-2">
+              <Label htmlFor="email">
+                {i18n.language === 'de' ? 'E-Mail' : 'Email'}
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder={i18n.language === 'de' ? 'deine@email.com' : 'your@email.com'}
+                className="h-12"
+                data-testid="input-email"
               />
             </div>
-            <CardTitle className="text-2xl text-primary-teal">
-              {i18n.language === 'de' ? 'Registrieren' : 'Sign Up'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName">
-                    {i18n.language === 'de' ? 'Vorname' : 'First Name'}
-                  </Label>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    required
-                    className="h-12"
-                    data-testid="input-firstname"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName">
-                    {i18n.language === 'de' ? 'Nachname' : 'Last Name'}
-                  </Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    required
-                    className="h-12"
-                    data-testid="input-lastname"
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">
-                  {i18n.language === 'de' ? 'E-Mail' : 'Email'}
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  placeholder={i18n.language === 'de' ? 'deine@email.com' : 'your@email.com'}
-                  className="h-12"
-                  data-testid="input-email"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">
+                {i18n.language === 'de' ? 'Passwort (min. 8 Zeichen)' : 'Password (min. 8 characters)'}
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder={i18n.language === 'de' ? 'Passwort eingeben' : 'Enter password'}
+                className="h-12"
+                data-testid="input-password"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">
-                  {i18n.language === 'de' ? 'Passwort (min. 8 Zeichen)' : 'Password (min. 8 characters)'}
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  placeholder={i18n.language === 'de' ? 'Passwort eingeben' : 'Enter password'}
-                  className="h-12"
-                  data-testid="input-password"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="city">
-                  {i18n.language === 'de' ? 'Stadt' : 'City'}
-                </Label>
-                <Select value={selectedCity} onValueChange={setSelectedCity}>
-                  <SelectTrigger className="w-full h-12" data-testid="select-city">
-                    <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SWISS_CITIES.map((city) => (
-                      <SelectItem key={city.id} value={city.id}>
-                        <div className="flex items-center justify-between w-full">
-                          <span className="font-medium mr-3">{getCityDisplayName(city, i18n.language)}</span>
-                          <span className="text-xs text-text-secondary bg-gray-100 px-2 py-0.5 rounded">
-                            {city.canton}
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {selectedCity && (
-                  <div className="p-3 bg-primary-teal/5 rounded-lg border border-primary-teal/10">
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="w-4 h-4 text-primary-teal flex-shrink-0" />
-                      <p className="text-sm text-primary-teal font-medium">
-                        {getCityRegionDisplay(selectedCity, i18n.language)}
-                      </p>
-                    </div>
+            <div className="space-y-2">
+              <Label htmlFor="city">
+                {i18n.language === 'de' ? 'Stadt' : 'City'}
+              </Label>
+              <Select value={selectedCity} onValueChange={setSelectedCity}>
+                <SelectTrigger className="w-full h-12" data-testid="select-city">
+                  <SelectValue placeholder={i18n.language === 'de' ? 'Stadt auswählen...' : 'Select city...'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {SWISS_CITIES.map((city) => (
+                    <SelectItem key={city.id} value={city.id}>
+                      <div className="flex items-center justify-between w-full">
+                        <span className="font-medium mr-3">{getCityDisplayName(city, i18n.language)}</span>
+                        <span className="text-xs text-text-secondary bg-gray-100 px-2 py-0.5 rounded">
+                          {city.canton}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedCity && (
+                <div className="p-3 bg-primary-teal/5 rounded-lg border border-primary-teal/10">
+                  <div className="flex items-center space-x-2">
+                    <MapPin className="w-4 h-4 text-primary-teal flex-shrink-0" />
+                    <p className="text-sm text-primary-teal font-medium">
+                      {getCityRegionDisplay(selectedCity, i18n.language)}
+                    </p>
                   </div>
-                )}
-              </div>
-
-              {error && (
-                <p className="text-sm text-red-500 text-center" data-testid="error-message">
-                  {error}
-                </p>
+                </div>
               )}
+            </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white h-12"
-                disabled={loading}
-                data-testid="button-signup"
+            {error && (
+              <p className="text-sm text-red-500 text-center" data-testid="error-message">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white h-12"
+              disabled={loading}
+              data-testid="button-signup"
+            >
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              ) : (
+                i18n.language === 'de' ? 'Registrieren' : 'Sign Up'
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-text-secondary">
+              {i18n.language === 'de' ? 'Hast du bereits ein Konto?' : "Already have an account?"}{' '}
+              <button
+                type="button"
+                onClick={() => setLocation("/login")}
+                className="text-primary-teal hover:underline font-medium"
+                data-testid="link-login"
               >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                  i18n.language === 'de' ? 'Registrieren' : 'Sign Up'
-                )}
-              </Button>
-
-              <div className="text-center text-sm text-text-secondary">
-                {i18n.language === 'de' ? 'Hast du bereits ein Konto?' : "Already have an account?"}{' '}
-                <button
-                  type="button"
-                  onClick={() => setLocation("/login")}
-                  className="text-primary-teal hover:underline font-medium"
-                  data-testid="link-login"
-                >
-                  {i18n.language === 'de' ? 'Anmelden' : 'Login'}
-                </button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+                {i18n.language === 'de' ? 'Anmelden' : 'Login'}
+              </button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

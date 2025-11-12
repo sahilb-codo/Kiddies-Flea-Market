@@ -4,8 +4,13 @@ import { storage } from './storage';
 import type { Express, RequestHandler } from 'express';
 import session from 'express-session';
 import connectPg from 'connect-pg-simple';
+import sgMail from '@sendgrid/mail';
 
 const SALT_ROUNDS = 12;
+
+if (process.env.SENDGRID_API_KEY) {
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+}
 
 function generateUserId(): string {
   return randomBytes(16).toString('hex');
@@ -83,6 +88,181 @@ export async function loginUser(email: string, password: string) {
   return user;
 }
 
+export async function generatePasswordResetToken(email: string) {
+  const user = await storage.getUserByEmail(email);
+  
+  if (!user) {
+    throw new Error('User not found');
+  }
+
+  const resetToken = randomBytes(32).toString('hex');
+  const resetExpires = new Date(Date.now() + 3600000); // 1 hour from now
+
+  await storage.setPasswordResetToken(user.id, resetToken, resetExpires);
+
+  return { user, resetToken };
+}
+
+export async function sendPasswordResetEmail(email: string, resetToken: string, userName: string, language: string = 'de') {
+  const resetUrl = `https://kiddiesfleamarket.ch/reset-password?token=${resetToken}`;
+  
+  const subject = language === 'de' 
+    ? 'Passwort zurücksetzen - Kiddies Flea Market'
+    : 'Reset Your Password - Kiddies Flea Market';
+  
+  const htmlContent = language === 'de' ? `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f9fafb;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; padding: 40px 20px;">
+        <tr>
+          <td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); max-width: 600px;">
+              <tr>
+                <td style="padding: 40px 40px 30px 40px; text-align: center; border-bottom: 1px solid #e5e7eb;">
+                  <h1 style="margin: 0; color: #047857; font-size: 24px;">Passwort zurücksetzen</h1>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 40px;">
+                  <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    Hallo ${userName},
+                  </p>
+                  <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    Wir haben eine Anfrage zum Zurücksetzen deines Passworts für dein Kiddies Flea Market Konto erhalten.
+                  </p>
+                  <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    Klicke auf den Button unten, um ein neues Passwort zu erstellen:
+                  </p>
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td align="center" style="padding: 0 0 30px 0;">
+                        <a href="${resetUrl}" style="display: inline-block; padding: 14px 32px; background-color: #047857; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">Passwort zurücksetzen</a>
+                      </td>
+                    </tr>
+                  </table>
+                  <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px; line-height: 20px;">
+                    Dieser Link ist 1 Stunde gültig. Wenn du diese Anfrage nicht gestellt hast, kannst du diese E-Mail ignorieren.
+                  </p>
+                  <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 20px;">
+                    Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:<br>
+                    <a href="${resetUrl}" style="color: #047857; word-break: break-all;">${resetUrl}</a>
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 30px 40px; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 12px 12px;">
+                  <p style="margin: 0; color: #6b7280; font-size: 12px; line-height: 18px; text-align: center;">
+                    Kiddies Flea Market - Dein lokaler Marktplatz für Kinderartikel
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  ` : `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f9fafb;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; padding: 40px 20px;">
+        <tr>
+          <td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); max-width: 600px;">
+              <tr>
+                <td style="padding: 40px 40px 30px 40px; text-align: center; border-bottom: 1px solid #e5e7eb;">
+                  <h1 style="margin: 0; color: #047857; font-size: 24px;">Reset Your Password</h1>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 40px;">
+                  <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    Hello ${userName},
+                  </p>
+                  <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    We received a request to reset your password for your Kiddies Flea Market account.
+                  </p>
+                  <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 24px;">
+                    Click the button below to create a new password:
+                  </p>
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td align="center" style="padding: 0 0 30px 0;">
+                        <a href="${resetUrl}" style="display: inline-block; padding: 14px 32px; background-color: #047857; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">Reset Password</a>
+                      </td>
+                    </tr>
+                  </table>
+                  <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px; line-height: 20px;">
+                    This link will expire in 1 hour. If you didn't request this, you can safely ignore this email.
+                  </p>
+                  <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 20px;">
+                    If the button doesn't work, copy and paste this link into your browser:<br>
+                    <a href="${resetUrl}" style="color: #047857; word-break: break-all;">${resetUrl}</a>
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 30px 40px; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 12px 12px;">
+                  <p style="margin: 0; color: #6b7280; font-size: 12px; line-height: 18px; text-align: center;">
+                    Kiddies Flea Market - Your local marketplace for children's items
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+
+  const msg = {
+    to: email,
+    from: {
+      email: process.env.NOTIFICATION_FROM_EMAIL || 'noreply@kiddiesfleamarket.ch',
+      name: 'Kiddies Flea Market'
+    },
+    subject,
+    html: htmlContent,
+  };
+
+  try {
+    await sgMail.send(msg);
+    console.log(`Password reset email sent to ${email}`);
+  } catch (error) {
+    console.error('Error sending password reset email:', error);
+    throw new Error('Failed to send password reset email');
+  }
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  const user = await storage.getUserByResetToken(token);
+  
+  if (!user || !user.passwordResetExpires) {
+    throw new Error('Invalid or expired reset token');
+  }
+
+  if (new Date() > user.passwordResetExpires) {
+    throw new Error('Reset token has expired');
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  await storage.updatePassword(user.id, passwordHash);
+  await storage.clearPasswordResetToken(user.id);
+
+  return user;
+}
+
 export function setupEmailAuthRoutes(app: Express) {
   app.post('/api/auth/register', async (req, res) => {
     try {
@@ -154,6 +334,47 @@ export function setupEmailAuthRoutes(app: Express) {
     } catch (error) {
       console.error('Error fetching user:', error);
       res.status(500).json({ message: 'Failed to fetch user' });
+    }
+  });
+
+  app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+      }
+
+      const { user, resetToken } = await generatePasswordResetToken(email);
+      
+      const userName = `${user.firstName} ${user.lastName}`;
+      await sendPasswordResetEmail(email, resetToken, userName, user.preferredLanguage || 'de');
+
+      res.json({ success: true, message: 'Password reset email sent' });
+    } catch (error: any) {
+      console.error('Forgot password error:', error);
+      res.status(400).json({ message: error.message || 'Failed to send reset email' });
+    }
+  });
+
+  app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+      const { token, password } = req.body;
+
+      if (!token || !password) {
+        return res.status(400).json({ message: 'Token and password are required' });
+      }
+
+      if (password.length < 8) {
+        return res.status(400).json({ message: 'Password must be at least 8 characters' });
+      }
+
+      const user = await resetPassword(token, password);
+
+      res.json({ success: true, message: 'Password reset successfully' });
+    } catch (error: any) {
+      console.error('Reset password error:', error);
+      res.status(400).json({ message: error.message || 'Failed to reset password' });
     }
   });
 }
