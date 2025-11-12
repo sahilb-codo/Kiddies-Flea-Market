@@ -4,6 +4,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, setupAuthRoutes, isAuthenticated } from "./replitAuth";
+import { setupEmailAuthRoutes, getEmailAuthSession } from "./emailAuth";
 import { insertItemSchema, insertMessageSchema, insertCommunityPostSchema, users, items, conversations } from "@shared/schema";
 import { getMainAreaForLocation } from "@shared/cities";
 import { sendSupportEmail } from "./sendgrid";
@@ -32,11 +33,15 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up email auth session first
+  app.use(getEmailAuthSession());
+  
   // Auth middleware MUST be set up before any routes
   const authConfig = await setupAuth(app);
   
   // Set up auth routes on main app (before mounting apiRouter)
   setupAuthRoutes(app, authConfig);
+  setupEmailAuthRoutes(app);
   
   // Create API router to isolate API routes
   const apiRouter = express.Router();

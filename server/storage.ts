@@ -37,8 +37,11 @@ const getEnvironmentFilter = () => {
 export interface IStorage {
   // User operations - mandatory for Replit Auth
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: Partial<User> & { id: string; email: string }): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'emailNotifications'>>): Promise<User>;
+  updateUserLoginTime(id: string): Promise<void>;
 
   // Item operations
   getItems(filters?: {
@@ -125,6 +128,16 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(userData: Partial<User> & { id: string; email: string }): Promise<User> {
+    const [user] = await db.insert(users).values(userData as any).returning();
+    return user;
+  }
+
   async upsertUser(userData: UpsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
@@ -138,6 +151,13 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async updateUserLoginTime(id: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ lastLoginAt: new Date(), updatedAt: new Date() })
+      .where(eq(users.id, id));
   }
 
   async updateUserProfile(id: string, updates: Partial<Pick<User, 'firstName' | 'lastName' | 'phone' | 'location' | 'preferredLanguage' | 'profileImageUrl' | 'email' | 'emailFeatureUpdates' | 'emailCommunityNews' | 'emailSellerTips' | 'emailMarketingOptIn' | 'emailNotifications' | 'pushToken'>>): Promise<User> {
