@@ -2,9 +2,38 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { User } from "@shared/schema";
 
+async function fetchUser(): Promise<User | null> {
+  // Try email auth first (session-based)
+  try {
+    const emailAuthResponse = await fetch('/api/auth/me', {
+      credentials: 'include',
+    });
+    if (emailAuthResponse.ok) {
+      return await emailAuthResponse.json();
+    }
+  } catch (e) {
+    // Email auth failed, try Replit auth
+  }
+
+  // Fallback to Replit auth
+  try {
+    const replitAuthResponse = await fetch('/api/auth/user', {
+      credentials: 'include',
+    });
+    if (replitAuthResponse.ok) {
+      return await replitAuthResponse.json();
+    }
+  } catch (e) {
+    // Both failed
+  }
+
+  return null;
+}
+
 export function useAuth() {
   const { data: user, isLoading, isFetching, refetch } = useQuery<User | null>({
     queryKey: ["/api/auth/user"],
+    queryFn: fetchUser,
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes - longer cache for PWA stability
     refetchOnWindowFocus: true, // Refetch when returning to PWA

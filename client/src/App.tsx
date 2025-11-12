@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 
 import Landing from "@/pages/Landing";
+import Login from "@/pages/Login";
+import SignUp from "@/pages/SignUp";
 import Home from "@/pages/Home";
 import ItemDetails from "@/pages/ItemDetails";
 import PostItem from "@/pages/PostItem";
@@ -122,7 +124,11 @@ function Router() {
   return (
     <Switch>
       {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/login" component={Login} />
+          <Route path="/signup" component={SignUp} />
+        </>
       ) : needsRegistration ? (
         // Show registration completion for new users
         <Route path="*" component={RegistrationComplete} />
