@@ -1,9 +1,40 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cors from "cors";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import path from "path";
 
 const app = express();
+
+// CORS configuration for native apps
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests from:
+    // 1. Capacitor native apps (capacitor://localhost, ionic://localhost, http://localhost)
+    // 2. Replit domain
+    // 3. No origin (same-origin requests, tools like curl)
+    const allowedOrigins = [
+      'capacitor://localhost',
+      'ionic://localhost',
+      'http://localhost',
+      'http://localhost:5000',
+      /\.replit\.app$/,
+      /\.replit\.dev$/,
+    ];
+    
+    if (!origin || allowedOrigins.some(allowed => 
+      typeof allowed === 'string' ? allowed === origin : allowed.test(origin)
+    )) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Allow all origins for now (tighten in production)
+    }
+  },
+  credentials: true, // Allow cookies
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
