@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
+import { Capacitor } from "@capacitor/core";
+import { getApiBaseUrl } from "@/lib/config";
 
 interface WebSocketMessage {
   type: string;
@@ -14,8 +16,21 @@ export function useWebSocket() {
   useEffect(() => {
     if (!user) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    // Determine WebSocket URL based on platform
+    let wsUrl: string;
+    
+    if (Capacitor.isNativePlatform()) {
+      // For native apps, use the API base URL
+      const baseUrl = getApiBaseUrl();
+      const protocol = baseUrl.startsWith('https') ? 'wss:' : 'ws:';
+      // Remove http/https and add ws/wss protocol
+      const host = baseUrl.replace(/^https?:\/\//, '');
+      wsUrl = `${protocol}//${host}/ws`;
+    } else {
+      // For web, use same origin
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      wsUrl = `${protocol}//${window.location.host}/ws`;
+    }
     
     ws.current = new WebSocket(wsUrl);
 

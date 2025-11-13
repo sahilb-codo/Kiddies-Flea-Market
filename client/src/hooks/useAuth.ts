@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { User } from "@shared/schema";
+import { getApiUrl } from "@/lib/config";
 
 async function fetchUser(): Promise<User | null> {
   // Try email auth first (session-based)
   try {
-    const emailAuthResponse = await fetch('/api/auth/me', {
+    const emailAuthResponse = await fetch(getApiUrl('/api/auth/me'), {
       credentials: 'include',
     });
     if (emailAuthResponse.ok) {
@@ -17,7 +18,7 @@ async function fetchUser(): Promise<User | null> {
 
   // Fallback to Replit auth
   try {
-    const replitAuthResponse = await fetch('/api/auth/user', {
+    const replitAuthResponse = await fetch(getApiUrl('/api/auth/user'), {
       credentials: 'include',
     });
     if (replitAuthResponse.ok) {

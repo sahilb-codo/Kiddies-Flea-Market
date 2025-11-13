@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { getApiUrl } from "@/lib/config";
 
 interface ChatImageUploaderProps {
   onImageUploaded: (imageUrl: string) => void;
@@ -26,7 +27,7 @@ export const ChatImageUploader = forwardRef<HTMLInputElement, ChatImageUploaderP
         const formData = new FormData();
         formData.append('image', file);
         
-        const response = await fetch('/api/upload-chat-image', {
+        const response = await fetch(getApiUrl('/api/upload-chat-image'), {
           method: 'POST',
           body: formData,
           credentials: 'include',
