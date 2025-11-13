@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Globe, ArrowLeft, MapPin } from "lucide-react";
 import { SWISS_CITIES, getCityDisplayName, getCityRegionDisplay } from "@shared/cities";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
+import { getApiUrl } from "@/lib/config";
 
 export default function SignUp() {
   const { t, i18n } = useTranslation();
@@ -44,7 +45,7 @@ export default function SignUp() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch(getApiUrl('/api/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -54,6 +55,7 @@ export default function SignUp() {
           lastName,
           location: selectedCity,
         }),
+        credentials: 'include',
       });
 
       const data = await response.json();
