@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Globe, CheckCircle } from "lucide-react";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
+import { getApiUrl } from "@/lib/config";
 
 export default function ResetPassword() {
   const { t, i18n } = useTranslation();
@@ -51,10 +52,11 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/reset-password', {
+      const response = await fetch(getApiUrl('/api/auth/reset-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password }),
+        credentials: 'include',
       });
 
       const data = await response.json();

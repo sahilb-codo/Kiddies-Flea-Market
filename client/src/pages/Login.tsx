@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Globe, ArrowLeft } from "lucide-react";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
+import { getApiUrl } from "@/lib/config";
 
 export default function Login() {
   const { t, i18n } = useTranslation();
@@ -28,10 +29,11 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(getApiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
+        credentials: 'include',
       });
 
       const data = await response.json();
@@ -42,6 +44,7 @@ export default function Login() {
 
       window.location.href = "/";
     } catch (err: any) {
+      console.log('🚀 ~ handleLogin ~ err:', err);
       setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
