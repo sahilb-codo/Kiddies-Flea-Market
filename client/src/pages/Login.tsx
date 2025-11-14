@@ -37,6 +37,7 @@ export default function Login() {
       });
 
       const data = await response.json();
+      console.log("🚀 ~ handleLogin ~ data:", data)
 
       if (!response.ok) {
         throw new Error(data.message || 'Login failed');

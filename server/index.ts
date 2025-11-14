@@ -3,8 +3,10 @@ import cors from "cors";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import path from "path";
+import dotenv from 'dotenv';
 
 const app = express();
+dotenv.config({ path: '.env' })
 
 // CORS configuration for native apps
 app.use(cors({
@@ -110,12 +112,22 @@ app.use((req, res, next) => {
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
+  // const port = 5000;
+  // server.listen({
+  //   port,
+  //   host: "0.0.0.0",
+  //   reusePort: true,
+  // }, () => {
+  //   log(`serving on port ${port}`);
+  // });
+
   const port = 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  const host = "0.0.0.0"; // allow Android/iOS access
+  
+  server.listen({ port, host }, () => {
+    // Use local IP only for logging, not for binding
+    const displayHost = host === "0.0.0.0" ? "localhost" : host;
+  
+    log(`🚀 Server running at http://${displayHost}:${port}`);
   });
 })();
