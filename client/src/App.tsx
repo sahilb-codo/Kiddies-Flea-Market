@@ -35,10 +35,13 @@ import AppInstallBanner from "@/components/AppInstallBanner";
 import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
 import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
+import { useSafeArea } from "@/hooks/useSafeArea";
 
 
 
 function Router() {
+  // Initialize safe area insets for native apps
+  useSafeArea();
   const { isAuthenticated, isLoading, user } = useAuth();
   const { i18n } = useTranslation();
   

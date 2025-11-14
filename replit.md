@@ -7,6 +7,14 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**Native App Safe Area Support (November 2025)**
+- Added `capacitor-plugin-safe-area` for robust safe area handling in native apps
+- Created custom `useSafeArea` hook to dynamically apply safe area insets
+- Updated all CSS classes to support both env() and plugin-provided CSS variables
+- Applied safe area padding to app container, header, bottom navigation, and all fixed elements
+- Configured Capacitor plugin with custom colors matching app theme (#F8F7F4 cream background)
+- Safe area now properly handles iOS notch, home indicator, and Android edge-to-edge display
+
 **Email & Deep Linking Improvements (October 2025)**
 - Fixed email notification URLs to use correct domain (kiddiesfleamarket.ch) instead of SendGrid subdomain (url1642)
 - Added iOS Capacitor Camera fallback for photo selection from Albums/Collections (addresses WebKit bug 273458)
