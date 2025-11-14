@@ -5,67 +5,115 @@ After successful login or registration in the native mobile app:
 - ❌ User was redirected to Landing page instead of Home screen
 - ✅ Web version worked correctly
 
-## Root Cause
-The Login and SignUp pages used `window.location.href = "/"` which causes a **full page reload**. 
+## Root Causes (Fixed 2 Issues)
+
+### Issue #1: Full Page Reload Race Condition
+The Login and SignUp pages used `window.location.href = "/"` which causes a **full page reload**.
+
+### Issue #2: Session Cookie Not Working (THE MAIN ISSUE)
+**Session cookies were blocked in native apps** due to incorrect `sameSite` setting.
+
+## The Real Problem (Session Cookies)
+
+After login, session cookies were NOT being sent:
+```
+POST /api/auth/login 200 ✅ (login successful)
+GET /api/auth/me 401 ❌ (session cookie not sent!)
+```
+
+### Why Cookies Failed:
+```typescript
+// ❌ BEFORE - Blocked cross-origin cookies
+cookie: {
+  sameSite: 'lax',  // Blocks cookies from capacitor://localhost → replit.app
+  secure: process.env.NODE_ENV === 'production',
+}
+```
 
 In native apps:
-1. User logs in successfully → Session cookie is set
-2. `window.location.href = "/"` triggers full page reload
-3. Page reloads **before** session cookie is fully saved
-4. `useAuth` checks authentication → Session not ready yet
-5. App thinks user is logged out → Shows Landing page ❌
+- App runs on: `capacitor://localhost`
+- API runs on: `https://your-app.replit.app`
+- Different origins = cross-origin request
+- `sameSite: 'lax'` = **cookies blocked** ❌
 
-## Solution
-Changed from **full page reload** to **client-side navigation**:
-
+### The Fix:
 ```typescript
-// ❌ BEFORE (causes race condition in mobile apps)
+// ✅ AFTER - Allows cross-origin cookies
+cookie: {
+  sameSite: 'none',  // Allows cross-origin cookies for native apps
+  secure: true,      // Required with sameSite: 'none'
+}
+```
+
+## Solutions Implemented
+
+### Fix #1: Session Cookie Configuration
+Changed `server/emailAuth.ts`:
+- `sameSite: 'lax'` → `sameSite: 'none'` (allows cross-origin)
+- `secure: true` for Replit apps (HTTPS required with sameSite: 'none')
+
+### Fix #2: Client-Side Navigation
+Changed `Login.tsx` and `SignUp.tsx`:
+```typescript
+// ❌ BEFORE (full page reload)
 window.location.href = "/";
 
-// ✅ AFTER (smooth client-side navigation)
+// ✅ AFTER (smooth navigation)
 await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
 setLocation("/");
 ```
 
-### What This Does:
-1. **Invalidates auth cache** - Forces React Query to refetch user data
-2. **Client-side navigation** - Navigates without reloading the page
-3. **Proper state update** - `useAuth` gets fresh user data immediately
-4. **Correct routing** - App sees authenticated user → Shows Home screen ✅
-
 ## Files Modified
-- ✅ `client/src/pages/Login.tsx`
-- ✅ `client/src/pages/SignUp.tsx`
-
-Both now use:
-- `queryClient.invalidateQueries()` to refresh auth state
-- `setLocation("/")` for navigation
-- Imported `queryClient` from `@/lib/queryClient`
+- ✅ `server/emailAuth.ts` - Fixed session cookie configuration
+- ✅ `client/src/pages/Login.tsx` - Client-side navigation
+- ✅ `client/src/pages/SignUp.tsx` - Client-side navigation
 
 ## Testing
 ### Web Version
-- Should still work exactly as before
-- No changes to behavior
+- Works exactly as before
+- No breaking changes
 
 ### Native App
 Before:
-1. Login → Full reload → Landing page ❌
+```
+Login → 200 success → Session cookie blocked → 401 → Landing page ❌
+```
 
 After:
-1. Login → Client navigation → Home screen ✅
-2. Register → Client navigation → Home screen ✅
+```
+Login → 200 success → Session cookie sent → 200 → Home screen ✅
+```
 
-## Technical Details
-This fix leverages React Query's cache invalidation system:
-- `queryClient.invalidateQueries()` marks cached auth data as stale
-- `useAuth` automatically refetches fresh user data
-- Navigation happens with fresh auth state
-- No race conditions with session cookies
+## Important: Backend Change Required!
 
-## Rebuild Steps
-After pulling this fix:
+**You MUST publish your Replit app** for the session cookie fix to work in native apps:
+1. Backend code changed (session configuration)
+2. Native app calls your published Replit backend
+3. Without republishing, native apps still use old session settings
+
+### Steps:
+1. **Publish Replit backend** (click "Publish" in Replit)
+2. **Rebuild native app**:
 ```bash
 npm run build
 npx cap sync
 npx cap open ios    # or android
 ```
+
+## Technical Details
+
+### Why sameSite: 'none'?
+- Required for cross-origin cookie support
+- Native apps are different origin than API
+- Without it, browsers block cookies entirely
+
+### Why secure: true?
+- Required when using `sameSite: 'none'`
+- Replit apps use HTTPS, so this works perfectly
+- Prevents cookie security vulnerabilities
+
+### Cookie Flow:
+1. User logs in → Server sets session cookie with `sameSite: 'none'`
+2. Browser saves cookie (cross-origin allowed)
+3. Next request → Browser sends cookie
+4. Server validates session → User authenticated ✅
