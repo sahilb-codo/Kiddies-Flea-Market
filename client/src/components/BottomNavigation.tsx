@@ -64,8 +64,8 @@ export default function BottomNavigation({ currentPage }: BottomNavigationProps)
   ];
 
   return (
-    <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white/90 backdrop-blur-md border-t border-light-gray/50 bottom-nav-height">
-      <div className="flex items-center justify-between h-full px-1">
+    <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white/90 backdrop-blur-md border-t border-light-gray/50 bottom-nav-height safe-area-bottom">
+      <div className="flex items-center justify-between h-full px-1 safe-area-horizontal">
         {navItems.map((item) => {
           const isActive = currentPage === item.id;
           return (
