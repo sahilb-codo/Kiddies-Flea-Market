@@ -38,7 +38,7 @@ export default function Header({ onSearch }: HeaderProps) {
   };
 
   return (
-    <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50">
+    <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-light-gray/50 safe-area-top safe-area-horizontal">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <img 
