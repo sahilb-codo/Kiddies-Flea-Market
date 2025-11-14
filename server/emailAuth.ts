@@ -25,11 +25,6 @@ export function getEmailAuthSession() {
     ttl: sessionTtl,
     tableName: 'sessions',
   });
-  
-  // For native apps (Capacitor), we need sameSite: 'none' to allow cross-origin cookies
-  // This is required because native apps call the API from capacitor://localhost origin
-  const isProduction = process.env.NODE_ENV === 'production';
-  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -37,13 +32,9 @@ export function getEmailAuthSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      // Always use secure: true for published Replit apps (HTTPS)
-      // Native apps need secure: true when using sameSite: 'none'
-      secure: isProduction || process.env.REPL_ID !== undefined,
+      secure: process.env.NODE_ENV === 'production',
       maxAge: sessionTtl,
-      // Use 'none' for cross-origin requests (native apps)
-      // This allows cookies to work from capacitor://localhost to replit.app
-      sameSite: 'none',
+      sameSite: 'lax',
     },
   });
 }

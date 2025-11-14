@@ -10,7 +10,7 @@ export function getApiBaseUrl(): string {
   if (Capacitor.isNativePlatform()) {
     // Use your Replit backend URL for native apps
     // This should be your published Replit app URL
-    const replitUrl = import.meta.env.VITE_API_URL || 'https://your-replit-app.replit.app';
+    const replitUrl = import.meta.env.VITE_API_URL || 'https://76aa9853-cb82-4785-873c-8dae766a3270-00-2cacgssjbn9l.picard.replit.dev';
     return replitUrl;
   }
   
