@@ -31,6 +31,10 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
+  
+  // For native apps (Capacitor), we need sameSite: 'none' to allow cross-origin cookies
+  const isProduction = process.env.NODE_ENV === 'production';
+  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -38,9 +42,11 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // Always use secure: true for published Replit apps (HTTPS)
+      secure: isProduction || process.env.REPL_ID !== undefined,
       maxAge: sessionTtl,
-      sameSite: 'lax', // Important for PWA session persistence
+      // Use 'none' for cross-origin requests (native apps)
+      sameSite: 'none',
     },
   });
 }
