@@ -9,13 +9,6 @@ PODS:
   - CapacitorLocalNotifications (7.0.1):
     - Capacitor
   - CapacitorPluginSafeArea (4.0.3):
-<<<<<<< Updated upstream
-    - Capacitor
-  - CapacitorPreferences (7.0.2):
-    - Capacitor
-  - CapacitorPushNotifications (7.0.1):
-=======
->>>>>>> Stashed changes
     - Capacitor
   - CapacitorPreferences (7.0.2):
     - Capacitor
@@ -78,10 +71,6 @@ SPEC CHECKSUMS:
   CapacitorStatusBar: 275cbf2f4dfc00388f519ef80c7ec22edda342c9
   CapawesomeCapacitorBadge: 48e5431c8b9909568ac5e5bf24163d92e1d9ed18
 
-<<<<<<< Updated upstream
-PODFILE CHECKSUM: 8d3b19b14c0e22c8a77c943a8b2b5578a5bca96b
-=======
 PODFILE CHECKSUM: 59d356239e8938f776c1ba82bed35f2c4d24bb71
->>>>>>> Stashed changes
 
 COCOAPODS: 1.16.2

@@ -17,6 +17,19 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Save, Camera, Edit2, Eye, EyeOff } from "lucide-react";
 import { SWISS_CITIES, getCitiesWithinRadius, getCityDisplayName, getDistrictsForCity } from "@shared/cities";
+import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
+import imageCompression from 'browser-image-compression';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -92,7 +105,10 @@ export default function ProfileSettings() {
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showImageSourceDialog, setShowImageSourceDialog] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const isNative = Capacitor.isNativePlatform();
 
   // Scroll to top when page loads
   useEffect(() => {
@@ -136,24 +152,139 @@ export default function ProfileSettings() {
     },
   });
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        toast({
-          title: "Error",
-          description: "Profile picture must be less than 5MB",
-          variant: "destructive",
-        });
-        return;
+  // Compress image before upload
+  const compressImage = async (file: File): Promise<File> => {
+    // Only compress if larger than 1MB
+    if (file.size <= 1024 * 1024) {
+      return file;
+    }
+
+    try {
+      const options = {
+        maxSizeMB: 2,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+        fileType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+      };
+
+      const compressedFile = await imageCompression(file, options);
+      return compressedFile;
+    } catch (error) {
+      console.error('Image compression failed:', error);
+      return file; // Return original if compression fails
+    }
+  };
+
+  // Handle camera button click
+  const handleCameraClick = () => {
+    if (isNative) {
+      // Show action sheet for native apps
+      setShowImageSourceDialog(true);
+    } else {
+      // Trigger file input for web
+      fileInputRef.current?.click();
+    }
+  };
+
+  // Handle native camera capture
+  const handleNativeCamera = async () => {
+    try {
+      const photo = await CapacitorCamera.getPhoto({
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Camera,
+        quality: 90,
+      });
+
+      if (photo.webPath) {
+        const response = await fetch(photo.webPath);
+        const blob = await response.blob();
+        const file = new File([blob], `profile-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        
+        // Compress and process
+        const compressedFile = await compressImage(file);
+        setProfileImage(compressedFile);
+        setProfileImagePreview(photo.webPath);
       }
       
-      setProfileImage(file);
+      setShowImageSourceDialog(false);
+    } catch (error) {
+      console.error('Camera error:', error);
+      if (error !== 'User cancelled photos app') {
+        toast({
+          title: "Camera Error",
+          description: "Failed to access camera. Please check permissions.",
+          variant: "destructive",
+        });
+      }
+      setShowImageSourceDialog(false);
+    }
+  };
+
+  // Handle native gallery selection
+  const handleNativeGallery = async () => {
+    try {
+      const photo = await CapacitorCamera.getPhoto({
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Photos,
+        quality: 90,
+      });
+
+      if (photo.webPath) {
+        const response = await fetch(photo.webPath);
+        const blob = await response.blob();
+        const file = new File([blob], `profile-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        
+        // Compress and process
+        const compressedFile = await compressImage(file);
+        setProfileImage(compressedFile);
+        setProfileImagePreview(photo.webPath);
+      }
+      
+      setShowImageSourceDialog(false);
+    } catch (error) {
+      console.error('Gallery error:', error);
+      if (error !== 'User cancelled photos app') {
+        toast({
+          title: "Gallery Error",
+          description: "Failed to access gallery. Please check permissions.",
+          variant: "destructive",
+        });
+      }
+      setShowImageSourceDialog(false);
+    }
+  };
+
+  // Handle web file input
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) { // 10MB absolute limit before compression
+      toast({
+        title: "Error",
+        description: "Image file is too large. Please select a smaller image.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Compress image
+      const compressedFile = await compressImage(file);
+      
+      setProfileImage(compressedFile);
       const reader = new FileReader();
       reader.onload = (e) => {
         setProfileImagePreview(e.target?.result as string);
       };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(compressedFile);
+    } catch (error) {
+      console.error('Image processing error:', error);
+      toast({
+        title: "Error",
+        description: "Failed to process image. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -303,8 +434,9 @@ export default function ProfileSettings() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={handleCameraClick}
                   className="absolute -bottom-1 -right-1 w-8 h-8 bg-primary-teal rounded-full flex items-center justify-center text-white hover:bg-primary-teal/90 transition-colors"
+                  data-testid="button-profile-photo"
                 >
                   <Camera className="w-4 h-4" />
                 </button>
@@ -645,12 +777,49 @@ export default function ProfileSettings() {
             type="submit"
             className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white py-3 rounded-xl flex items-center justify-center space-x-2"
             disabled={updateProfileMutation.isPending}
+            data-testid="button-save-profile"
           >
             <Save className="w-5 h-5" />
             <span>{updateProfileMutation.isPending ? t('settings.saving') : t('settings.save_changes')}</span>
           </Button>
         </form>
       </div>
+
+      {/* Mobile Image Source Selection Dialog */}
+      <AlertDialog open={showImageSourceDialog} onOpenChange={setShowImageSourceDialog}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Choose Photo Source</AlertDialogTitle>
+            <AlertDialogDescription>
+              Select how you'd like to add your profile picture
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex flex-col space-y-3">
+            <Button
+              onClick={handleNativeCamera}
+              className="w-full bg-primary-teal hover:bg-primary-teal/90 text-white justify-start"
+              data-testid="button-take-photo"
+            >
+              <Camera className="w-5 h-5 mr-3" />
+              Take Photo
+            </Button>
+            <Button
+              onClick={handleNativeGallery}
+              variant="outline"
+              className="w-full justify-start"
+              data-testid="button-choose-gallery"
+            >
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Choose from Gallery
+            </Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-photo">Cancel</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
