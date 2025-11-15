@@ -5,15 +5,8 @@ import { getApiUrl } from "@/lib/config";
 import { Preferences } from '@capacitor/preferences';
 import { Capacitor } from '@capacitor/core';
 
-<<<<<<< Updated upstream
 const isNative = Capacitor.isNativePlatform();
 
-=======
-// Helper to check if running in Capacitor
-const isNative = Capacitor.isNativePlatform();
-
-// Store auth token in native storage
->>>>>>> Stashed changes
 async function storeAuthToken(token: string) {
   if (isNative) {
     await Preferences.set({ key: 'authToken', value: token });
@@ -135,9 +128,4 @@ export function useAuth() {
   };
 }
 
-<<<<<<< Updated upstream
 export { storeAuthToken, getAuthToken };
-=======
-// Export helper for login to store token
-export { storeAuthToken, getAuthToken };
->>>>>>> Stashed changes
