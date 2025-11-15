@@ -35,13 +35,10 @@ import AppInstallBanner from "@/components/AppInstallBanner";
 import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
 import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
-<<<<<<< Updated upstream
 import { useSafeArea } from "@/hooks/useSafeArea";
 
 
-=======
 import { SafeArea } from "capacitor-plugin-safe-area";
->>>>>>> Stashed changes
 
 function Router() {
   // Initialize safe area insets for native apps

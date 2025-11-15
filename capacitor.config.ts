@@ -25,6 +25,9 @@ const config: CapacitorConfig = {
       iosSpinnerStyle: "small",
       spinnerColor: "#999999"
     },
+    CapacitorHttp: {
+      enabled: true,
+    },
     SafeArea: {
       enabled: true,
       customColorsForSystemBars: true,
