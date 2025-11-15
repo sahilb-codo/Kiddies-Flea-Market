@@ -5,7 +5,7 @@ import * as schema from "@shared/schema";
 import dotenv from 'dotenv';
 
 neonConfig.webSocketConstructor = ws;
-dotenv.config();
+dotenv.config({ path: '.env' })
 
 // Environment-specific database configuration
 function getDatabaseConfig() {
