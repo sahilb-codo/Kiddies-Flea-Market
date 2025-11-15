@@ -1,9 +1,21 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Plus, X } from "lucide-react";
+import { Camera, Plus, X, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Camera as CapacitorCamera } from '@capacitor/camera';
 import { CameraResultType, CameraSource } from '@capacitor/camera';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Capacitor } from '@capacitor/core';
+import imageCompression from 'browser-image-compression';
 
 interface ImageUploadProps {
   images: File[];
@@ -25,6 +37,12 @@ export default function ImageUpload({
   const processingRef = useRef(false);
   const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const filesReceivedRef = useRef(false);
+  const [showActionSheet, setShowActionSheet] = useState(false);
+
+  // Detect if running in native app
+  const isNativeApp = () => {
+    return Capacitor.isNativePlatform();
+  };
 
   // Detect iOS Safari
   const isIOS = () => {
@@ -57,6 +75,142 @@ export default function ImageUpload({
       // Attempt to read just a small portion to verify accessibility
       reader.readAsDataURL(file.slice(0, 1024));
     });
+  };
+
+  const compressImage = async (file: File): Promise<File> => {
+    try {
+      // Only compress if file is larger than 1MB
+      if (file.size <= 1024 * 1024) {
+        return file;
+      }
+
+      const options = {
+        maxSizeMB: 2,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+        fileType: 'image/jpeg'
+      };
+
+      const compressedFile = await imageCompression(file, options);
+      console.log('Image compressed:', {
+        original: (file.size / 1024 / 1024).toFixed(2) + 'MB',
+        compressed: (compressedFile.size / 1024 / 1024).toFixed(2) + 'MB'
+      });
+      
+      return compressedFile;
+    } catch (error) {
+      console.error('Image compression failed:', error);
+      return file;
+    }
+  };
+
+  const handleCameraCapture = async () => {
+    setShowActionSheet(false);
+    
+    try {
+      const totalImages = existingImages.length + images.length;
+      const availableSlots = maxImages - totalImages;
+      
+      if (availableSlots <= 0) {
+        toast({
+          title: "Maximum images reached",
+          description: `You can only upload up to ${maxImages} images.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const photo = await CapacitorCamera.getPhoto({
+        quality: 90,
+        allowEditing: false,
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Camera,
+      });
+
+      if (photo.webPath) {
+        const response = await fetch(photo.webPath);
+        const blob = await response.blob();
+        let file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        
+        // Compress the image
+        file = await compressImage(file);
+        
+        const isValid = await validateFile(file);
+        if (isValid) {
+          onImagesChange([...images, file]);
+          console.log('ImageUpload: Camera photo added');
+        }
+      }
+    } catch (error: any) {
+      console.error('Camera capture failed:', error);
+      if (error.message !== 'User cancelled photos app') {
+        toast({
+          title: "Camera access failed",
+          description: "Please allow camera access in your device settings.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const handleGallerySelect = async () => {
+    setShowActionSheet(false);
+    
+    try {
+      const totalImages = existingImages.length + images.length;
+      const availableSlots = maxImages - totalImages;
+      
+      if (availableSlots <= 0) {
+        toast({
+          title: "Maximum images reached",
+          description: `You can only upload up to ${maxImages} images.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const result = await CapacitorCamera.pickImages({
+        quality: 90,
+        limit: availableSlots,
+      });
+
+      if (result.photos && result.photos.length > 0) {
+        const filePromises = result.photos.map(async (photo, index) => {
+          const response = await fetch(photo.webPath!);
+          const blob = await response.blob();
+          let file = new File([blob], `gallery-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
+          
+          // Compress the image
+          file = await compressImage(file);
+          
+          return file;
+        });
+
+        const newFiles = await Promise.all(filePromises);
+        const validFiles: File[] = [];
+        
+        for (const file of newFiles) {
+          const isValid = await validateFile(file);
+          if (isValid) {
+            validFiles.push(file);
+          }
+        }
+
+        if (validFiles.length > 0) {
+          onImagesChange([...images, ...validFiles.slice(0, availableSlots)]);
+          console.log('ImageUpload: Gallery photos added:', validFiles.length);
+        }
+      }
+    } catch (error: any) {
+      console.error('Gallery selection failed:', error);
+      if (error.message !== 'User cancelled photos app') {
+        toast({
+          title: "Photo selection failed",
+          description: "Please allow photo access in your device settings.",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   const processFiles = async (input: HTMLInputElement, eventType: string) => {
@@ -104,9 +258,15 @@ export default function ImageUpload({
     if (validFiles.length > 0) {
       const totalImages = existingImages.length + images.length;
       const availableSlots = maxImages - totalImages;
-      const newImages = [...images, ...validFiles.slice(0, availableSlots)];
       
-      console.log('ImageUpload: Adding', newImages.length - images.length, 'new images');
+      // Compress all valid files
+      const compressedFiles = await Promise.all(
+        validFiles.slice(0, availableSlots).map(file => compressImage(file))
+      );
+      
+      const newImages = [...images, ...compressedFiles];
+      
+      console.log('ImageUpload: Adding', compressedFiles.length, 'new images');
       onImagesChange(newImages);
     }
     
@@ -182,7 +342,12 @@ export default function ImageUpload({
         const filePromises = result.photos.map(async (photo, index) => {
           const response = await fetch(photo.webPath!);
           const blob = await response.blob();
-          return new File([blob], `photo-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
+          let file = new File([blob], `photo-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
+          
+          // Compress the image
+          file = await compressImage(file);
+          
+          return file;
         });
 
         const newFiles = await Promise.all(filePromises);
@@ -198,7 +363,7 @@ export default function ImageUpload({
 
         if (validFiles.length > 0) {
           const newImages = [...images, ...validFiles.slice(0, availableSlots)];
-          console.log('ImageUpload: Added', validFiles.length, 'images via Capacitor');
+          console.log('ImageUpload: Added', validFiles.length, 'images via Capacitor fallback');
           onImagesChange(newImages);
         }
       }
@@ -213,6 +378,13 @@ export default function ImageUpload({
   };
 
   const triggerFileSelect = () => {
+    // On native apps, show action sheet to choose camera or gallery
+    if (isNativeApp()) {
+      setShowActionSheet(true);
+      return;
+    }
+    
+    // On web/PWA, use file input with iOS fallback
     filesReceivedRef.current = false;
     fileInputRef.current?.click();
     
@@ -311,6 +483,40 @@ export default function ImageUpload({
           );
         }
       })}
+
+      {/* Action Sheet for Native Apps */}
+      <AlertDialog open={showActionSheet} onOpenChange={setShowActionSheet}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Add Photo</AlertDialogTitle>
+            <AlertDialogDescription>
+              Choose how you want to add a photo
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button
+              onClick={handleCameraCapture}
+              className="w-full"
+              data-testid="btn-camera-capture"
+            >
+              <Camera className="w-4 h-4 mr-2" />
+              Take Photo
+            </Button>
+            <Button
+              onClick={handleGallerySelect}
+              variant="outline"
+              className="w-full"
+              data-testid="btn-gallery-select"
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Choose from Gallery
+            </Button>
+            <AlertDialogCancel className="w-full mt-0" data-testid="btn-cancel-action">
+              Cancel
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
