@@ -15,6 +15,7 @@ Preferred communication style: Simple, everyday language.
 - Platform detection using Capacitor.isNativePlatform() to show appropriate UI for native vs web environments
 - Graceful handling of camera/gallery permissions with clear error messages
 - Maintained backward compatibility with existing web/PWA file input functionality
+- Extended mobile image upload functionality to Profile Settings for profile picture upload with same compression and platform detection features
 
 **Native App Safe Area Support (November 2025)**
 - Added `capacitor-plugin-safe-area` for robust safe area handling in native apps
