@@ -35,8 +35,7 @@ import AppInstallBanner from "@/components/AppInstallBanner";
 import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
 import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
-
-
+import { SafeArea } from "capacitor-plugin-safe-area";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -164,6 +163,7 @@ function Router() {
 function AppContent() {
   const [showNotificationSetup, setShowNotificationSetup] = useState(false);
   const { isAuthenticated, isLoading, user } = useAuth();
+  const [insets, setInsets] = useState({ top: 0, bottom: 0, left: 0, right: 0 });
 
   // Check if user needs to complete registration (new user without profile)
   const needsRegistration = isAuthenticated && user && (
@@ -171,6 +171,12 @@ function AppContent() {
     !user.lastName || 
     !user.location
   );
+
+  useEffect(() => {
+    SafeArea.getSafeAreaInsets().then(result => {
+      setInsets(result.insets);
+    });
+  }, []);
 
   // Initialize notifications for authenticated users
   useEffect(() => {
@@ -193,7 +199,15 @@ function AppContent() {
   };
 
   return (
-    <div className="app-container bg-bg-cream">
+    <div
+      style={{
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}
+      className="app-container bg-bg-cream"
+    >
       <Toaster />
       <Router />
       {showNotificationSetup && (

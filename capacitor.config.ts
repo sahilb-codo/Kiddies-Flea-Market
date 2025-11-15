@@ -24,7 +24,19 @@ const config: CapacitorConfig = {
       androidSpinnerStyle: "large",
       iosSpinnerStyle: "small",
       spinnerColor: "#999999"
-    }
+    },
+    CapacitorHttp: {
+      enabled: true,
+    },
+    SafeArea: {
+      enabled: true,
+      customColorsForSystemBars: true,
+      statusBarColor: "#F8F7F4",
+      navigationBarColor: "#FFFFFF"
+    },
+    Camera: {
+      permissions: ['camera', 'photos']
+    },
   }
 };
 
