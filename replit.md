@@ -7,6 +7,15 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**Mobile Image Upload with Camera & Compression (November 2025)**
+- Implemented native camera capture and gallery selection for mobile apps using Capacitor Camera plugin
+- Added mobile-friendly action sheet dialog for choosing between "Take Photo" and "Choose from Gallery"
+- Integrated browser-image-compression for automatic client-side image optimization (max 2MB, 1920px dimension)
+- Compression applied to all upload paths: native camera, gallery selection, iOS Safari fallback, and web file input
+- Platform detection using Capacitor.isNativePlatform() to show appropriate UI for native vs web environments
+- Graceful handling of camera/gallery permissions with clear error messages
+- Maintained backward compatibility with existing web/PWA file input functionality
+
 **Native App Safe Area Support (November 2025)**
 - Added `capacitor-plugin-safe-area` for robust safe area handling in native apps
 - Created custom `useSafeArea` hook to dynamically apply safe area insets
