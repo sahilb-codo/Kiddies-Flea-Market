@@ -1,10 +1,10 @@
-import bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
-import { storage } from './storage';
-import type { Express, RequestHandler } from 'express';
-import session from 'express-session';
-import connectPg from 'connect-pg-simple';
-import sgMail from '@sendgrid/mail';
+import bcrypt from "bcrypt";
+import { randomBytes } from "crypto";
+import { storage } from "./storage";
+import type { Express, RequestHandler } from "express";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import sgMail from "@sendgrid/mail";
 
 const SALT_ROUNDS = 12;
 
@@ -13,7 +13,7 @@ if (process.env.SENDGRID_API_KEY) {
 }
 
 function generateUserId(): string {
-  return randomBytes(16).toString('hex');
+  return randomBytes(16).toString("hex");
 }
 
 export function getEmailAuthSession() {
@@ -25,10 +25,6 @@ export function getEmailAuthSession() {
     ttl: sessionTtl,
     tableName: 'sessions',
   });
-  
-  // For native apps (Capacitor), we need sameSite: 'none' to allow cross-origin cookies
-  const isProduction = process.env.NODE_ENV === 'production';
-  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -36,14 +32,64 @@ export function getEmailAuthSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      // Always use secure: true for published Replit apps (HTTPS)
-      secure: isProduction || process.env.REPL_ID !== undefined,
+      secure: process.env.NODE_ENV === 'production',
       maxAge: sessionTtl,
-      // Use 'none' for cross-origin requests (native apps)
-      sameSite: 'none',
+      sameSite: 'lax',
     },
   });
 }
+
+// export function getEmailAuthSession() {
+//   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week in milliseconds
+//   const pgStore = connectPg(session);
+
+//   const sessionStore = new pgStore({
+//     conString: process.env.DATABASE_URL,
+//     createTableIfMissing: false,
+//     ttl: sessionTtl / 1000, // Convert to seconds for postgres
+//     tableName: "sessions",
+//   });
+
+//   // Test database connection
+//   sessionStore.on("error", (err) => {
+//     console.error("❌ Session store error:", err);
+//   });
+
+//   console.log("🔧 Session store configured");
+
+//   // Cookie configuration for different environments
+//   // For web (same-origin): use 'lax' sameSite
+//   // For Capacitor (cross-origin): use 'none' sameSite with secure
+//   const isProduction = process.env.NODE_ENV === "production";
+//   const isHTTPS =
+//     process.env.FORCE_SECURE_COOKIES === "true" ||
+//     process.env.PROTOCOL === "https" ||
+//     (process.env.NODE_ENV === "production" && process.env.REPL_SLUG); // Replit uses HTTPS
+
+//   // For web apps (same-origin), we can use 'lax' which is more permissive
+//   // For Capacitor apps (cross-origin), we need 'none' with secure: true
+//   // Since we can't detect client type on server, we use 'lax' for web compatibility
+//   // Capacitor apps will need to be configured with HTTPS
+//   const cookieSameSite = isHTTPS ? "none" : "lax";
+
+//   return session({
+//     store: sessionStore,
+//     secret:
+//       process.env.SESSION_SECRET || "fallback-secret-change-in-production",
+//     resave: true, // IMPORTANT: Set to true for mobile apps
+//     saveUninitialized: false,
+//     rolling: true, // Refresh expiration on activity
+//     name: "connect.sid",
+//     cookie: {
+//       httpOnly: true, // Security: prevents JavaScript access
+//       secure: isHTTPS, // Use secure cookies with HTTPS
+//       maxAge: sessionTtl,
+//       sameSite: cookieSameSite, // 'lax' for same-origin, 'none' for cross-origin (requires secure)
+//       path: "/",
+//       domain: undefined, // Don't set domain for compatibility
+//     },
+//   });
+// }
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS);
@@ -289,6 +335,24 @@ export function setupEmailAuthRoutes(app: Express) {
       }
 
       (req.session as any).userId = user.id;
+
+      // CRITICAL: Save session explicitly and wait for completion
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error("Session save error:", err);
+            reject(err);
+          } else {
+            console.log("Session saved successfully:", {
+              userId: user.id,
+              sessionId: req.sessionID,
+              email: user.email,
+            });
+            resolve();
+          }
+        });
+      });
+
       res.json({ success: true, user });
     } catch (error: any) {
       console.error('Registration error:', error);
@@ -307,6 +371,24 @@ export function setupEmailAuthRoutes(app: Express) {
       const user = await loginUser(email, password);
 
       (req.session as any).userId = user.id;
+
+      // CRITICAL: Save session explicitly and wait for completion
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error("Session save error:", err);
+            reject(err);
+          } else {
+            console.log("Session saved successfully:", {
+              userId: user.id,
+              sessionId: req.sessionID,
+              email: user.email,
+            });
+            resolve();
+          }
+        });
+      });
+
       res.json({ success: true, user });
     } catch (error: any) {
       console.error('Login error:', error);

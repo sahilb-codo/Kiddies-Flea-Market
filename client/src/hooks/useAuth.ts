@@ -5,8 +5,15 @@ import { getApiUrl } from "@/lib/config";
 import { Preferences } from '@capacitor/preferences';
 import { Capacitor } from '@capacitor/core';
 
+<<<<<<< Updated upstream
 const isNative = Capacitor.isNativePlatform();
 
+=======
+// Helper to check if running in Capacitor
+const isNative = Capacitor.isNativePlatform();
+
+// Store auth token in native storage
+>>>>>>> Stashed changes
 async function storeAuthToken(token: string) {
   if (isNative) {
     await Preferences.set({ key: 'authToken', value: token });
@@ -35,31 +42,55 @@ export async function removeAuthToken() {
 }
 
 async function fetchUser(): Promise<User | null> {
-  // Try email auth first (session-based)
   try {
-    const emailAuthResponse = await fetch(getApiUrl('/api/auth/me'), {
-      credentials: 'include',
-    });
-    if (emailAuthResponse.ok) {
-      return await emailAuthResponse.json();
+    const token = await getAuthToken();
+    
+    // If we have a token, include it in the request
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json'
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
-  } catch (e) {
-    // Email auth failed, try Replit auth
-  }
 
-  // Fallback to Replit auth
-  try {
-    const replitAuthResponse = await fetch(getApiUrl('/api/auth/user'), {
-      credentials: 'include',
-    });
-    if (replitAuthResponse.ok) {
-      return await replitAuthResponse.json();
+    // Try email auth first (session-based or token-based)
+    try {
+      const emailAuthResponse = await fetch(getApiUrl('/api/auth/me'), {
+        credentials: 'include',
+        headers
+      });
+      
+      if (emailAuthResponse.ok) {
+        const user = await emailAuthResponse.json();
+        console.log('✅ User fetched successfully:', user.email);
+        return user;
+      }
+    } catch (e) {
+      console.error('Email auth failed:', e);
     }
-  } catch (e) {
-    // Both failed
-  }
 
-  return null;
+    // Fallback to Replit auth
+    try {
+      const replitAuthResponse = await fetch(getApiUrl('/api/auth/user'), {
+        credentials: 'include',
+        headers
+      });
+      
+      if (replitAuthResponse.ok) {
+        return await replitAuthResponse.json();
+      }
+    } catch (e) {
+      console.error('Replit auth failed:', e);
+    }
+
+    // If all failed, clear token
+    await removeAuthToken();
+    return null;
+  } catch (error) {
+    console.error('fetchUser error:', error);
+    return null;
+  }
 }
 
 export function useAuth() {
@@ -67,13 +98,13 @@ export function useAuth() {
     queryKey: ["/api/auth/user"],
     queryFn: fetchUser,
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes - longer cache for PWA stability
-    refetchOnWindowFocus: true, // Refetch when returning to PWA
-    refetchOnMount: true, // Always check auth on mount for PWA
-    refetchInterval: 10 * 60 * 1000, // Refresh every 10 minutes to keep session alive
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchInterval: 10 * 60 * 1000,
   });
 
-  // Listen for app resume events (for PWA/native app)
+  // Listen for app resume events
   useEffect(() => {
     const handleAppResume = () => {
       console.log('App resumed, checking authentication...');
@@ -104,4 +135,9 @@ export function useAuth() {
   };
 }
 
+<<<<<<< Updated upstream
 export { storeAuthToken, getAuthToken };
+=======
+// Export helper for login to store token
+export { storeAuthToken, getAuthToken };
+>>>>>>> Stashed changes
