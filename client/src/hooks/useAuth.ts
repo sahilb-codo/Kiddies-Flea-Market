@@ -2,6 +2,37 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { User } from "@shared/schema";
 import { getApiUrl } from "@/lib/config";
+import { Preferences } from '@capacitor/preferences';
+import { Capacitor } from '@capacitor/core';
+
+const isNative = Capacitor.isNativePlatform();
+
+async function storeAuthToken(token: string) {
+  if (isNative) {
+    await Preferences.set({ key: 'authToken', value: token });
+  } else {
+    localStorage.setItem('authToken', token);
+  }
+}
+
+// Get auth token from native storage
+async function getAuthToken(): Promise<string | null> {
+  if (isNative) {
+    const { value } = await Preferences.get({ key: 'authToken' });
+    return value;
+  } else {
+    return localStorage.getItem('authToken');
+  }
+}
+
+// Remove auth token
+export async function removeAuthToken() {
+  if (isNative) {
+    await Preferences.remove({ key: 'authToken' });
+  } else {
+    localStorage.removeItem('authToken');
+  }
+}
 
 async function fetchUser(): Promise<User | null> {
   // Try email auth first (session-based)
@@ -72,3 +103,5 @@ export function useAuth() {
     refetchUser: refetch,
   };
 }
+
+export { storeAuthToken, getAuthToken };
