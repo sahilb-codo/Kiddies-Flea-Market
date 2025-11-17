@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -36,15 +36,56 @@ import { notificationService } from "@/services/pushNotifications";
 import { useState } from "react";
 import { usePWALanguageSync } from "@/hooks/usePWALanguageSync";
 import { useSafeArea } from "@/hooks/useSafeArea";
+import { getPendingDeepLinks } from "@/capacitor";
 
 function Router() {
   // Initialize safe area insets for native apps
   useSafeArea();
   const { isAuthenticated, isLoading, user } = useAuth();
   const { i18n } = useTranslation();
+  const [, setLocation] = useLocation();
   
   // Enhanced PWA language synchronization
   usePWALanguageSync();
+
+  // Handle deep link navigation from native apps
+  useEffect(() => {
+    // Mark router as ready to handle deep links
+    document.body.setAttribute('data-router-ready', 'true');
+    
+    // Process all queued deep links from cold start
+    const bufferedRoutes = getPendingDeepLinks();
+    if (bufferedRoutes.length > 0) {
+      console.log(`Processing ${bufferedRoutes.length} queued deep link(s):`, bufferedRoutes);
+      
+      if (bufferedRoutes.length === 1) {
+        // Single route - navigate directly
+        setLocation(bufferedRoutes[0]);
+      } else {
+        // Multiple routes - navigate to the most recent (last)
+        // This matches expected UX when user clicks multiple links rapidly
+        console.warn('Multiple deep links queued during cold start, navigating to most recent:', bufferedRoutes[bufferedRoutes.length - 1]);
+        setLocation(bufferedRoutes[bufferedRoutes.length - 1]);
+      }
+    }
+    
+    // Listen for future deep link events
+    const handleDeepLink = (event: Event) => {
+      const customEvent = event as CustomEvent<{ route: string }>;
+      const { route } = customEvent.detail;
+      console.log('Handling deep link navigation to:', route);
+      setLocation(route);
+      // Prevent default to signal that the event was handled
+      event.preventDefault();
+    };
+
+    window.addEventListener('deep-link-navigate', handleDeepLink);
+    
+    return () => {
+      window.removeEventListener('deep-link-navigate', handleDeepLink);
+      document.body.removeAttribute('data-router-ready');
+    };
+  }, [setLocation]);
 
   // Check if user needs to complete registration (new user without profile)
   const needsRegistration = isAuthenticated && user && (

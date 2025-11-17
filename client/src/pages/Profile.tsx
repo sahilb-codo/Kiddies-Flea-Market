@@ -9,7 +9,7 @@ import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCir
 import type { Item } from "@shared/schema";
 import RatingDisplay from "@/components/RatingDisplay";
 import { Capacitor } from "@capacitor/core";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -72,25 +72,19 @@ export default function Profile() {
     if (isNative) {
       // Native apps: Use session-only logout (no external redirect)
       try {
-        const response = await apiRequest("/api/logout/session", "POST", {});
-        const data = await response.json();
+        await apiRequest("/api/logout/session", "POST", {});
         
-        if (data.success) {
-          // Successfully logged out - navigate to home
-          setLocation("/");
-          // Force reload to clear any cached state and trigger auth check
-          window.location.reload();
-        } else {
-          console.error("Logout response indicated failure");
-          // Still navigate away even if response wasn't successful
-          setLocation("/");
-          window.location.reload();
-        }
+        // Clear all cached queries to reset application state
+        queryClient.clear();
+        
+        // Navigate to home using client-side routing
+        // The useAuth hook will detect the cleared session and update accordingly
+        setLocation("/");
       } catch (error) {
         console.error("Logout request failed:", error);
-        // Fallback: navigate to home anyway and let auth check handle it
+        // Even if logout fails, clear cache and navigate home
+        queryClient.clear();
         setLocation("/");
-        window.location.reload();
       }
     } else {
       // Web: Use standard Replit Auth logout with external redirect
