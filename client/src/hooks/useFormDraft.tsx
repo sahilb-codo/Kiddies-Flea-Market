@@ -167,6 +167,7 @@ export function useFormDraft<T extends Record<string, any>>(
     const restoreDraft = async () => {
       const draft = await loadDraft();
       if (draft) {
+        console.log('useFormDraft: Restoring draft with', draft.images.length, 'images');
         isRestoringRef.current = true;
         
         Object.keys(draft.formData).forEach((key) => {
@@ -182,10 +183,24 @@ export function useFormDraft<T extends Record<string, any>>(
         });
 
         if (draft.images.length > 0) {
+          console.log('useFormDraft: Setting images from draft', {
+            count: draft.images.length,
+            types: draft.images.map((img: File) => ({
+              name: img.name,
+              size: img.size,
+              type: img.type,
+              isFile: img instanceof File,
+              isBlob: img instanceof Blob
+            }))
+          });
           setImages(draft.images);
+        } else {
+          console.log('useFormDraft: No images in draft to restore');
         }
 
         isRestoringRef.current = false;
+      } else {
+        console.log('useFormDraft: No draft found');
       }
     };
 

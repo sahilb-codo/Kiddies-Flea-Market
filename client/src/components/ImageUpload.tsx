@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -38,6 +38,35 @@ export default function ImageUpload({
   const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const filesReceivedRef = useRef(false);
   const [showActionSheet, setShowActionSheet] = useState(false);
+  
+  // Create and cache blob URLs for images
+  const imagePreviews = useMemo(() => {
+    return images.map((image, index) => {
+      try {
+        if (image && image.size > 0) {
+          return URL.createObjectURL(image);
+        }
+      } catch (error) {
+        console.error('ImageUpload: Error creating blob URL for image', index, error);
+      }
+      return null;
+    });
+  }, [images]);
+  
+  // Cleanup blob URLs when component unmounts or images change
+  useEffect(() => {
+    return () => {
+      imagePreviews.forEach(url => {
+        if (url) {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (error) {
+            console.error('ImageUpload: Error revoking blob URL', error);
+          }
+        }
+      });
+    };
+  }, [imagePreviews]);
 
   // Detect if running in native app
   const isNativeApp = () => {
@@ -79,8 +108,11 @@ export default function ImageUpload({
 
   const compressImage = async (file: File): Promise<File> => {
     try {
+      console.log('ImageUpload: Starting compression for', file.name, 'size:', (file.size / 1024 / 1024).toFixed(2) + 'MB');
+      
       // Only compress if file is larger than 1MB
       if (file.size <= 1024 * 1024) {
+        console.log('ImageUpload: File under 1MB, skipping compression');
         return file;
       }
 
@@ -92,10 +124,19 @@ export default function ImageUpload({
       };
 
       const compressedFile = await imageCompression(file, options);
-      console.log('Image compressed:', {
+      console.log('ImageUpload: Compression complete:', {
         original: (file.size / 1024 / 1024).toFixed(2) + 'MB',
-        compressed: (compressedFile.size / 1024 / 1024).toFixed(2) + 'MB'
+        compressed: (compressedFile.size / 1024 / 1024).toFixed(2) + 'MB',
+        isFile: compressedFile instanceof File,
+        isBlob: compressedFile instanceof Blob,
+        type: compressedFile.type
       });
+      
+      // Ensure we return a proper File object
+      if (!(compressedFile instanceof File)) {
+        console.warn('ImageUpload: Compression returned non-File, converting...');
+        return new File([compressedFile], file.name, { type: 'image/jpeg' });
+      }
       
       return compressedFile;
     } catch (error) {
@@ -401,6 +442,16 @@ export default function ImageUpload({
 
   const totalImages = existingImages.length + images.length;
 
+  // Debug logging
+  useEffect(() => {
+    console.log('ImageUpload: Rendering with', {
+      existingImagesCount: existingImages.length,
+      newImagesCount: images.length,
+      totalImages,
+      imageTypes: images.map(img => img?.type || 'unknown')
+    });
+  }, [images, existingImages, totalImages]);
+
   return (
     <div className="grid grid-cols-3 gap-3">
       <input
@@ -418,6 +469,13 @@ export default function ImageUpload({
         // Check if this slot has a new uploaded image (after existing images)
         const newImageIndex = index - existingImages.length;
         const newImage = newImageIndex >= 0 ? images[newImageIndex] : null;
+        
+        console.log(`ImageUpload: Slot ${index}:`, {
+          hasExisting: !!existingImage,
+          newImageIndex,
+          hasNewImage: !!newImage,
+          newImageType: newImage?.type
+        });
         
         if (existingImage) {
           // Show existing image
@@ -443,12 +501,30 @@ export default function ImageUpload({
           );
         } else if (newImage) {
           // Show new uploaded image
+          const blobUrl = imagePreviews[newImageIndex];
+          
+          if (!blobUrl) {
+            console.error('ImageUpload: No blob URL for image at index', newImageIndex);
+            return null;
+          }
+          
           return (
             <div key={`new-${newImageIndex}`} className="relative aspect-square">
               <img
-                src={URL.createObjectURL(newImage)}
+                src={blobUrl}
                 alt={`Preview ${index + 1}`}
                 className="w-full h-full object-cover rounded-xl"
+                onError={(e) => {
+                  console.error('ImageUpload: Failed to load image preview', {
+                    index: newImageIndex,
+                    blobUrl,
+                    fileSize: newImage?.size,
+                    fileType: newImage?.type
+                  });
+                }}
+                onLoad={() => {
+                  console.log('ImageUpload: Image preview loaded successfully', newImageIndex);
+                }}
               />
               <Button
                 type="button"
@@ -456,6 +532,7 @@ export default function ImageUpload({
                 size="sm"
                 className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0"
                 onClick={() => removeImage(newImageIndex)}
+                data-testid={`btn-remove-image-${newImageIndex}`}
               >
                 <X className="w-3 h-3" />
               </Button>
