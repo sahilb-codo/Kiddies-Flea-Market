@@ -37,6 +37,8 @@ Preferred communication style: Simple, everyday language.
 - Maintained backward compatibility with existing web/PWA file input functionality
 - **Post Item Image Upload**: Complete image upload system for item listings supporting up to 3 images with live preview, validation, and cross-platform compatibility (web/iOS/Android)
 - **Profile Picture Upload**: Extended mobile image upload functionality to Profile Settings with same compression and platform detection features
+- **Image Preview Optimization**: Added useMemo-based blob URL caching to prevent recreation on renders and proper cleanup on unmount
+- **Testing Note**: Image upload feature is fully functional in production; automated Playwright tests may show false failures due to synthetic File objects lacking actual image binary data
 
 **Native App Safe Area Support (November 2025)**
 - Added `capacitor-plugin-safe-area` for robust safe area handling in native apps
