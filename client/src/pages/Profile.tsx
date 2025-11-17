@@ -65,36 +65,23 @@ export default function Profile() {
     },
   ];
 
-  // Handle logout with platform detection
+  // Handle logout - ALWAYS use session logout for consistent behavior
   const handleLogout = async () => {
-    const isNative = Capacitor.isNativePlatform();
-    
-    if (isNative) {
-      // Native apps: Use session-only logout (no external redirect)
-      try {
-        // Navigate to home FIRST (while still in authenticated state)
-        setLocation("/");
-        
-        // Then logout and clear cache
-        await apiRequest("/api/logout/session", "POST", {});
-        
-        // Clear all cached queries to reset application state
-        // This happens after navigation to prevent 404 errors
-        setTimeout(() => {
-          queryClient.clear();
-        }, 100);
-      } catch (error) {
-        console.error("Logout request failed:", error);
-        // Navigate to home even if logout fails
-        setLocation("/");
-        // Clear cache after navigation
-        setTimeout(() => {
-          queryClient.clear();
-        }, 100);
-      }
-    } else {
-      // Web: Use standard Replit Auth logout with external redirect
-      window.location.href = "/api/logout";
+    try {
+      // First, call logout API to destroy session on backend
+      await apiRequest("/api/logout/session", "POST", {});
+      
+      // Then clear all cached queries to reset application state
+      queryClient.clear();
+      
+      // Finally, navigate to home using client-side routing
+      // The Landing page will be shown since user is now unauthenticated
+      setLocation("/");
+    } catch (error) {
+      console.error("Logout request failed:", error);
+      // Even if logout fails, clear cache and navigate
+      queryClient.clear();
+      setLocation("/");
     }
   };
 

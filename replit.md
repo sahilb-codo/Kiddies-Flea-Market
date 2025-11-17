@@ -13,11 +13,12 @@ Preferred communication style: Simple, everyday language.
 - Fixed signup, landing, item details, profile settings, and push notifications to use proper client-side routing
 - Deep link handler uses buffered queue system to handle cold-start race conditions and multiple rapid deep links
 - Login/signup flows use `setLocation()` and query invalidation instead of forced page reloads
-- Native logout uses `queryClient.clear()` and `setLocation()` for clean state transitions
+- Unified logout flow for all platforms (web, iOS, Android) using session-only logout endpoint
+- Logout now properly clears session, cache, and navigates to landing page without 404 errors
 - Push notification taps now dispatch `deep-link-navigate` events for consistent routing
 - All navigation now uses wouter's client-side routing for consistent behavior across web and mobile
 - Added `data-router-ready` flag to prevent deep link events from being dropped during app initialization
-- Comprehensive end-to-end testing confirms no 404 errors in any navigation flow
+- Comprehensive end-to-end testing confirms no 404 errors in any navigation flow including logout
 
 **Native App Logout Fix (November 2025)**
 - Fixed 404 error when signing out from mobile apps (iOS/Android) by implementing platform-aware logout flow
