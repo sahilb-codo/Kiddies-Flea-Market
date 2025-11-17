@@ -7,14 +7,17 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
-**Intermittent 404 Routing Fix (November 2025)**
-- Fixed intermittent "404 Page Not Found" errors on both web and mobile platforms caused by race conditions
-- Eliminated all `window.location.href` and `window.location.reload()` calls that bypassed client-side router
-- Deep link handler now uses buffered event system to handle cold-start race conditions
-- Login flow uses `setLocation()` and query invalidation instead of forced page reload
+**Complete 404 Routing Fix (November 2025)**
+- Fixed all remaining "404 Page Not Found" errors on mobile after login and throughout the app
+- Eliminated ALL `window.location.href` and `window.location.reload()` calls that bypassed client-side router
+- Fixed signup, landing, item details, profile settings, and push notifications to use proper client-side routing
+- Deep link handler uses buffered queue system to handle cold-start race conditions and multiple rapid deep links
+- Login/signup flows use `setLocation()` and query invalidation instead of forced page reloads
 - Native logout uses `queryClient.clear()` and `setLocation()` for clean state transitions
-- All navigation now uses wouter's client-side routing for consistent behavior
+- Push notification taps now dispatch `deep-link-navigate` events for consistent routing
+- All navigation now uses wouter's client-side routing for consistent behavior across web and mobile
 - Added `data-router-ready` flag to prevent deep link events from being dropped during app initialization
+- Comprehensive end-to-end testing confirms no 404 errors in any navigation flow
 
 **Native App Logout Fix (November 2025)**
 - Fixed 404 error when signing out from mobile apps (iOS/Android) by implementing platform-aware logout flow
