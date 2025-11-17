@@ -7,6 +7,13 @@ Kiddies Flea Market is a local marketplace application for children's items in T
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**Native App Logout Fix (November 2025)**
+- Fixed 404 error when signing out from mobile apps (iOS/Android) by implementing platform-aware logout flow
+- Created new `/api/logout/session` endpoint for native apps that destroys session without external OAuth redirect
+- Updated session cookie configuration to use `sameSite: 'none'` with `secure: true` on Replit for cross-origin cookie support
+- Added Capacitor platform detection in Profile page to automatically choose correct logout method (native vs web)
+- Native apps now properly clear sessions and redirect to home after logout without 404 errors
+
 **Mobile Image Upload with Camera & Compression (November 2025)**
 - Implemented native camera capture and gallery selection for mobile apps using Capacitor Camera plugin
 - Added mobile-friendly action sheet dialog for choosing between "Take Photo" and "Choose from Gallery"
