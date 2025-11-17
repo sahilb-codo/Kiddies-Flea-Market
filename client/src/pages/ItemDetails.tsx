@@ -377,7 +377,7 @@ export default function ItemDetails() {
               <div className="text-center">
                 <Button
                   variant="outline"
-                  onClick={() => window.location.href = "/api/login"}
+                  onClick={() => setLocation("/login")}
                   className="px-6 py-3"
                 >
                   Login to Message Seller

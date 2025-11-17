@@ -339,7 +339,7 @@ export default function ProfileSettings() {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          setLocation("/login");
         }, 1000);
         return;
       }
