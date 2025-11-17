@@ -38,6 +38,12 @@ export default function ImageUpload({
   const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const filesReceivedRef = useRef(false);
   const [showActionSheet, setShowActionSheet] = useState(false);
+  const currentImagesRef = useRef<File[]>(images);
+  
+  // Keep ref in sync with images prop
+  useEffect(() => {
+    currentImagesRef.current = images;
+  }, [images]);
   
   // Create and cache blob URLs for images
   const imagePreviews = useMemo(() => {
@@ -171,16 +177,39 @@ export default function ImageUpload({
       if (photo.webPath) {
         const response = await fetch(photo.webPath);
         const blob = await response.blob();
-        let file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
         
-        // Compress the image
-        file = await compressImage(file);
+        // STEP 1: Show instant preview
+        console.log('ImageUpload: Showing instant preview for camera photo');
+        onImagesChange([...images, file]);
         
-        const isValid = await validateFile(file);
-        if (isValid) {
-          onImagesChange([...images, file]);
-          console.log('ImageUpload: Camera photo added');
-        }
+        // STEP 2: Validate and compress in background
+        setTimeout(async () => {
+          try {
+            const isValid = await validateFile(file);
+            if (!isValid) {
+              // Remove invalid file
+              const filtered = currentImagesRef.current.filter(img => img !== file);
+              onImagesChange(filtered);
+              toast({
+                title: "Image couldn't be loaded",
+                description: "Please try taking the photo again.",
+                variant: "destructive",
+              });
+              return;
+            }
+            
+            // Compress the image
+            const compressedFile = await compressImage(file);
+            
+            // Replace original with compressed
+            const updated = currentImagesRef.current.map(img => img === file ? compressedFile : img);
+            onImagesChange(updated);
+            console.log('ImageUpload: Camera photo compressed');
+          } catch (error) {
+            console.error('ImageUpload: Background processing error for camera photo:', error);
+          }
+        }, 0);
       }
     } catch (error: any) {
       console.error('Camera capture failed:', error);
@@ -216,31 +245,74 @@ export default function ImageUpload({
       });
 
       if (result.photos && result.photos.length > 0) {
+        // Create files from photos
         const filePromises = result.photos.map(async (photo, index) => {
           const response = await fetch(photo.webPath!);
           const blob = await response.blob();
-          let file = new File([blob], `gallery-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
-          
-          // Compress the image
-          file = await compressImage(file);
-          
+          const file = new File([blob], `gallery-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
           return file;
         });
 
         const newFiles = await Promise.all(filePromises);
-        const validFiles: File[] = [];
+        const filesToAdd = newFiles.slice(0, availableSlots);
         
-        for (const file of newFiles) {
-          const isValid = await validateFile(file);
-          if (isValid) {
-            validFiles.push(file);
+        // STEP 1: Show instant preview
+        console.log('ImageUpload: Showing instant preview for', filesToAdd.length, 'gallery photos');
+        onImagesChange([...images, ...filesToAdd]);
+        
+        // STEP 2: Validate and compress in background
+        setTimeout(async () => {
+          try {
+            // Validate all files
+            const validationResults = await Promise.all(
+              filesToAdd.map(file => validateFile(file))
+            );
+            
+            const validFiles = filesToAdd.filter((_, index) => validationResults[index]);
+            const invalidCount = filesToAdd.length - validFiles.length;
+            
+            if (invalidCount > 0) {
+              // Remove invalid files
+              const filtered = currentImagesRef.current.filter(img => {
+                const fileIndex = filesToAdd.findIndex(f => f === img);
+                if (fileIndex === -1) return true; // Keep existing images
+                return validationResults[fileIndex]; // Keep only valid new files
+              });
+              onImagesChange(filtered);
+              
+              toast({
+                title: "Some images couldn't be loaded",
+                description: "Please try selecting from 'Recents' or 'Camera Roll'.",
+                variant: "destructive",
+              });
+            }
+            
+            if (validFiles.length > 0) {
+              // Compress all valid files
+              console.log('ImageUpload: Starting background compression for gallery photos');
+              const compressedFiles = await Promise.all(
+                validFiles.map(file => compressImage(file))
+              );
+              
+              // Create a map for quick lookup
+              const compressionMap = new Map<File, File>();
+              validFiles.forEach((originalFile, idx) => {
+                compressionMap.set(originalFile, compressedFiles[idx]);
+              });
+              
+              // Replace original files with compressed versions
+              const updated = currentImagesRef.current.map(img => {
+                const compressed = compressionMap.get(img);
+                return compressed || img;
+              });
+              onImagesChange(updated);
+              
+              console.log('ImageUpload: Gallery photos compressed:', compressedFiles.length);
+            }
+          } catch (error) {
+            console.error('ImageUpload: Background processing error for gallery photos:', error);
           }
-        }
-
-        if (validFiles.length > 0) {
-          onImagesChange([...images, ...validFiles.slice(0, availableSlots)]);
-          console.log('ImageUpload: Gallery photos added:', validFiles.length);
-        }
+        }, 0);
       }
     } catch (error: any) {
       console.error('Gallery selection failed:', error);
@@ -278,46 +350,87 @@ export default function ImageUpload({
     const files = Array.from(input.files);
     console.log('ImageUpload: Processing', files.length, 'files from', eventType, 'event');
     
-    // Validate all files
-    const validationResults = await Promise.all(
-      files.map(file => validateFile(file))
-    );
+    const totalImages = existingImages.length + images.length;
+    const availableSlots = maxImages - totalImages;
     
-    const validFiles = files.filter((_, index) => validationResults[index]);
-    const invalidCount = files.length - validFiles.length;
-    
-    console.log('ImageUpload: Validation complete. Valid:', validFiles.length, 'Invalid:', invalidCount);
-    
-    if (invalidCount > 0) {
+    if (availableSlots <= 0) {
       toast({
-        title: "Some images couldn't be loaded",
-        description: "Please try selecting from 'Recents' or 'Camera Roll' instead of albums. Some cloud photos may not be ready to upload.",
+        title: "Maximum images reached",
+        description: `You can only upload up to ${maxImages} images.`,
         variant: "destructive",
       });
+      processingRef.current = false;
+      return;
     }
     
-    if (validFiles.length > 0) {
-      const totalImages = existingImages.length + images.length;
-      const availableSlots = maxImages - totalImages;
-      
-      // Compress all valid files
-      const compressedFiles = await Promise.all(
-        validFiles.slice(0, availableSlots).map(file => compressImage(file))
-      );
-      
-      const newImages = [...images, ...compressedFiles];
-      
-      console.log('ImageUpload: Adding', compressedFiles.length, 'new images');
-      onImagesChange(newImages);
-    }
+    const filesToAdd = files.slice(0, availableSlots);
+    
+    // STEP 1: Show instant preview by adding files immediately
+    console.log('ImageUpload: Showing instant preview for', filesToAdd.length, 'files');
+    onImagesChange([...images, ...filesToAdd]);
     
     // Clear the input so the same file can be selected again
     input.value = '';
     
-    // Small delay before allowing next processing
-    setTimeout(() => {
-      processingRef.current = false;
-    }, 500);
+    // STEP 2: Validate and compress in background
+    setTimeout(async () => {
+      try {
+        // Validate all files
+        const validationResults = await Promise.all(
+          filesToAdd.map(file => validateFile(file))
+        );
+        
+        const validFiles = filesToAdd.filter((_, index) => validationResults[index]);
+        const invalidCount = filesToAdd.length - validFiles.length;
+        
+        console.log('ImageUpload: Background validation complete. Valid:', validFiles.length, 'Invalid:', invalidCount);
+        
+        if (invalidCount > 0) {
+          // Remove invalid files from preview using current state
+          const filteredImages = currentImagesRef.current.filter(img => {
+            const fileIndex = filesToAdd.findIndex(f => f === img);
+            if (fileIndex === -1) return true; // Keep existing images
+            return validationResults[fileIndex]; // Keep only valid new files
+          });
+          
+          onImagesChange(filteredImages);
+          
+          toast({
+            title: "Some images couldn't be loaded",
+            description: "Please try selecting from 'Recents' or 'Camera Roll' instead of albums.",
+            variant: "destructive",
+          });
+        }
+        
+        if (validFiles.length > 0) {
+          // Compress all valid files in background
+          console.log('ImageUpload: Starting background compression for', validFiles.length, 'files');
+          const compressedFiles = await Promise.all(
+            validFiles.map(file => compressImage(file))
+          );
+          
+          // Replace original files with compressed versions
+          // Create a map for quick lookup
+          const compressionMap = new Map<File, File>();
+          validFiles.forEach((originalFile, idx) => {
+            compressionMap.set(originalFile, compressedFiles[idx]);
+          });
+          
+          // Update images by replacing originals with compressed versions
+          const updated = currentImagesRef.current.map(img => {
+            const compressed = compressionMap.get(img);
+            return compressed || img;
+          });
+          onImagesChange(updated);
+          
+          console.log('ImageUpload: Background compression complete, replaced', compressedFiles.length, 'files');
+        }
+      } catch (error) {
+        console.error('ImageUpload: Background processing error:', error);
+      } finally {
+        processingRef.current = false;
+      }
+    }, 0);
   };
 
   // iOS Safari fix: listen to both change AND blur events
