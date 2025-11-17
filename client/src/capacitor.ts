@@ -3,6 +3,16 @@ import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 
+// Global queue for deep links that arrive before React Router is ready
+// This solves the cold-start race condition and handles multiple rapid deep links
+const pendingDeepLinkQueue: string[] = [];
+
+export function getPendingDeepLinks(): string[] {
+  const routes = [...pendingDeepLinkQueue];
+  pendingDeepLinkQueue.length = 0; // Clear the queue
+  return routes;
+}
+
 export async function initializeCapacitor(): Promise<void> {
   if (!Capacitor.isNativePlatform()) {
     return;
@@ -31,10 +41,24 @@ export async function initializeCapacitor(): Promise<void> {
     // Handle deep links
     App.addListener('appUrlOpen', ({ url }) => {
       console.log('App opened with URL:', url);
-      // Handle deep link navigation
       const route = new URL(url).pathname;
+      
       if (route) {
-        window.location.href = route;
+        // Check if router is ready to handle events
+        const routerReady = document.body.hasAttribute('data-router-ready');
+        
+        if (routerReady) {
+          // Router is mounted - dispatch event for hot navigation
+          console.log('Dispatching deep link event to mounted router:', route);
+          window.dispatchEvent(new CustomEvent('deep-link-navigate', { 
+            detail: { route },
+            cancelable: true 
+          }));
+        } else {
+          // Router not ready (cold start) - add to queue
+          console.log('Router not ready, queuing deep link:', route);
+          pendingDeepLinkQueue.push(route);
+        }
       }
     });
 

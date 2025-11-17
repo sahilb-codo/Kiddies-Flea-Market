@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Globe, ArrowLeft } from "lucide-react";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 import { getApiUrl } from "@/lib/config";
+import { queryClient } from "@/lib/queryClient";
 
 export default function Login() {
   const { t, i18n } = useTranslation();
@@ -43,7 +44,11 @@ export default function Login() {
         throw new Error(data.message || 'Login failed');
       }
 
-      window.location.href = "/";
+      // Invalidate auth queries to trigger re-fetch of user data
+      await queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      
+      // Navigate to home using client-side routing
+      setLocation("/");
     } catch (err: any) {
       console.log('🚀 ~ handleLogin ~ err:', err);
       setError(err.message || 'Login failed');
