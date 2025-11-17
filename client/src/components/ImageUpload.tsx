@@ -47,10 +47,16 @@ export default function ImageUpload({
   
   // Create and cache blob URLs for images
   const imagePreviews = useMemo(() => {
+    console.log('ImageUpload: Creating blob URLs for', images.length, 'images');
     return images.map((image, index) => {
       try {
+        console.log('ImageUpload: Processing image', index, 'size:', image?.size, 'type:', image?.type);
         if (image && image.size > 0) {
-          return URL.createObjectURL(image);
+          const blobUrl = URL.createObjectURL(image);
+          console.log('ImageUpload: Created blob URL for image', index, ':', blobUrl);
+          return blobUrl;
+        } else {
+          console.warn('ImageUpload: Image', index, 'has size 0 or is null');
         }
       } catch (error) {
         console.error('ImageUpload: Error creating blob URL for image', index, error);
@@ -224,13 +230,17 @@ export default function ImageUpload({
   };
 
   const handleGallerySelect = async () => {
+    console.log('ImageUpload: handleGallerySelect called');
     setShowActionSheet(false);
     
     try {
       const totalImages = existingImages.length + images.length;
       const availableSlots = maxImages - totalImages;
       
+      console.log('ImageUpload: Gallery - total images:', totalImages, 'available slots:', availableSlots);
+      
       if (availableSlots <= 0) {
+        console.log('ImageUpload: No available slots for gallery');
         toast({
           title: "Maximum images reached",
           description: `You can only upload up to ${maxImages} images.`,
@@ -239,26 +249,41 @@ export default function ImageUpload({
         return;
       }
 
+      console.log('ImageUpload: Calling CapacitorCamera.pickImages with limit:', availableSlots);
       const result = await CapacitorCamera.pickImages({
         quality: 90,
         limit: availableSlots,
       });
 
+      console.log('ImageUpload: CapacitorCamera.pickImages result:', {
+        hasPhotos: !!result.photos,
+        photoCount: result.photos?.length || 0
+      });
+
       if (result.photos && result.photos.length > 0) {
+        console.log('ImageUpload: Creating files from', result.photos.length, 'photos');
+        
         // Create files from photos
         const filePromises = result.photos.map(async (photo, index) => {
+          console.log('ImageUpload: Processing photo', index, 'webPath:', photo.webPath);
           const response = await fetch(photo.webPath!);
           const blob = await response.blob();
+          console.log('ImageUpload: Created blob for photo', index, 'size:', blob.size, 'type:', blob.type);
           const file = new File([blob], `gallery-${Date.now()}-${index}.jpg`, { type: 'image/jpeg' });
+          console.log('ImageUpload: Created File object for photo', index, 'size:', file.size, 'type:', file.type);
           return file;
         });
 
         const newFiles = await Promise.all(filePromises);
+        console.log('ImageUpload: All files created, count:', newFiles.length);
         const filesToAdd = newFiles.slice(0, availableSlots);
         
         // STEP 1: Show instant preview
         console.log('ImageUpload: Showing instant preview for', filesToAdd.length, 'gallery photos');
+        console.log('ImageUpload: Current images array:', images);
+        console.log('ImageUpload: New combined array will have', images.length + filesToAdd.length, 'images');
         onImagesChange([...images, ...filesToAdd]);
+        console.log('ImageUpload: onImagesChange called with', images.length + filesToAdd.length, 'total images');
         
         // STEP 2: Validate and compress in background
         setTimeout(async () => {
@@ -532,11 +557,20 @@ export default function ImageUpload({
   };
 
   const triggerFileSelect = () => {
+    console.log('ImageUpload: triggerFileSelect called');
+    console.log('ImageUpload: isNativeApp():', isNativeApp());
+    console.log('ImageUpload: isIOS():', isIOS());
+    console.log('ImageUpload: Capacitor.isNativePlatform():', Capacitor.isNativePlatform());
+    console.log('ImageUpload: navigator.userAgent:', navigator.userAgent);
+    
     // On native apps, show action sheet to choose camera or gallery
     if (isNativeApp()) {
+      console.log('ImageUpload: Native app detected, showing action sheet');
       setShowActionSheet(true);
       return;
     }
+    
+    console.log('ImageUpload: Web/PWA detected, using file input');
     
     // On web/PWA, use file input with iOS fallback
     filesReceivedRef.current = false;
@@ -544,6 +578,7 @@ export default function ImageUpload({
     
     // iOS Safari workaround: If no files received within 750ms, use Capacitor
     if (isIOS()) {
+      console.log('ImageUpload: iOS detected, setting up fallback timeout');
       fallbackTimeoutRef.current = setTimeout(() => {
         if (!filesReceivedRef.current) {
           console.log('ImageUpload: No files received after 750ms, triggering Capacitor fallback');
