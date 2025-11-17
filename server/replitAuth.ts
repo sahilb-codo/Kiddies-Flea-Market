@@ -135,6 +135,19 @@ export function setupAuthRoutes(app: Express, config: any) {
       );
     });
   });
+
+  // Session-only logout for native apps (no external redirect)
+  app.post("/api/logout/session", (req, res) => {
+    req.logout(() => {
+      req.session.destroy((err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to logout" });
+        }
+        res.clearCookie("connect.sid");
+        res.json({ success: true, message: "Logged out successfully" });
+      });
+    });
+  });
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {

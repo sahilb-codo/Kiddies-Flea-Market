@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft, List, Heart, History, Settings, Star, MessageSquare, HelpCircle, TrendingUp } from "lucide-react";
 import type { Item } from "@shared/schema";
 import RatingDisplay from "@/components/RatingDisplay";
+import { Capacitor } from "@capacitor/core";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -62,6 +64,39 @@ export default function Profile() {
       onClick: () => setLocation("/profile/settings"),
     },
   ];
+
+  // Handle logout with platform detection
+  const handleLogout = async () => {
+    const isNative = Capacitor.isNativePlatform();
+    
+    if (isNative) {
+      // Native apps: Use session-only logout (no external redirect)
+      try {
+        const response = await apiRequest("/api/logout/session", "POST", {});
+        const data = await response.json();
+        
+        if (data.success) {
+          // Successfully logged out - navigate to home
+          setLocation("/");
+          // Force reload to clear any cached state and trigger auth check
+          window.location.reload();
+        } else {
+          console.error("Logout response indicated failure");
+          // Still navigate away even if response wasn't successful
+          setLocation("/");
+          window.location.reload();
+        }
+      } catch (error) {
+        console.error("Logout request failed:", error);
+        // Fallback: navigate to home anyway and let auth check handle it
+        setLocation("/");
+        window.location.reload();
+      }
+    } else {
+      // Web: Use standard Replit Auth logout with external redirect
+      window.location.href = "/api/logout";
+    }
+  };
 
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
@@ -186,7 +221,8 @@ export default function Profile() {
           <Button
             variant="outline"
             className="w-full border-2 border-accent-coral text-accent-coral hover:bg-accent-coral hover:text-white py-3 rounded-xl"
-            onClick={() => window.location.href = "/api/logout"}
+            onClick={handleLogout}
+            data-testid="button-logout"
           >
             {t('profile.sign_out')}
           </Button>
