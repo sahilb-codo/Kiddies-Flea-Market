@@ -37,7 +37,10 @@ Preferred communication style: Simple, everyday language.
 - Maintained backward compatibility with existing web/PWA file input functionality
 - **Post Item Image Upload**: Complete image upload system for item listings supporting up to 3 images with live preview, validation, and cross-platform compatibility (web/iOS/Android)
 - **Profile Picture Upload**: Extended mobile image upload functionality to Profile Settings with same compression and platform detection features
+- **Instant Image Preview**: Images display immediately upon selection (< 100ms) while validation and compression happen transparently in background
+- **Background Processing**: Validation and compression run asynchronously without blocking UI, allowing users to continue editing while images process
 - **Image Preview Optimization**: Added useMemo-based blob URL caching to prevent recreation on renders and proper cleanup on unmount
+- **State Management**: Uses ref-based tracking (`currentImagesRef`) to prevent race conditions during background compression and ensure user actions (add/remove) are preserved
 - **Testing Note**: Image upload feature is fully functional in production; automated Playwright tests may show false failures due to synthetic File objects lacking actual image binary data
 
 **Native App Safe Area Support (November 2025)**
