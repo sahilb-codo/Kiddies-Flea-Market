@@ -228,98 +228,95 @@ export class DatabaseStorage implements IStorage {
   async deleteUser(userId: string): Promise<void> {
     console.log(`Deleting user account and all related data for user: ${userId}`);
     
-    // Delete all user-related data in correct order to respect foreign key constraints
-    // This must be done in a specific order to avoid constraint violations
+    // Delete all user-related data in a transaction to ensure atomicity
+    // If any step fails, the entire deletion is rolled back
     
     try {
-      // 1. Delete message reactions (references messages and users)
-      const userMessages = await db
-        .select({ id: messages.id })
-        .from(messages)
-        .where(eq(messages.senderId, userId));
-      
-      if (userMessages.length > 0) {
-        const messageIds = userMessages.map(m => m.id);
-        await db
+      await db.transaction(async (tx) => {
+        // 1. Delete message reactions (references messages and users)
+        const userMessages = await tx
+          .select({ id: messages.id })
+          .from(messages)
+          .where(eq(messages.senderId, userId));
+        
+        if (userMessages.length > 0) {
+          const messageIds = userMessages.map(m => m.id);
+          await tx
+            .delete(messageReactions)
+            .where(inArray(messageReactions.messageId, messageIds));
+        }
+        
+        await tx
           .delete(messageReactions)
-          .where(inArray(messageReactions.messageId, messageIds));
-      }
-      
-      await db
-        .delete(messageReactions)
-        .where(eq(messageReactions.userId, userId));
-      
-      console.log(`Deleted message reactions for user: ${userId}`);
-      
-      // 2. Delete messages sent by user
-      await db
-        .delete(messages)
-        .where(eq(messages.senderId, userId));
-      
-      console.log(`Deleted messages for user: ${userId}`);
-      
-      // 3. Delete conversations where user is buyer or seller
-      await db
-        .delete(conversations)
-        .where(or(
-          eq(conversations.buyerId, userId),
-          eq(conversations.sellerId, userId)
-        ));
-      
-      console.log(`Deleted conversations for user: ${userId}`);
-      
-      // 4. Delete saved items
-      await db
-        .delete(savedItems)
-        .where(eq(savedItems.userId, userId));
-      
-      console.log(`Deleted saved items for user: ${userId}`);
-      
-      // 5. Delete community posts
-      await db
-        .delete(communityPosts)
-        .where(eq(communityPosts.authorId, userId));
-      
-      console.log(`Deleted community posts for user: ${userId}`);
-      
-      // 6. Delete reviews (both given and received)
-      await db
-        .delete(reviews)
-        .where(or(
-          eq(reviews.reviewerId, userId),
-          eq(reviews.reviewedUserId, userId)
-        ));
-      
-      console.log(`Deleted reviews for user: ${userId}`);
-      
-      // 7. Delete purchase history
-      await db
-        .delete(purchaseHistory)
-        .where(or(
-          eq(purchaseHistory.buyerId, userId),
-          eq(purchaseHistory.sellerId, userId)
-        ));
-      
-      console.log(`Deleted purchase history for user: ${userId}`);
-      
-      // 8. Delete items posted by user
-      await db
-        .delete(items)
-        .where(eq(items.sellerId, userId));
-      
-      console.log(`Deleted items for user: ${userId}`);
-      
-      // 9. Delete all sessions for this user
-      // Sessions are keyed by session ID, not user ID, so we need to find them differently
-      // We'll rely on the session expiration to clean these up naturally
-      // Or delete via session middleware on logout
-      
-      // 10. Finally, delete the user record
-      await db
-        .delete(users)
-        .where(eq(users.id, userId));
-      
-      console.log(`Successfully deleted user account: ${userId}`);
+          .where(eq(messageReactions.userId, userId));
+        
+        console.log(`Deleted message reactions for user: ${userId}`);
+        
+        // 2. Delete messages sent by user
+        await tx
+          .delete(messages)
+          .where(eq(messages.senderId, userId));
+        
+        console.log(`Deleted messages for user: ${userId}`);
+        
+        // 3. Delete conversations where user is buyer or seller
+        await tx
+          .delete(conversations)
+          .where(or(
+            eq(conversations.buyerId, userId),
+            eq(conversations.sellerId, userId)
+          ));
+        
+        console.log(`Deleted conversations for user: ${userId}`);
+        
+        // 4. Delete saved items
+        await tx
+          .delete(savedItems)
+          .where(eq(savedItems.userId, userId));
+        
+        console.log(`Deleted saved items for user: ${userId}`);
+        
+        // 5. Delete community posts
+        await tx
+          .delete(communityPosts)
+          .where(eq(communityPosts.authorId, userId));
+        
+        console.log(`Deleted community posts for user: ${userId}`);
+        
+        // 6. Delete reviews (both given and received)
+        await tx
+          .delete(reviews)
+          .where(or(
+            eq(reviews.reviewerId, userId),
+            eq(reviews.reviewedUserId, userId)
+          ));
+        
+        console.log(`Deleted reviews for user: ${userId}`);
+        
+        // 7. Delete purchase history
+        await tx
+          .delete(purchaseHistory)
+          .where(or(
+            eq(purchaseHistory.buyerId, userId),
+            eq(purchaseHistory.sellerId, userId)
+          ));
+        
+        console.log(`Deleted purchase history for user: ${userId}`);
+        
+        // 8. Delete items posted by user
+        await tx
+          .delete(items)
+          .where(eq(items.sellerId, userId));
+        
+        console.log(`Deleted items for user: ${userId}`);
+        
+        // 9. Finally, delete the user record
+        await tx
+          .delete(users)
+          .where(eq(users.id, userId));
+        
+        console.log(`Successfully deleted user account: ${userId}`);
+      });
     } catch (error) {
       console.error(`Error deleting user ${userId}:`, error);
       throw new Error(`Failed to delete user account: ${error instanceof Error ? error.message : 'Unknown error'}`);
