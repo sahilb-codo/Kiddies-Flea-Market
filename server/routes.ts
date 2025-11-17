@@ -253,13 +253,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete account route
-  apiRouter.delete('/profile/delete-account', isAuthenticated, async (req: any, res) => {
+  // Delete account route - supports both email auth and Replit auth
+  apiRouter.delete('/profile/delete-account', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      // Check both authentication methods: email auth (session) and Replit auth (OIDC)
+      const emailAuthUserId = (req.session as any)?.userId;
+      const replitAuthUserId = req.user?.claims?.sub;
+      
+      const userId = emailAuthUserId || replitAuthUserId;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
       
       console.log("=== DELETE ACCOUNT REQUEST ===");
       console.log("User ID:", userId);
+      console.log("Auth method:", emailAuthUserId ? "Email" : "Replit");
       
       // Delete user and all related data (wrapped in transaction for atomicity)
       await storage.deleteUser(userId);
