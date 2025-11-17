@@ -253,6 +253,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete account route
+  apiRouter.delete('/profile/delete-account', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      console.log("Delete account request for user:", userId);
+      
+      // Delete user and all related data
+      await storage.deleteUser(userId);
+      
+      // Destroy session after successful deletion
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error("Error destroying session after account deletion:", err);
+        }
+      });
+      
+      res.json({ message: "Account deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ message: "Failed to delete account" });
+    }
+  });
+
   // Health check endpoint
   apiRouter.get('/healthz', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
