@@ -258,22 +258,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      console.log("Delete account request for user:", userId);
+      console.log("=== DELETE ACCOUNT REQUEST ===");
+      console.log("User ID:", userId);
       
-      // Delete user and all related data
+      // Delete user and all related data (wrapped in transaction for atomicity)
       await storage.deleteUser(userId);
       
       // Destroy session after successful deletion
-      req.session.destroy((err: any) => {
-        if (err) {
-          console.error("Error destroying session after account deletion:", err);
-        }
-      });
+      if (req.session) {
+        req.session.destroy((err: any) => {
+          if (err) {
+            console.error("Error destroying session after account deletion:", err);
+          }
+        });
+      }
       
+      console.log("Account deletion successful for user:", userId);
       res.json({ message: "Account deleted successfully" });
     } catch (error) {
       console.error("Error deleting account:", error);
-      res.status(500).json({ message: "Failed to delete account" });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Failed to delete account" });
     }
   });
 
