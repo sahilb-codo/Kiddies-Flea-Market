@@ -64,7 +64,8 @@ export default function SignUp() {
         throw new Error(data.message || 'Registration failed');
       }
 
-      window.location.href = "/";
+      // Navigate to home using client-side routing
+      setLocation("/");
     } catch (err: any) {
       setError(err.message || 'Registration failed');
     } finally {

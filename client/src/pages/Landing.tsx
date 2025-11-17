@@ -4,11 +4,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Users, MessageCircle, MapPin, Globe, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { SWISS_CITIES, getCityDisplayName, getCityRegionDisplay } from "@shared/cities";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
+  const [, setLocation] = useLocation();
   const [selectedCity, setSelectedCity] = useState<string>('');
   const [showLocationError, setShowLocationError] = useState(false);
 
@@ -27,7 +29,7 @@ export default function Landing() {
     // Save both language and location preferences before signup
     localStorage.setItem('language', i18n.language);
     localStorage.setItem('selectedCity', selectedCity);
-    window.location.href = "/signup";
+    setLocation("/signup");
   };
 
   return (

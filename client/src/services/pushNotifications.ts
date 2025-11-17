@@ -211,9 +211,14 @@ class CapacitorNotificationService implements NotificationService {
   }
 
   private handleNotificationTap(notification: ActionPerformed): void {
-    // Navigate to messages page
+    // Navigate to messages page using custom event for client-side routing
     const route = (notification.notification as any).extra?.route || '/messages';
-    window.location.href = route;
+    
+    // Dispatch a custom event that the Router will handle
+    window.dispatchEvent(new CustomEvent('deep-link-navigate', { 
+      detail: { route },
+      cancelable: true 
+    }));
   }
 }
 
