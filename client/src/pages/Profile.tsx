@@ -72,19 +72,25 @@ export default function Profile() {
     if (isNative) {
       // Native apps: Use session-only logout (no external redirect)
       try {
+        // Navigate to home FIRST (while still in authenticated state)
+        setLocation("/");
+        
+        // Then logout and clear cache
         await apiRequest("/api/logout/session", "POST", {});
         
         // Clear all cached queries to reset application state
-        queryClient.clear();
-        
-        // Navigate to home using client-side routing
-        // The useAuth hook will detect the cleared session and update accordingly
-        setLocation("/");
+        // This happens after navigation to prevent 404 errors
+        setTimeout(() => {
+          queryClient.clear();
+        }, 100);
       } catch (error) {
         console.error("Logout request failed:", error);
-        // Even if logout fails, clear cache and navigate home
-        queryClient.clear();
+        // Navigate to home even if logout fails
         setLocation("/");
+        // Clear cache after navigation
+        setTimeout(() => {
+          queryClient.clear();
+        }, 100);
       }
     } else {
       // Web: Use standard Replit Auth logout with external redirect
