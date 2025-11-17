@@ -35,7 +35,8 @@ Preferred communication style: Simple, everyday language.
 - Platform detection using Capacitor.isNativePlatform() to show appropriate UI for native vs web environments
 - Graceful handling of camera/gallery permissions with clear error messages
 - Maintained backward compatibility with existing web/PWA file input functionality
-- Extended mobile image upload functionality to Profile Settings for profile picture upload with same compression and platform detection features
+- **Post Item Image Upload**: Complete image upload system for item listings supporting up to 3 images with live preview, validation, and cross-platform compatibility (web/iOS/Android)
+- **Profile Picture Upload**: Extended mobile image upload functionality to Profile Settings with same compression and platform detection features
 
 **Native App Safe Area Support (November 2025)**
 - Added `capacitor-plugin-safe-area` for robust safe area handling in native apps
@@ -99,11 +100,19 @@ Preferred communication style: Simple, everyday language.
 - **Connection**: Connection pooling with @neondatabase/serverless
 
 ### Key Features & Design Choices
-- **Authentication**: Secure user authentication via Replit Auth.
-- **Item Management**: Ultra-simple listing, image upload (max 3 images), support for free/paid items, location-based filtering (5km radius system), and extensive categories. Includes comprehensive item editing, status management (Available, Reserved, Sold), and archiving.
+- **Authentication**: Secure email/password authentication system with session management, independent of Replit Auth.
+- **Item Management**: Ultra-simple listing with comprehensive image upload (max 3 images), support for free/paid items, location-based filtering (5km radius system), and extensive categories. Includes comprehensive item editing, status management (Available, Reserved, Sold), and archiving.
 - **Messaging System**: Real-time, WebSocket-based messaging with unread notifications and conversation soft-delete.
 - **Community Features**: Posts for discussions and announcements, filtered by user's location area with intelligent main city detection (prevents incorrect area mapping for cities like Zug).
-- **File Handling**: Optimized 3-image upload system, Cloudinary integration for scalable and persistent image storage in production.
+- **Image Upload System**: 
+  - **Post Items**: Upload up to 3 images per listing with camera/gallery access on mobile, file input on web
+  - **Auto-compression**: Client-side compression to ≤2MB and 1920px max dimension using browser-image-compression
+  - **Live preview**: Instant image thumbnails with remove buttons
+  - **Draft persistence**: Images saved in IndexedDB during editing with 10-minute TTL
+  - **Validation**: Required field with clear error messages, max file size enforcement
+  - **Storage**: Cloudinary integration (production) with automatic fallback to local storage (development)
+  - **Optimization**: Backend resizes to 800x800, auto quality/format optimization via Cloudinary transformations
+  - **Cross-platform**: Seamless experience on web browsers, iOS Safari/PWA, Android Chrome/PWA, and native apps
 - **Localization**: Comprehensive German and English localization using `react-i18next`, with a German-first default for the Swiss market.
 - **Profile Management**: Full native profile management including picture upload, password change, email editing, and personal information directly within the app.
 - **Review System**: Comprehensive review and rating system tied to actual purchase transactions.
