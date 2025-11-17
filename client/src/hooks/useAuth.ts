@@ -88,7 +88,7 @@ async function fetchUser(): Promise<User | null> {
 
 export function useAuth() {
   const { data: user, isLoading, isFetching, refetch } = useQuery<User | null>({
-    queryKey: ["/api/auth/user"],
+    queryKey: ["/api/auth/me"],  // Changed from /api/auth/user to match login/signup invalidation
     queryFn: fetchUser,
     retry: false,
     staleTime: 5 * 60 * 1000,

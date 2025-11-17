@@ -44,7 +44,9 @@ export default function Login() {
         throw new Error(data.message || 'Login failed');
       }
 
-      // Invalidate auth queries to trigger re-fetch of user data
+      console.log("✅ Login successful, updating auth state...");
+      
+      // Invalidate auth queries to trigger re-fetch with correct query key
       await queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       
       // Navigate to home using client-side routing

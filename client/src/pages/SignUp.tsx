@@ -10,6 +10,7 @@ import { Globe, ArrowLeft, MapPin } from "lucide-react";
 import { SWISS_CITIES, getCityDisplayName, getCityRegionDisplay } from "@shared/cities";
 import logoPath from "@assets/ChatGPT Image May 18, 2025, 10_25_49 PM_1751742972979.png";
 import { getApiUrl } from "@/lib/config";
+import { queryClient } from "@/lib/queryClient";
 
 export default function SignUp() {
   const { t, i18n } = useTranslation();
@@ -64,6 +65,11 @@ export default function SignUp() {
         throw new Error(data.message || 'Registration failed');
       }
 
+      console.log("✅ Signup successful, updating auth state...");
+      
+      // Invalidate auth queries to trigger re-fetch with correct query key
+      await queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      
       // Navigate to home using client-side routing
       setLocation("/");
     } catch (err: any) {
