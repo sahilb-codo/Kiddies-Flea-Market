@@ -25,6 +25,12 @@ export function getEmailAuthSession() {
     ttl: sessionTtl,
     tableName: 'sessions',
   });
+  
+  // For native Capacitor apps (cross-origin requests), we need sameSite: 'none' with secure: true
+  // Replit always uses HTTPS, so we can safely use secure: true and sameSite: 'none'
+  // This allows native apps to send session cookies with cross-origin requests
+  const isReplitEnvironment = !!process.env.REPL_ID;
+  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -32,9 +38,9 @@ export function getEmailAuthSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isReplitEnvironment, // Replit uses HTTPS
       maxAge: sessionTtl,
-      sameSite: 'lax',
+      sameSite: isReplitEnvironment ? 'none' : 'lax', // 'none' for native apps on Replit
     },
   });
 }
