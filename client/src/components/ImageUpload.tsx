@@ -17,6 +17,31 @@ import {
 import { Capacitor } from '@capacitor/core';
 import imageCompression from 'browser-image-compression';
 
+// MODULE-LEVEL SINGLETON: Create ONE file input that lives forever
+let globalFileInput: HTMLInputElement | null = null;
+let activeChangeHandler: ((e: Event) => void) | null = null;
+
+function getOrCreateGlobalInput(): HTMLInputElement {
+  if (!globalFileInput) {
+    console.log('🔧 Creating SINGLETON file input (will never be destroyed)');
+    const input = document.createElement('input');
+    input.id = 'kiddies-persistent-file-input';
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.style.position = 'absolute';
+    input.style.opacity = '0';
+    input.style.width = '1px';
+    input.style.height = '1px';
+    input.style.pointerEvents = 'none';
+    input.style.top = '-9999px';
+    input.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(input);
+    globalFileInput = input;
+  }
+  return globalFileInput;
+}
+
 interface ImageUploadProps {
   images: File[];
   onImagesChange: (images: File[]) => void;
@@ -39,6 +64,7 @@ export default function ImageUpload({
   const filesReceivedRef = useRef(false);
   const [showActionSheet, setShowActionSheet] = useState(false);
   const currentImagesRef = useRef<File[]>(images);
+  const isPickerOpenRef = useRef(false); // Track if file picker is open
   
   // Keep ref in sync with images prop
   useEffect(() => {
@@ -576,6 +602,11 @@ export default function ImageUpload({
     
     // On web/PWA, use file input with iOS fallback
     filesReceivedRef.current = false;
+    
+    // CRITICAL: Mark picker as open BEFORE clicking
+    isPickerOpenRef.current = true;
+    console.log('🚀 Opening file picker, isPickerOpenRef set to TRUE');
+    
     fileInputRef.current?.click();
     
     // iOS Safari workaround: If no files received within 750ms, use Capacitor
@@ -592,63 +623,61 @@ export default function ImageUpload({
 
   const totalImages = existingImages.length + images.length;
 
-  // CRITICAL FIX: Create ONE global file input that NEVER gets deleted
-  // Store it globally so it persists across component unmounts
+  // ARCHITECT SOLUTION: Singleton input with picker-state guard
+  // This prevents cleanup from running while the picker is still open
   useEffect(() => {
-    const globalInputId = 'kiddies-global-file-input';
-    
-    // Check if global input already exists
-    let input = document.getElementById(globalInputId) as HTMLInputElement;
-    
-    if (!input) {
-      console.log('ImageUpload: Creating GLOBAL persistent file input');
-      
-      // Create a single file input that lives forever
-      input = document.createElement('input');
-      input.id = globalInputId;
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.multiple = true;
-      input.style.position = 'absolute';
-      input.style.opacity = '0';
-      input.style.width = '1px';
-      input.style.height = '1px';
-      input.style.pointerEvents = 'none';
-      input.style.top = '-9999px';
-      input.setAttribute('aria-hidden', 'true');
-      
-      // Attach to body ONCE
-      document.body.appendChild(input);
-      console.log('ImageUpload: Global input created and attached to body');
-    } else {
-      console.log('ImageUpload: Using existing global input');
-    }
-    
-    // Store reference
+    const input = getOrCreateGlobalInput();
     fileInputRef.current = input;
     
-    // Setup change handler for THIS component
-    const handleChange = (e: Event) => {
-      const target = e.target as HTMLInputElement;
-      console.log('ImageUpload: ✅ Global input onChange fired! Files:', target.files?.length || 0);
+    // Remove old handler if exists
+    if (activeChangeHandler) {
+      input.removeEventListener('change', activeChangeHandler);
+      input.removeEventListener('blur', activeChangeHandler);
+      input.removeEventListener('cancel', activeChangeHandler);
+    }
+    
+    // Create handler for THIS component
+    const handleFileSelection = (e: Event) => {
+      console.log('🎯 File picker event:', e.type);
+      isPickerOpenRef.current = false; // Picker is closed now
       
-      if (target.files && target.files.length > 0) {
-        processFiles(target, 'global-input');
+      const target = e.target as HTMLInputElement;
+      
+      if (e.type === 'change' && target.files && target.files.length > 0) {
+        console.log('✅ onChange fired! Files:', target.files.length);
+        processFiles(target, 'singleton-input');
         // Reset so same file can be selected again
         target.value = '';
+      } else {
+        console.log('Picker closed without selection (blur/cancel)');
       }
     };
     
-    input.addEventListener('change', handleChange);
-    console.log('ImageUpload: Handler attached. Input connected:', input.isConnected);
+    // Store globally so we can remove it later
+    activeChangeHandler = handleFileSelection;
     
-    // Cleanup: Remove ONLY the handler, NOT the input
+    // Listen for picker close events
+    input.addEventListener('change', handleFileSelection);
+    input.addEventListener('blur', handleFileSelection); // Fired when picker closes
+    input.addEventListener('cancel', handleFileSelection); // Explicit cancel
+    
+    console.log('✅ Singleton input ready. Connected:', input.isConnected);
+    
+    // Cleanup: ONLY remove handlers, NEVER remove the input itself
     return () => {
-      console.log('ImageUpload: Component unmounting - removing handler but keeping input');
-      input.removeEventListener('change', handleChange);
-      // DO NOT remove the input from DOM - it stays forever
+      console.log('⚠️ Component cleanup called');
+      // Only cleanup if picker is NOT open
+      if (!isPickerOpenRef.current) {
+        console.log('✓ Picker is closed, safe to remove handlers');
+        input.removeEventListener('change', handleFileSelection);
+        input.removeEventListener('blur', handleFileSelection);
+        input.removeEventListener('cancel', handleFileSelection);
+        activeChangeHandler = null;
+      } else {
+        console.log('⏸️ Picker is OPEN, skipping cleanup to preserve handlers');
+      }
     };
-  }, [processFiles]); // Re-attach handler if processFiles changes
+  }, [processFiles]); // Only reattach if processFiles changes
 
   // Debug logging
   useEffect(() => {
