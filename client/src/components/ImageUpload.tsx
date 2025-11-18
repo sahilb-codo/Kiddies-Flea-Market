@@ -32,7 +32,7 @@ export default function ImageUpload({
   onExistingImagesChange,
   maxImages = 3 
 }: ImageUploadProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { toast } = useToast();
   const processingRef = useRef(false);
   const fallbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -592,9 +592,58 @@ export default function ImageUpload({
 
   const totalImages = existingImages.length + images.length;
 
-  // Debug: Track input element stability
+  // CRITICAL FIX: Create persistent file input outside React's render cycle
+  // This prevents the input from being remounted while file picker is open
   useEffect(() => {
-    console.log('ImageUpload: Input element node ID =', fileInputRef.current);
+    console.log('ImageUpload: Creating persistent file input element');
+    
+    // Create a single file input that lives outside React
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.style.position = 'absolute';
+    input.style.opacity = '0';
+    input.style.width = '1px';
+    input.style.height = '1px';
+    input.style.pointerEvents = 'none';
+    input.setAttribute('aria-hidden', 'true');
+    
+    // Attach to body so React can't delete it
+    document.body.appendChild(input);
+    
+    // Store reference
+    fileInputRef.current = input;
+    
+    // Setup change handler
+    const handleChange = (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      console.log('ImageUpload: ✅ Persistent input onChange fired! Files:', target.files?.length || 0);
+      
+      if (target.files && target.files.length > 0) {
+        processFiles(target, 'persistent-input');
+        // Reset so same file can be selected again
+        target.value = '';
+      }
+    };
+    
+    input.addEventListener('change', handleChange);
+    console.log('ImageUpload: Persistent input ready, node ID:', input);
+    
+    // Cleanup on unmount
+    return () => {
+      console.log('ImageUpload: Removing persistent input');
+      input.removeEventListener('change', handleChange);
+      document.body.removeChild(input);
+      fileInputRef.current = null;
+    };
+  }, []); // Only run once on mount
+
+  // Track when file picker is triggered
+  useEffect(() => {
+    if (fileInputRef.current) {
+      console.log('ImageUpload: File input is connected:', fileInputRef.current.isConnected);
+    }
   });
 
   // Debug logging
@@ -609,18 +658,8 @@ export default function ImageUpload({
 
   return (
     <div>
-      {/* CRITICAL: Keep input OUTSIDE conditional rendering to prevent remounting */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        onChange={handleInputChange}
-        onBlur={handleInputBlur}
-        className="sr-only"
-        aria-hidden="true"
-        key="stable-file-input"
-      />
+      {/* File input is created programmatically and attached to document.body */}
+      {/* This prevents React from remounting it during state changes */}
       
       <div className="grid grid-cols-3 gap-3">
 
