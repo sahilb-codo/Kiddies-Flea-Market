@@ -611,7 +611,8 @@ export default function ImageUpload({
         multiple
         onChange={handleInputChange}
         onBlur={handleInputBlur}
-        className="absolute opacity-0 w-0 h-0 -z-10"
+        className="sr-only"
+        aria-hidden="true"
       />
 
       {/* Always show exactly 3 slots */}
