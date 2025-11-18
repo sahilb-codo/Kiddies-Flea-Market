@@ -33,6 +33,13 @@ export default function SignUp() {
     e.preventDefault();
     setError("");
 
+    // Validate email format (more lenient than browser's type="email")
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError(i18n.language === 'de' ? 'Bitte gib eine gültige E-Mail-Adresse ein' : 'Please enter a valid email address');
+      return;
+    }
+
     if (!selectedCity) {
       setError(i18n.language === 'de' ? 'Bitte wähle deine Stadt' : 'Please select your city');
       return;
@@ -158,13 +165,14 @@ export default function SignUp() {
               </Label>
               <Input
                 id="email"
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder={i18n.language === 'de' ? 'deine@email.com' : 'your@email.com'}
                 className="h-12"
                 data-testid="input-email"
+                autoComplete="email"
               />
             </div>
 
