@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -465,20 +465,20 @@ export default function ImageUpload({
     }, 0);
   };
 
-  // Stable event handler using useCallback to prevent re-creation
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  // Event handlers for file input
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log('ImageUpload: onChange event triggered');
     if (e.target) {
       processFiles(e.target, 'change');
     }
-  }, []);
+  };
 
-  const handleInputBlur = useCallback((e: React.FocusEvent<HTMLInputElement>) => {
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     console.log('ImageUpload: onBlur event triggered');
     if (e.target) {
       processFiles(e.target, 'blur');
     }
-  }, []);
+  };
 
   const removeImage = (index: number) => {
     const newImages = images.filter((_, i) => i !== index);
