@@ -592,6 +592,11 @@ export default function ImageUpload({
 
   const totalImages = existingImages.length + images.length;
 
+  // Debug: Track input element stability
+  useEffect(() => {
+    console.log('ImageUpload: Input element node ID =', fileInputRef.current);
+  });
+
   // Debug logging
   useEffect(() => {
     console.log('ImageUpload: Rendering with', {
@@ -603,7 +608,8 @@ export default function ImageUpload({
   }, [images, existingImages, totalImages]);
 
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div>
+      {/* CRITICAL: Keep input OUTSIDE conditional rendering to prevent remounting */}
       <input
         ref={fileInputRef}
         type="file"
@@ -613,7 +619,10 @@ export default function ImageUpload({
         onBlur={handleInputBlur}
         className="sr-only"
         aria-hidden="true"
+        key="stable-file-input"
       />
+      
+      <div className="grid grid-cols-3 gap-3">
 
       {/* Always show exactly 3 slots */}
       {Array.from({ length: maxImages }, (_, index) => {
@@ -747,6 +756,7 @@ export default function ImageUpload({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 }
