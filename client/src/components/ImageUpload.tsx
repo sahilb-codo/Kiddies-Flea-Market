@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Plus, X, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -465,25 +465,20 @@ export default function ImageUpload({
     }, 0);
   };
 
-  // iOS Safari fix: listen to both change AND blur events
-  useEffect(() => {
-    const input = fileInputRef.current;
-    if (!input) return;
+  // Stable event handler using useCallback to prevent re-creation
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('ImageUpload: onChange event triggered');
+    if (e.target) {
+      processFiles(e.target, 'change');
+    }
+  }, []);
 
-    const handleEvent = (e: Event) => {
-      console.log('ImageUpload: Event triggered:', e.type);
-      processFiles(input, e.type);
-    };
-
-    // Add both event listeners
-    input.addEventListener('change', handleEvent);
-    input.addEventListener('blur', handleEvent);
-
-    return () => {
-      input.removeEventListener('change', handleEvent);
-      input.removeEventListener('blur', handleEvent);
-    };
-  }, [images, existingImages, maxImages, onImagesChange]);
+  const handleInputBlur = useCallback((e: React.FocusEvent<HTMLInputElement>) => {
+    console.log('ImageUpload: onBlur event triggered');
+    if (e.target) {
+      processFiles(e.target, 'blur');
+    }
+  }, []);
 
   const removeImage = (index: number) => {
     const newImages = images.filter((_, i) => i !== index);
@@ -614,6 +609,8 @@ export default function ImageUpload({
         type="file"
         accept="image/*"
         multiple
+        onChange={handleInputChange}
+        onBlur={handleInputBlur}
         className="absolute opacity-0 w-0 h-0 -z-10"
       />
 
