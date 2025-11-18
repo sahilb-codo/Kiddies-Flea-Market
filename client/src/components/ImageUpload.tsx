@@ -375,8 +375,12 @@ export default function ImageUpload({
     const files = Array.from(input.files);
     console.log('ImageUpload: Processing', files.length, 'files from', eventType, 'event');
     
-    const totalImages = existingImages.length + images.length;
+    // Use refs to get current values instead of stale closure values
+    const currentImages = currentImagesRef.current;
+    const totalImages = existingImages.length + currentImages.length;
     const availableSlots = maxImages - totalImages;
+    
+    console.log('ImageUpload: Current state - existing:', existingImages.length, 'new:', currentImages.length, 'total:', totalImages, 'available slots:', availableSlots);
     
     if (availableSlots <= 0) {
       toast({
@@ -392,7 +396,10 @@ export default function ImageUpload({
     
     // STEP 1: Show instant preview by adding files immediately
     console.log('ImageUpload: Showing instant preview for', filesToAdd.length, 'files');
-    onImagesChange([...images, ...filesToAdd]);
+    console.log('ImageUpload: Current images before adding:', currentImages.length);
+    const newImagesArray = [...currentImages, ...filesToAdd];
+    console.log('ImageUpload: New images array length:', newImagesArray.length);
+    onImagesChange(newImagesArray);
     
     // Clear the input so the same file can be selected again
     input.value = '';
