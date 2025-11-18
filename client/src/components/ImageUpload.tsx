@@ -592,59 +592,63 @@ export default function ImageUpload({
 
   const totalImages = existingImages.length + images.length;
 
-  // CRITICAL FIX: Create persistent file input outside React's render cycle
-  // This prevents the input from being remounted while file picker is open
+  // CRITICAL FIX: Create ONE global file input that NEVER gets deleted
+  // Store it globally so it persists across component unmounts
   useEffect(() => {
-    console.log('ImageUpload: Creating persistent file input element');
+    const globalInputId = 'kiddies-global-file-input';
     
-    // Create a single file input that lives outside React
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.multiple = true;
-    input.style.position = 'absolute';
-    input.style.opacity = '0';
-    input.style.width = '1px';
-    input.style.height = '1px';
-    input.style.pointerEvents = 'none';
-    input.setAttribute('aria-hidden', 'true');
+    // Check if global input already exists
+    let input = document.getElementById(globalInputId) as HTMLInputElement;
     
-    // Attach to body so React can't delete it
-    document.body.appendChild(input);
+    if (!input) {
+      console.log('ImageUpload: Creating GLOBAL persistent file input');
+      
+      // Create a single file input that lives forever
+      input = document.createElement('input');
+      input.id = globalInputId;
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.multiple = true;
+      input.style.position = 'absolute';
+      input.style.opacity = '0';
+      input.style.width = '1px';
+      input.style.height = '1px';
+      input.style.pointerEvents = 'none';
+      input.style.top = '-9999px';
+      input.setAttribute('aria-hidden', 'true');
+      
+      // Attach to body ONCE
+      document.body.appendChild(input);
+      console.log('ImageUpload: Global input created and attached to body');
+    } else {
+      console.log('ImageUpload: Using existing global input');
+    }
     
     // Store reference
     fileInputRef.current = input;
     
-    // Setup change handler
+    // Setup change handler for THIS component
     const handleChange = (e: Event) => {
       const target = e.target as HTMLInputElement;
-      console.log('ImageUpload: ✅ Persistent input onChange fired! Files:', target.files?.length || 0);
+      console.log('ImageUpload: ✅ Global input onChange fired! Files:', target.files?.length || 0);
       
       if (target.files && target.files.length > 0) {
-        processFiles(target, 'persistent-input');
+        processFiles(target, 'global-input');
         // Reset so same file can be selected again
         target.value = '';
       }
     };
     
     input.addEventListener('change', handleChange);
-    console.log('ImageUpload: Persistent input ready, node ID:', input);
+    console.log('ImageUpload: Handler attached. Input connected:', input.isConnected);
     
-    // Cleanup on unmount
+    // Cleanup: Remove ONLY the handler, NOT the input
     return () => {
-      console.log('ImageUpload: Removing persistent input');
+      console.log('ImageUpload: Component unmounting - removing handler but keeping input');
       input.removeEventListener('change', handleChange);
-      document.body.removeChild(input);
-      fileInputRef.current = null;
+      // DO NOT remove the input from DOM - it stays forever
     };
-  }, []); // Only run once on mount
-
-  // Track when file picker is triggered
-  useEffect(() => {
-    if (fileInputRef.current) {
-      console.log('ImageUpload: File input is connected:', fileInputRef.current.isConnected);
-    }
-  });
+  }, [processFiles]); // Re-attach handler if processFiles changes
 
   // Debug logging
   useEffect(() => {
