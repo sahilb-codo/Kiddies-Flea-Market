@@ -427,6 +427,10 @@ export default function ImageUpload({
     console.log('ImageUpload: New images array length:', newImagesArray.length);
     onImagesChange(newImagesArray);
     
+    // CRITICAL: Capture the images array at this moment for background processing
+    // Don't rely on currentImagesRef which can be reset during re-renders
+    const imagesSnapshot = newImagesArray;
+    
     // Clear the input so the same file can be selected again
     input.value = '';
     
@@ -444,8 +448,8 @@ export default function ImageUpload({
         console.log('ImageUpload: Background validation complete. Valid:', validFiles.length, 'Invalid:', invalidCount);
         
         if (invalidCount > 0) {
-          // Remove invalid files from preview using current state
-          const filteredImages = currentImagesRef.current.filter(img => {
+          // Remove invalid files from preview using snapshot
+          const filteredImages = imagesSnapshot.filter(img => {
             const fileIndex = filesToAdd.findIndex(f => f === img);
             if (fileIndex === -1) return true; // Keep existing images
             return validationResults[fileIndex]; // Keep only valid new files
@@ -475,10 +479,13 @@ export default function ImageUpload({
           });
           
           // Update images by replacing originals with compressed versions
-          const updated = currentImagesRef.current.map(img => {
+          // Use snapshot instead of currentImagesRef to avoid stale data
+          const updated = imagesSnapshot.map(img => {
             const compressed = compressionMap.get(img);
             return compressed || img;
           });
+          
+          console.log('ImageUpload: Compression snapshot has', imagesSnapshot.length, 'images, updating to', updated.length);
           onImagesChange(updated);
           
           console.log('ImageUpload: Background compression complete, replaced', compressedFiles.length, 'files');
