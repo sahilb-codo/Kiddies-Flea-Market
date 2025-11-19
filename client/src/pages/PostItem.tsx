@@ -252,16 +252,14 @@ export default function PostItem() {
           </Label>
           <ImageUpload
             images={images}
-            onImagesChange={(newImages) => {
+            onImagesChange={async (newImages) => {
               console.log('PostItem: onImagesChange called. Current:', images.length, 'New:', newImages.length);
               setImages(newImages);
               console.log('PostItem: setImages called');
               
-              // CRITICAL: Save to draft IMMEDIATELY to survive component unmounts
-              // This happens when file picker causes focus/blur events
+              // CRITICAL: Save BOTH metadata and files IMMEDIATELY
               if (newImages.length > 0) {
                 setImageError("");
-                // Save synchronously to localStorage (async IndexedDB save happens in useFormDraft)
                 try {
                   const formData = form.getValues();
                   const draftData = {
@@ -269,8 +267,15 @@ export default function PostItem() {
                     timestamp: Date.now(),
                     imageCount: newImages.length
                   };
+                  
+                  // Save metadata to localStorage
                   localStorage.setItem('form_draft_post_item', JSON.stringify(draftData));
-                  console.log('PostItem: Emergency draft saved with', newImages.length, 'images');
+                  
+                  // Save actual files to IndexedDB IMMEDIATELY (don't wait for useEffect)
+                  const { draftStorage } = await import('@/lib/draftStorage');
+                  await draftStorage.saveImages('form_draft_post_item', newImages);
+                  
+                  console.log('PostItem: ✅ Emergency draft saved - metadata + files!');
                 } catch (error) {
                   console.error('Failed to save emergency draft:', error);
                 }
