@@ -8,12 +8,16 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
-}
+// Check if Replit Auth is available (only on Replit platform)
+const isReplitAuthAvailable = () => {
+  return !!(process.env.REPLIT_DOMAINS && process.env.REPL_ID);
+};
 
 const getOidcConfig = memoize(
   async () => {
+    if (!isReplitAuthAvailable()) {
+      throw new Error("Replit Auth not available - missing REPLIT_DOMAINS or REPL_ID");
+    }
     return await client.discovery(
       new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
       process.env.REPL_ID!
@@ -78,6 +82,14 @@ export async function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Only set up Replit Auth if running on Replit platform
+  if (!isReplitAuthAvailable()) {
+    console.log('⚠️  Replit Auth not available - running with email/password auth only');
+    passport.serializeUser((user: Express.User, cb) => cb(null, user));
+    passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+    return null; // No OIDC config when running locally
+  }
+
   const config = await getOidcConfig();
 
   const verify: VerifyFunction = async (
@@ -111,6 +123,12 @@ export async function setupAuth(app: Express) {
 }
 
 export function setupAuthRoutes(app: Express, config: any) {
+  // Skip Replit Auth routes if not available (running locally)
+  if (!config) {
+    console.log('⚠️  Skipping Replit Auth routes - use email/password to login');
+    return;
+  }
+
   app.get("/api/login", (req, res, next) => {
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
