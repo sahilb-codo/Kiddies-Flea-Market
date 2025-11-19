@@ -17,7 +17,7 @@ export function getApiBaseUrl(): string {
   }
 
   // For web, use relative URLs (empty string means same origin)
-  return "https://kiddiesfleamarket.replit.app/";
+  return "";
 }
 
 /**
