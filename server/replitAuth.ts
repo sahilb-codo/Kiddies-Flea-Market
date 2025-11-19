@@ -168,15 +168,40 @@ export function setupAuthRoutes(app: Express, config: any) {
   });
 }
 
+// Unified authentication middleware that supports BOTH Replit Auth AND email/password auth
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  // Check for email/password auth first (session-based)
+  const sessionUserId = (req.session as any)?.userId;
+  
+  console.log("🔍 Auth check:", {
+    path: req.path,
+    method: req.method,
+    sessionUserId,
+    hasSession: !!req.session,
+    sessionID: req.sessionID,
+    isAuthenticated: req.isAuthenticated(),
+    hasUser: !!req.user
+  });
+  
+  if (sessionUserId) {
+    // Email/password auth is valid - attach userId to req for consistency
+    (req as any).userId = sessionUserId;
+    console.log("✅ Email auth valid for user:", sessionUserId);
+    return next();
+  }
+
+  // Check for Replit Auth (OAuth-based)
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user?.expires_at) {
+    console.log("❌ Auth failed - no valid session or Replit auth");
     return res.status(401).json({ message: "Unauthorized" });
   }
 
   const now = Math.floor(Date.now() / 1000);
   if (now <= user.expires_at) {
+    // Replit Auth is valid - attach userId to req for consistency
+    (req as any).userId = user.claims.sub;
     return next();
   }
 
@@ -190,6 +215,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    (req as any).userId = user.claims.sub;
     return next();
   } catch (error) {
     res.status(401).json({ message: "Unauthorized" });
