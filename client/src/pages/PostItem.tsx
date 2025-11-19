@@ -256,8 +256,24 @@ export default function PostItem() {
               console.log('PostItem: onImagesChange called. Current:', images.length, 'New:', newImages.length);
               setImages(newImages);
               console.log('PostItem: setImages called');
+              
+              // CRITICAL: Save to draft IMMEDIATELY to survive component unmounts
+              // This happens when file picker causes focus/blur events
               if (newImages.length > 0) {
                 setImageError("");
+                // Save synchronously to localStorage (async IndexedDB save happens in useFormDraft)
+                try {
+                  const formData = form.getValues();
+                  const draftData = {
+                    formData,
+                    timestamp: Date.now(),
+                    imageCount: newImages.length
+                  };
+                  localStorage.setItem('form_draft_post_item', JSON.stringify(draftData));
+                  console.log('PostItem: Emergency draft saved with', newImages.length, 'images');
+                } catch (error) {
+                  console.error('Failed to save emergency draft:', error);
+                }
               }
             }}
             maxImages={3}
