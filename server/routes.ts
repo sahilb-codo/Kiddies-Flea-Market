@@ -52,7 +52,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   apiRouter.get('/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -106,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Push token registration
   apiRouter.post('/push-token', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { token } = req.body;
       
       if (!token) {
@@ -125,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile update route
   apiRouter.put('/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { 
         firstName, 
         lastName, 
@@ -179,7 +179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile picture upload route
   apiRouter.post('/profile/upload-picture', isAuthenticated, upload.single('profileImage'), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const file = req.file;
       
       if (!file) {
@@ -228,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Password change route
   apiRouter.post('/profile/change-password', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { currentPassword, newPassword } = req.body;
       
       if (!currentPassword || !newPassword) {
@@ -258,7 +258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Check both authentication methods: email auth (session) and Replit auth (OIDC)
       const emailAuthUserId = (req.session as any)?.userId;
-      const replitAuthUserId = req.user?.claims?.sub;
+      const replitAuthUserId = (req as any).userId;
       
       const userId = emailAuthUserId || replitAuthUserId;
       
@@ -352,7 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get('/items/:id/potential-buyers', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const itemId = parseInt(req.params.id);
       
       // Check if user owns the item
@@ -417,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const files = req.files as Express.Multer.File[];
       
       // Process uploaded images with Cloudinary
@@ -488,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const id = parseInt(req.params.id);
       
       // Check if user owns the item
@@ -628,7 +628,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.delete('/items/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const id = parseInt(req.params.id);
       
       console.log('DELETE ITEM - User:', userId, 'Item:', id, 'Environment:', process.env.NODE_ENV);
@@ -660,7 +660,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User's items
   apiRouter.get('/my-items', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const items = await storage.getItems({ sellerId: userId });
       res.json(items);
     } catch (error) {
@@ -672,7 +672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get saved items
   apiRouter.get('/saved-items', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const items = await storage.getSavedItems(userId);
       res.json(items);
     } catch (error) {
@@ -684,7 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Save/unsave an item
   apiRouter.post('/items/:id/save', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const itemId = parseInt(req.params.id);
       await storage.saveItem(userId, itemId);
       res.json({ message: "Item saved successfully" });
@@ -696,7 +696,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.delete('/items/:id/save', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const itemId = parseInt(req.params.id);
       await storage.unsaveItem(userId, itemId);
       res.json({ message: "Item unsaved successfully" });
@@ -709,7 +709,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Conversation routes
   apiRouter.get('/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const conversations = await storage.getConversations(userId);
       res.json(conversations);
     } catch (error) {
@@ -720,7 +720,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post('/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { itemId, sellerId } = req.body;
 
       // Check if conversation already exists for this item and buyer-seller pair
@@ -762,7 +762,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.delete('/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       
       console.log('DELETE CONVERSATION - User:', userId, 'Conversation:', conversationId, 'Environment:', process.env.NODE_ENV);
       
@@ -818,7 +818,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`📨 Message API endpoint hit - Conversation: ${req.params.id}`);
     try {
       const conversationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { content } = req.body;
 
       console.log(`📨 Creating message - Conversation: ${conversationId}, Sender: ${userId}, Content: ${content?.substring(0, 50)}...`);
@@ -876,7 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.patch('/conversations/:id/messages/read', isAuthenticated, async (req: any, res) => {
     try {
       const conversationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
 
       await storage.markMessagesAsRead(conversationId, userId);
       res.json({ success: true });
@@ -888,7 +888,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get('/unread-count', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const count = await storage.getUnreadMessageCount(userId);
       res.json({ count });
     } catch (error) {
@@ -899,7 +899,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post('/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const messageData = {
         ...req.body,
         senderId: userId,
@@ -918,7 +918,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.post('/messages/:messageId/reactions', isAuthenticated, async (req: any, res) => {
     try {
       const messageId = parseInt(req.params.messageId);
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { reaction } = req.body;
 
       await storage.toggleMessageReaction(messageId, userId, reaction || "❤️");
@@ -955,7 +955,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Community routes
   apiRouter.get('/community', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       
       // Get user's location and determine their main area for community filtering
       const user = await storage.getUser(userId);
@@ -974,7 +974,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post('/community', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       
       // Get user's location and determine main area for community post
       const user = await storage.getUser(userId);
@@ -1001,7 +1001,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.delete('/community/:postId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const postId = parseInt(req.params.postId);
       
       if (isNaN(postId)) {
@@ -1023,7 +1023,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post('/community/:postId/like', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const postId = parseInt(req.params.postId);
       
       if (isNaN(postId)) {
@@ -1042,7 +1042,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post('/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const itemId = parseInt(req.params.itemId);
       await storage.saveItem(userId, itemId);
       res.json({ message: "Item saved successfully" });
@@ -1054,7 +1054,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.delete('/saved-items/:itemId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const itemId = parseInt(req.params.itemId);
       await storage.unsaveItem(userId, itemId);
       res.json({ message: "Item unsaved successfully" });
@@ -1067,7 +1067,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Purchase history routes
   apiRouter.get('/purchase-history', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const purchaseHistory = await storage.getPurchaseHistory(userId);
       res.json(purchaseHistory);
     } catch (error) {
@@ -1101,7 +1101,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get("/purchases-for-review", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const purchases = await storage.getUserPurchasesForReview(userId);
       res.json(purchases);
     } catch (error) {
@@ -1112,7 +1112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post("/reviews", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const { purchaseId, reviewedUserId, rating, comment } = req.body;
 
       console.log('Review submission:', { userId, purchaseId, reviewedUserId, rating, comment });
@@ -1144,7 +1144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes  
   apiRouter.get('/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const user = await storage.getUser(userId);
       
       // Check if user is admin
@@ -1164,7 +1164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get('/admin/users', isAuthenticated, async (req: any, res) => {
     try {
 
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const user = await storage.getUser(userId);
       
       // Check if user is admin
@@ -1183,7 +1183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get('/admin/items', isAuthenticated, async (req: any, res) => {
     try {
 
-      const userId = req.user.claims.sub;
+      const userId = (req as any).userId;
       const user = await storage.getUser(userId);
       
       // Check if user is admin
