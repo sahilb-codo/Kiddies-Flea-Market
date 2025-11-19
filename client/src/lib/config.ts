@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor } from "@capacitor/core";
 
 /**
  * Get the API base URL based on the platform
@@ -10,12 +10,14 @@ export function getApiBaseUrl(): string {
   if (Capacitor.isNativePlatform()) {
     // Use your Replit backend URL for native apps
     // This should be your published Replit app URL
-    const replitUrl = import.meta.env.VITE_API_URL || 'https://76aa9853-cb82-4785-873c-8dae766a3270-00-2cacgssjbn9l.picard.replit.dev';
+    const replitUrl =
+      import.meta.env.VITE_API_URL ||
+      "https://76aa9853-cb82-4785-873c-8dae766a3270-00-2cacgssjbn9l.picard.replit.dev";
     return replitUrl;
   }
-  
+
   // For web, use relative URLs (empty string means same origin)
-  return '';
+  return "https://kiddiesfleamarket.replit.app/";
 }
 
 /**
@@ -24,6 +26,6 @@ export function getApiBaseUrl(): string {
 export function getApiUrl(endpoint: string): string {
   const baseUrl = getApiBaseUrl();
   // Remove leading slash from endpoint if base URL is provided
-  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
   return `${baseUrl}${cleanEndpoint}`;
 }
