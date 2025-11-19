@@ -121,7 +121,7 @@ app.use((req, res, next) => {
   //   log(`serving on port ${port}`);
   // });
 
-  const port = 5000;
+  const port = process.env.PORT || 5000;
   const host = "0.0.0.0"; // allow Android/iOS access
   
   server.listen({ port, host }, () => {
